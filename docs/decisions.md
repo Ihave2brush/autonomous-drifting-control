@@ -55,7 +55,7 @@
 
 | ID | 決策 / 狀態 | 理由 | 替代方案 / 再評估條件 |
 | --- | --- | --- | --- |
-| D026 | Verified P4（對應 ADR-015），Tier 2 NMPC 採離線 Symbolic 4-substep 變分 RK4 + 自適應 RTI/SQP，嚴格沿用 `config/tier1_weights.json` 權重 $(Q\sb{5}, R, P\sb{5}, N\sb{p}=25)$ | 消除線上符號計算開銷且與 LQR-5D / Linear MPC 維持完全同權重公平對照；實測 163,282 步 0 無解、RoA 達 146/169 (86.39%)、CPU Mean 1.911 ms | 預留 `solver_backend='mathworks_toolbox'`（`nlmpc`）待補裝 MPC Toolbox 後於 §4.7 交叉比對；Exp 6A $\mu=0.70$ 越界退出如實揭露，不改名義物理參數 |
+| D026 | Verified P4（對應 ADR-015），Tier 2 NMPC 採離線 Symbolic 4-substep 變分 RK4 + 自適應 RTI/SQP，嚴格沿用 `config/tier1_weights.json` 權重 $(Q_5, R, P_5, N_p=25)$ | 消除線上符號計算開銷且與 LQR-5D / Linear MPC 維持完全同權重公平對照；實測 163,282 步 0 無解、RoA 達 146/169 (86.39%)、CPU Mean 1.911 ms | 預留 `solver_backend='mathworks_toolbox'`（`nlmpc`）待補裝 MPC Toolbox 後於 §4.7 交叉比對；Exp 6A $\mu=0.70$ 越界退出如實揭露，不改名義物理參數 |
 | D027 | Verified P5（對應 ADR-016），Tier 3 RL 採 RTX 5090 PPO 三組消融（`RL-Base` / `RL-DR` / `RL-DR-Hist` × 3 種子）、非對稱 Critic、純 Level-5 `.mat` 匯出與 $K=6$ 歷史隱式摩擦辨識 | 嚴格隔離世界座標並以 `tanh` 增量平滑動作根除 Bang-Bang 飽和（轉向飽和 0.00%）；消融證明 DR 須搭配 $K=6$ 歷史方能隱式辨識 $\mu$（RoA 由 29.0% 躍升至 75.7% ± 1.3%， $\mu=0.85$ 達成 0.058 m 唯一恢復）；純 Base MATLAB 推論達 4.55e-13 / Simulink 6.66e-16 精度與 0.0072 ms 耗時 | 未來可於 §9 探索顯式線上摩擦估測器搭配 NMPC 或 7-DOF 四輪延伸；本階段不混合 WheeledLab MuSHR 物理數據 |
 | D028 | Verified P4/P5，IEEE `Fig. 4–6` 獨立新增（保留 `fig1–fig3` 與 Tier 1 版）且 `Table II–III` 由凍結 JSON 自動生成 | 零手抄轉錄誤差，確保圖表、LaTeX 表格與活文件數值 100% 單一來源一致 | 若後續更新任何實驗 JSON，直接重跑 `plotting/generate_ieee_tables.m` 即可同步更新 `.tex` |
 

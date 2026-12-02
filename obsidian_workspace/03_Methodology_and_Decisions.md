@@ -29,20 +29,20 @@ S1 已完成 MathWorks 官方 **`Mid-size passenger car 235/45R18`** 輪胎模�
 | 參數 | 符號 | 選定數值 | 單位 | 物理與文獻依據 |
 |---|---|---:|---|---|
 | **整車測試質量** | $m$ | **1,750** | kg | BMW G20 330i RWD 空車 ~1,615 kg＋駕駛 75 kg＋測試設備 60 kg；對標 Hindiyeh & Gerdes (2009) 1,724 kg，且使平均單輪靜載荷 4,292 N 與 S1 工況 4,300 N 幾乎吻合 |
-| **偏航轉動慣量** | $I_z$ | **2,875** | $\text{kg}\cdot\text{m}^2$ | 直接採用 MathWorks Vehicle Dynamics Blockset 預設中型房車數值；驗證其動態指數 $I\sb{z} / (m l\sb{f} l\sb{r}) = 0.809$ ，精準落在真實房車典型區間 $[0.80, 0.90]$ 內 |
+| **偏航轉動慣量** | $I_z$ | **2,875** | $\text{kg}\cdot\text{m}^2$ | 直接採用 MathWorks Vehicle Dynamics Blockset 預設中型房車數值；驗證其動態指數 $I_z / (m l_f l_r) = 0.809$ ，精準落在真實房車典型區間 $[0.80, 0.90]$ 內 |
 | **軸距** | $L$ | **2.850** | m | 對標 BMW G20 330i 實車軸距（2,851 mm） |
 | **質心至前軸距** | $l_f$ | **1.400** | m | 前軸配重 50.88%（對標實測 BMW G20 330i RWD 約 51/49 配重，具真實房車輕微正常轉向不足特性） |
-| **質心至後軸距** | $l_r$ | **1.450** | m | 後軸配重 49.12%，滿足 $l\sb{f} + l\sb{r} = 2.850\text{ m}$ |
-| **前軸靜載荷** | $F_{z,f}$ | **8,734.3** | N | $F\sb{z,f} = (l\sb{r} / L)\thinspace m g$ ；單前輪靜載荷 **4,367.2 N**（與 S1 4,300 N 僅差 **+1.56%**） |
-| **後軸靜載荷** | $F_{z,r}$ | **8,433.2** | N | $F\sb{z,r} = (l\sb{f} / L)\thinspace m g$ ；單後輪靜載荷 **4,216.6 N**（與 S1 4,300 N 僅差 **−1.94%**） |
+| **質心至後軸距** | $l_r$ | **1.450** | m | 後軸配重 49.12%，滿足 $l_f + l_r = 2.850\text{ m}$ |
+| **前軸靜載荷** | $F_{z,f}$ | **8,734.3** | N | $F_{z,f} = (l_r / L)\thinspace m g$ ；單前輪靜載荷 **4,367.2 N**（與 S1 4,300 N 僅差 **+1.56%**） |
+| **後軸靜載荷** | $F_{z,r}$ | **8,433.2** | N | $F_{z,r} = (l_f / L)\thinspace m g$ ；單後輪靜載荷 **4,216.6 N**（與 S1 4,300 N 僅差 **−1.94%**） |
 | **輪胎規格** | — | **235/45R18** | — | MathWorks Vehicle Dynamics Blockset 內建 `Mid-size passenger car 235/45R18`（GCAPS 實測基礎），等效滾動半徑 $R_e \approx 0.334\text{ m}$（供 §9.1 延伸參考） |
 | **S1 基準輪胎（4,300 N）** | $B, C, D_w, E$ | **14.3984, 1.4640, 4679.99 N, −1.6271** | $\text{rad}^{-1}, 1, \text{N}, 1$ | 保留於既有 S1 [tire_parameters.m](../config/tire_parameters.m)（14/14 測試原封不動）；RMSE 130.29 N、 $C_\alpha = 98{,}650.96\text{ N/rad}$ 、峰值 $\alpha=5.002^\circ$ 、 $\mu_{\mathrm{nom}}=1.0884$ |
-| **Option B 前輪（4,367.2 N）** | $B\sb{f}, C\sb{f}, D\sb{wf}, E\sb{f}$ | **14.3406, 1.4640, 4744.72 N, −1.6608** | $\text{rad}^{-1}, 1, \text{N}, 1$ | P0 精確靜載荷 $F_{z,fw}=4{,}367.17\text{ N}$ 實測擬合（零載荷外推）： $\mu_{\mathrm{nom},f}=1.0865$ 、 $C_{\alpha,f}=99{,}614.73\text{ N/rad}$ 、 $\alpha_{\mathrm{peak},f}=4.998^\circ$ 、RMSE **131.38 N**（Max 208.82 N） |
-| **Option B 後輪（4,216.6 N）** | $B\sb{r}, C\sb{r}, D\sb{wr}, E\sb{r}$ | **14.4693, 1.4640, 4599.24 N, −1.5853** | $\text{rad}^{-1}, 1, \text{N}, 1$ | P0 精確靜載荷 $F_{z,rw}=4{,}216.58\text{ N}$ 實測擬合（零載荷外推）： $\mu_{\mathrm{nom},r}=1.0908$ 、 $C_{\alpha,r}=97{,}426.19\text{ N/rad}$ 、 $\alpha_{\mathrm{peak},r}=5.008^\circ$ 、RMSE **128.90 N**（Max 200.07 N）；靜態不足轉向梯度 $K_{\mathrm{us}} = +0.0321\text{ deg/g}$ |
+| **Option B 前輪（4,367.2 N）** | $B_f, C_f, D_{wf}, E_f$ | **14.3406, 1.4640, 4744.72 N, −1.6608** | $\text{rad}^{-1}, 1, \text{N}, 1$ | P0 精確靜載荷 $F_{z,fw}=4{,}367.17\text{ N}$ 實測擬合（零載荷外推）： $\mu_{\mathrm{nom},f}=1.0865$ 、 $C_{\alpha,f}=99{,}614.73\text{ N/rad}$ 、 $\alpha_{\mathrm{peak},f}=4.998^\circ$ 、RMSE **131.38 N**（Max 208.82 N） |
+| **Option B 後輪（4,216.6 N）** | $B_r, C_r, D_{wr}, E_r$ | **14.4693, 1.4640, 4599.24 N, −1.5853** | $\text{rad}^{-1}, 1, \text{N}, 1$ | P0 精確靜載荷 $F_{z,rw}=4{,}216.58\text{ N}$ 實測擬合（零載荷外推）： $\mu_{\mathrm{nom},r}=1.0908$ 、 $C_{\alpha,r}=97{,}426.19\text{ N/rad}$ 、 $\alpha_{\mathrm{peak},r}=5.008^\circ$ 、RMSE **128.90 N**（Max 200.07 N）；靜態不足轉向梯度 $K_{\mathrm{us}} = +0.0321\text{ deg/g}$ |
 | **前輪轉角上限** | $\delta_{\max}$ | **±35°** (±0.611 rad) | deg (rad) | 真實中型房車典型最大前輪轉角（32°–38°） |
-| **前輪轉向速率上限** | $\dot{\delta}_{\max}$ | **±90°/s** (±1.571 rad/s) | deg/s | 典型線控／電動輔助轉向系統滿舵時間 ~0.8 s 之安全上限 |
-| **後軸驅動力上限與 Plant 飽和規則** | $F_{x,r,\max}$ / $F_{x,r,\mathrm{eff}}$ | $\min(8500,\thinspace  0.95\mu F_{z,r})$ ；Plant 端 $F\sb{x,r,\mathrm{eff}} = \min(\max(F\sb{x,r,\mathrm{cmd}}, 0),\thinspace  \mu\sb{r} F\sb{z,r})$ | N | 名義 $\mu\sb{r} F\sb{z,r}=9{,}198.48\text{ N}$（ $0.95\mu\sb{r} F\sb{z,r}=8{,}738.55\text{ N}$ ，故上限鎖於 $8{,}500\text{ N}$ ）；於低 $\mu$ 工況（ $\mu_{\mathrm{scale}} < 1$ ）由 Plant 實施物理飽和 $F_{x,r,\mathrm{eff}}$ ，確保 MATLAB / Simulink / PyTorch 摩擦圓半徑皆良態定義且完全等價 |
-| **後軸驅動力變化率** | $\dot{F}_{x,r,\max}$ | **±15,000** | N/s | 反映動力總成／渦輪與傳動軸約 0.5 s 從零建立至滿推力之響應限制 |
+| **前輪轉向速率上限** | $\dot \delta_{\max}$ | **±90°/s** (±1.571 rad/s) | deg/s | 典型線控／電動輔助轉向系統滿舵時間 ~0.8 s 之安全上限 |
+| **後軸驅動力上限與 Plant 飽和規則** | $F_{x,r,\max}$ / $F_{x,r,\mathrm{eff}}$ | $\min(8500,\thinspace  0.95\mu F_{z,r})$ ；Plant 端 $F_{x,r,\mathrm{eff}} = \min(\max(F_{x,r,\mathrm{cmd}}, 0),\thinspace  \mu_r F_{z,r})$ | N | 名義 $\mu_r F_{z,r}=9{,}198.48\text{ N}$（ $0.95\mu_r F_{z,r}=8{,}738.55\text{ N}$ ，故上限鎖於 $8{,}500\text{ N}$ ）；於低 $\mu$ 工況（ $\mu_{\mathrm{scale}} < 1$ ）由 Plant 實施物理飽和 $F_{x,r,\mathrm{eff}}$ ，確保 MATLAB / Simulink / PyTorch 摩擦圓半徑皆良態定義且完全等價 |
+| **後軸驅動力變化率** | $\dot F_{x,r,\max}$ | **±15,000** | N/s | 反映動力總成／渦輪與傳動軸約 0.5 s 從零建立至滿推力之響應限制 |
 
 > **註（已定案：選項 B 前後輪精確載荷擬合 ＋ 大側滑角紀錄規範）**：
 > 1. **單輪載荷對齊（採選項 B）**：鎖定 50.9 / 49.1 配重（ $m = 1{,}750\text{ kg}$ 、 $l_f = 1.400\text{ m}$ 、 $l_r = 1.450\text{ m}$ ），前單輪靜載荷 **4,367.2 N**、後單輪靜載荷 **4,216.6 N**。既有 S1（4,300 N）檔案與 14/14 測試原封保留；於 P0 直接使用本機 MATLAB R2026a 之 `fit_official_lateral.m` 分別對前、後單輪精確載荷各擬合一組四係數 Pacejka，達成**零載荷外推**並保留真實房車輕微正常轉向不足特性。
@@ -50,7 +50,7 @@ S1 已完成 MathWorks 官方 **`Mid-size passenger car 235/45R18`** 輪胎模�
 
 ### 2.2 單輪 S1 模型合成為整車前後軸力之公式（消除介面落差）
 對於軸 $i \in \lbrace f, r\rbrace$ ，在任意路面摩擦係數 $\mu$ 下：
-1. **純側偏峰值按軸載荷與摩擦比例縮放**： $D\sb{i}(\mu) = \mu\thinspace F\sb{z,i}$（當 $\mu = \mu_{\mathrm{nom}}$ 且 $F_{z,i}=8{,}600\text{ N}$ 時，精確退化為 $2 D_w$ ）。
+1. **純側偏峰值按軸載荷與摩擦比例縮放**： $D_i(\mu) = \mu\thinspace F_{z,i}$（當 $\mu = \mu_{\mathrm{nom}}$ 且 $F_{z,i}=8{,}600\text{ N}$ 時，精確退化為 $2 D_w$ ）。
 2. **前軸純側向力**（被動前輪 $F_{x,f} = 0$ ）：
 
 $$
@@ -70,38 +70,38 @@ $$
    - **選擇原因**：相較於硬截斷 $\min$ ，將峰值因子替換為平滑後的 $F_{y,r,\mathrm{cap}}$ 在全域皆連續可微，既準確體現後輪縱向驅動力對可用側向力的壓縮（Hindiyeh & Gerdes 經典寫法），又保證 S3 局部線性化與 P4 NMPC 梯度計算不發散。
 4. **前後軸分軸摩擦係數擴充與「單輪坑洞」物理建模邊界（ADR-013）**：
    - 本模型為 **3-DOF 單車模型（Single-Track / Bicycle Model）**，前後軸各自將左右兩輪合併為等效單輪（不含輪距 track width 與左右輪獨立載荷轉移），因此**不具備左右單側輪非對稱摩擦所產生之額外偏航力矩 $\Delta M_z$**；此一限制將誠實載明於論文 Section II 與 Section VI（Limitations），並將左右獨立四輪坑洞列為 7-DOF 延伸工作，避免審稿爭議。
-   - 為在 3-DOF 框架下以 **100% 物理自洽**的方式檢驗局部路面坑洞／伸縮縫衝擊，`vehicle_tire_axle.m` 與 `drift_env_torch.py` 均向下相容支援前後分軸摩擦縮放 $[\mu\sb{\mathrm{scale},f}, \mu\sb{\mathrm{scale},r}]$（即 $D\sb{f} = \mu\sb{\mathrm{scale},f}\mu\sb{\mathrm{nom},f}F\sb{z,f}$ 、 $q\sb{r} = \mu\sb{\mathrm{scale},r}\mu\sb{\mathrm{nom},r}F\sb{z,r}$ ），用於 **Exp 6C** 精確模擬「軸距延遲 $\Delta t = L / V^{\ast} = 2.85 / 15.0 = 0.190\text{ s}$ 之前後軸分時壓過坑洞」與「純後軸局部失抓衝擊」。
+   - 為在 3-DOF 框架下以 **100% 物理自洽**的方式檢驗局部路面坑洞／伸縮縫衝擊，`vehicle_tire_axle.m` 與 `drift_env_torch.py` 均向下相容支援前後分軸摩擦縮放 $[\mu_{\mathrm{scale},f}, \mu_{\mathrm{scale},r}]$（即 $D_f = \mu_{\mathrm{scale},f}\mu_{\mathrm{nom},f}F_{z,f}$ 、 $q_r = \mu_{\mathrm{scale},r}\mu_{\mathrm{nom},r}F_{z,r}$ ），用於 **Exp 6C** 精確模擬「軸距延遲 $\Delta t = L / V^{\ast} = 2.85 / 15.0 = 0.190\text{ s}$ 之前後軸分時壓過坑洞」與「純後軸局部失抓衝擊」。
 
 ---
 
 ## 三、車輛偏離圓形路線之修正機制（回應老師建議 #3）
 
 ### 3.1 為何採「5D 極座標狀態」而非僅用側滑角 `β` 或世界座標 `(X, Y, ψ)`？
-設計狀態空間時必須同時處理「**車身甩尾姿態（3 維）**」與「**圓形路線位置（2 維）**」，極座標誤差 $(e\sb{r}, e\sb{\chi})$ **並非用來取代側滑角 $\beta$ ，而是補齊 $\beta$ 無法觀測的軌跡位置自由度**：
-1. **僅控制本體 3D（無論寫成 $[v\sb{x}, v\sb{y}, r]^T$ 或等價的 $[V, \beta, r]^T$ ）必然發生圓心漂移**： $[v\sb{x}, v\sb{y}, r]$ 與 $[V, \beta, r]$ 透過 $v\sb{x} = V\cos\beta,\thinspace  v\sb{y} = V\sin\beta$ 一對一可逆等價，但兩者皆僅描述車身相對於自身的速度與旋轉，**完全看不見車輛相對於目標圓心 $(0,0)$ 的位置**。一旦受擾動或有初始徑向偏移，車輛雖能穩住 $\beta^{\ast}$ 與 $r^{\ast}$ ，卻會在平移後的新圓心上永久繞行（於 Exp 4B 由 LQR-3D 實證）。
-2. **為何選極座標 $(e\sb{r}, e\sb{\chi})$ 而不選世界直角座標 $(X, Y, \psi)$？**：在圓周 Skidpad 上， $(X, Y, \psi)$ 隨方位角 $\theta$ 持續變化，無法於單一平衡點線性化，且前導 WheeledLab 實驗已證明輸入世界座標會使 RL 死背固定幾何、喪失泛化能力。極座標誤差 $(e\sb{r}, e\sb{\chi})$ 本質上是**圓形軌跡的解析 Frenet 路徑座標**，具備嚴格旋轉不變性（與 $\theta$ 無關），可直接單點線性化並泛化至不同半徑。
-3. **為何路徑角度採用速度航跡誤差 $e\sb{\chi} = (\psi + \beta) - \chi\sb{\mathrm{tan}}$ 而非車頭角誤差 $e\sb{\psi} = \psi - \chi\sb{\mathrm{tan}}$？**：穩態甩尾時車頭原本就刻意朝圓心內指（ $e_\psi^{\ast} = -\beta^{\ast} \neq 0$ ）；改以速度向量航跡角定義 $e_\chi$ ，可使任意穩態甩尾角下的目標路線平衡點永遠乾淨落在 $(e\sb{r}^{\ast}, e\sb{\chi}^{\ast}) = (0, 0)$ ，與 $\beta^{\ast}$ 完全解耦。
-4. **為何 3D 本體內部變數選 $[v\sb{x}, v\sb{y}, r]$ 而非 $[V, \beta, r]$？**：兩者數學完全等價（特徵值 100% 一致），但 $[v\sb{x}, v\sb{y}, r]$ 之牛頓－歐拉方程無 $1/V$ 分母奇異點、解析 Jacobian 與 RK4 積分更穩定；對外呈現、擾動定義（Exp 4A/5A/5B）、恢復門檻與 IEEE 圖表仍全面採用直觀的側滑角 $\beta$ 與合速度 $V$ 。
+設計狀態空間時必須同時處理「**車身甩尾姿態（3 維）**」與「**圓形路線位置（2 維）**」，極座標誤差 $(e_r, e_{\chi})$ **並非用來取代側滑角 $\beta$ ，而是補齊 $\beta$ 無法觀測的軌跡位置自由度**：
+1. **僅控制本體 3D（無論寫成 $[v_x, v_y, r]^T$ 或等價的 $[V, \beta, r]^T$ ）必然發生圓心漂移**： $[v_x, v_y, r]$ 與 $[V, \beta, r]$ 透過 $v_x = V\cos\beta,\thinspace  v_y = V\sin\beta$ 一對一可逆等價，但兩者皆僅描述車身相對於自身的速度與旋轉，**完全看不見車輛相對於目標圓心 $(0,0)$ 的位置**。一旦受擾動或有初始徑向偏移，車輛雖能穩住 $\beta^{\ast}$ 與 $r^{\ast}$ ，卻會在平移後的新圓心上永久繞行（於 Exp 4B 由 LQR-3D 實證）。
+2. **為何選極座標 $(e_r, e_{\chi})$ 而不選世界直角座標 $(X, Y, \psi)$？**：在圓周 Skidpad 上， $(X, Y, \psi)$ 隨方位角 $\theta$ 持續變化，無法於單一平衡點線性化，且前導 WheeledLab 實驗已證明輸入世界座標會使 RL 死背固定幾何、喪失泛化能力。極座標誤差 $(e_r, e_{\chi})$ 本質上是**圓形軌跡的解析 Frenet 路徑座標**，具備嚴格旋轉不變性（與 $\theta$ 無關），可直接單點線性化並泛化至不同半徑。
+3. **為何路徑角度採用速度航跡誤差 $e_{\chi} = (\psi + \beta) - \chi_{\mathrm{tan}}$ 而非車頭角誤差 $e_{\psi} = \psi - \chi_{\mathrm{tan}}$？**：穩態甩尾時車頭原本就刻意朝圓心內指（ $e_\psi^{\ast} = -\beta^{\ast} \neq 0$ ）；改以速度向量航跡角定義 $e_\chi$ ，可使任意穩態甩尾角下的目標路線平衡點永遠乾淨落在 $(e_r^{\ast}, e_{\chi}^{\ast}) = (0, 0)$ ，與 $\beta^{\ast}$ 完全解耦。
+4. **為何 3D 本體內部變數選 $[v_x, v_y, r]$ 而非 $[V, \beta, r]$？**：兩者數學完全等價（特徵值 100% 一致），但 $[v_x, v_y, r]$ 之牛頓－歐拉方程無 $1/V$ 分母奇異點、解析 Jacobian 與 RK4 積分更穩定；對外呈現、擾動定義（Exp 4A/5A/5B）、恢復門檻與 IEEE 圖表仍全面採用直觀的側滑角 $\beta$ 與合速度 $V$ 。
 
 ### 3.2 旋轉不變 5 維極座標誤差運動學（無小角近似）
-令目標圓心位於原點 $(0,0)$ 、目標半徑為 $R^{\ast}$ ，車輛當前極座標位置為 $\rho = \sqrt{X^2 + Y^2}$ 、 $\theta = \mathrm{atan2}(Y, X)$ 。逆時針（CCW）切線方向為 $\chi_{\mathrm{tan}} = \theta + \pi/2$ ，車體合速度大小為 $V = \sqrt{v\sb{x}^2 + v\sb{y}^2}$ ，速度航跡角為 $\chi = \psi + \beta$ 。定義兩個幾何誤差：
+令目標圓心位於原點 $(0,0)$ 、目標半徑為 $R^{\ast}$ ，車輛當前極座標位置為 $\rho = \sqrt{X^2 + Y^2}$ 、 $\theta = \mathrm{atan2}(Y, X)$ 。逆時針（CCW）切線方向為 $\chi_{\mathrm{tan}} = \theta + \pi/2$ ，車體合速度大小為 $V = \sqrt{v_x^2 + v_y^2}$ ，速度航跡角為 $\chi = \psi + \beta$ 。定義兩個幾何誤差：
 - **徑向誤差（偏離目標圓之距離）**： $e_r = \rho - R^{\ast}$（ $e_r > 0$ 為偏出圓外， $e_r < 0$ 為切入圓內）
-- **航跡切向誤差（速度向量與圓周切線之夾角）**： $e\sb{\chi} = \mathrm{wrap}(\psi + \beta - \chi\sb{\mathrm{tan}})$（ $e_\chi > 0$ 表示速度向量指向圓內， $e_\chi < 0$ 指向圓外）
+- **航跡切向誤差（速度向量與圓周切線之夾角）**： $e_{\chi} = \mathrm{wrap}(\psi + \beta - \chi_{\mathrm{tan}})$（ $e_\chi > 0$ 表示速度向量指向圓內， $e_\chi < 0$ 指向圓外）
 
 透過向量投影可嚴格推導出**與圓周位置 $\theta$ 完全無關（Rotation-Invariant）**的精確誤差運動學：
 
 $$
-\dot{e}_r = -V \sin(e_\chi)
+\dot e_r = -V \sin(e_\chi)
 $$
 
 $$
-\dot{e}_\chi = r + \dot{\beta} - \frac{V \cos(e_\chi)}{R^{\ast} + e_r}
+\dot e_\chi = r + \dot{\beta} - \frac{V \cos(e_\chi)}{R^{\ast} + e_r}
 $$
 
-其中 $\dot{\beta} = \frac{v\sb{x} \dot{v}\sb{y} - v\sb{y} \dot{v}\sb{x}}{v\sb{x}^2 + v\sb{y}^2}$ 。在穩態定圓平衡點（ $e\sb{r} = 0,\thinspace e\sb{\chi} = 0,\thinspace \dot{\beta} = 0$ ）時，上式精確滿足 $\dot{e}\sb{r} = 0$ 與 $\dot{e}\sb{\chi} = r^{\ast} - V^{\ast}/R^{\ast} = 0$ 。
+其中 $\dot{\beta} = \frac{v_x \dot v_y - v_y \dot v_x}{v_x^2 + v_y^2}$ 。在穩態定圓平衡點（ $e_r = 0,\thinspace e_{\chi} = 0,\thinspace \dot{\beta} = 0$ ）時，上式精確滿足 $\dot e_r = 0$ 與 $\dot e_{\chi} = r^{\ast} - V^{\ast}/R^{\ast} = 0$ 。
 
 ### 3.3 偏離圓周時的物理修正機理（外拋 vs 內切）
-將 3 維車體動態與 2 維極座標誤差合併為 **5 維增廣狀態向量** $x\sb{5} = [v\sb{x}, v\sb{y}, r, e\sb{r}, e\sb{\chi}]^T$ ，其平衡點為定常向量 $x\sb{5}^{\ast} = [v\sb{x}^{\ast}, v\sb{y}^{\ast}, r^{\ast}, 0, 0]^T$ 。所有 5 維控制器（LQR-5D、Linear MPC、NMPC、RL）皆透過耦合協調 $(\delta, F_{x,r})$ 修正軌跡偏離：
+將 3 維車體動態與 2 維極座標誤差合併為 **5 維增廣狀態向量** $x_5 = [v_x, v_y, r, e_r, e_{\chi}]^T$ ，其平衡點為定常向量 $x_5^{\ast} = [v_x^{\ast}, v_y^{\ast}, r^{\ast}, 0, 0]^T$ 。所有 5 維控制器（LQR-5D、Linear MPC、NMPC、RL）皆透過耦合協調 $(\delta, F_{x,r})$ 修正軌跡偏離：
 
 | 偏離情境 | 誤差符號 | 所需軌跡修正目標 | 控制器協調 $(\delta, F_{x,r})$ 之物理動作 |
 |---|---|---|---|
@@ -109,7 +109,7 @@ $$
 | **切入圓內（內切／半徑過小）** | $e_r < 0$ | 暫時產生 $e_\chi < 0$（讓速度向量略朝圓外擴張），避免越捲越緊導致 Spin-out | **加大反打角**（減小向內側向力、抑制過度偏航增長），並**協調減小或穩住 $F_{x,r}$** 釋放後輪側向抓地力以撐住車尾、防止自旋，將軌跡平順帶回 $R^{\ast}$ 。 |
 
 ### 3.4 階段驗證策略（先 3D 再 5D）
-於 `P3` 先實作 **LQR-3D** 作為「僅穩姿態、不修軌跡」對照組，再開啟 **LQR-5D** 作為「含圓周修正」基準組，直接用實驗證明：(1) 5 維極座標回授確實能把偏離圓軌的車輛拉回定圓；(2) 權重配置必須在「姿態優先穩定」與「軌跡回歸速度」間取得平衡（若 $Q\sb{e\sb{r}}$ 過大，會逼迫車輛為急著回線而破壞穩態反打平衡）。
+於 `P3` 先實作 **LQR-3D** 作為「僅穩姿態、不修軌跡」對照組，再開啟 **LQR-5D** 作為「含圓周修正」基準組，直接用實驗證明：(1) 5 維極座標回授確實能把偏離圓軌的車輛拉回定圓；(2) 權重配置必須在「姿態優先穩定」與「軌跡回歸速度」間取得平衡（若 $Q_{e_r}$ 過大，會逼迫車輛為急著回線而破壞穩態反打平衡）。
 
 ---
 
@@ -121,7 +121,7 @@ $$
 |---|---|---|
 | **物理積分** | 固定步長 RK4，`dt_sim = 0.002 s`（500 Hz） | 兼顧大側滑角非線性數值精度與 Simulink／PyTorch 精確對齊 |
 | **控制採樣** | `Ts = 0.02 s`（50 Hz），零階保持（ZOH） | 符合實車車輛穩定控制常見週期，同時給 NMPC 合理的線上求解視窗參考 |
-| **Skidpad 幾何與名義工況（ADR-009 / ADR-012）** | 基準 $R^{\ast} = 25\text{ m}$（直徑 50 m）、**名義甩尾車速 $V^{\ast} = 15.0\text{ m/s}$**（ $r^{\ast} = 0.600\text{ rad/s}$ 、 $\mu_{\mathrm{scale}}=1.0$ 、 $a_c = 9.00\text{ m/s}^2 = 0.917g$ ）；同向心加速度匹配泛化 $(R=20\text{ m}, V=13.42\text{ m/s})$ 與 $(R=30\text{ m}, V=16.43\text{ m/s})$ | P2（Exp 3）嚴格證明在乾地 Option B 輪胎下，反打穩態甩尾平衡點僅存在於鞍結分岔區間 $a\sb{c} / (\mu\sb{r} g) \in [0.805, 0.900]$ ；於 $V^{\ast}=15.0\text{ m/s}$ 下 $a\sb{c}/(\mu\sb{r} g)=0.841$ 更接近分岔中心，前後輪側偏角 $\alpha_f^{\ast}=+2.65^\circ$ 、 $\alpha_r^{\ast}=+15.62^\circ$ 皆嚴格落於官方 MF52 $\pm 18.56^\circ$ 驗證域內（餘裕達 $2.94^\circ$ ，較 $14.9\text{ m/s}$ 擴大近 3 倍），且 IEEE 整數規格俐落（ $V=12\text{ m/s}$ 保留為實驗二開迴路與濕滑對照基準） |
+| **Skidpad 幾何與名義工況（ADR-009 / ADR-012）** | 基準 $R^{\ast} = 25\text{ m}$（直徑 50 m）、**名義甩尾車速 $V^{\ast} = 15.0\text{ m/s}$**（ $r^{\ast} = 0.600\text{ rad/s}$ 、 $\mu_{\mathrm{scale}}=1.0$ 、 $a_c = 9.00\text{ m/s}^2 = 0.917g$ ）；同向心加速度匹配泛化 $(R=20\text{ m}, V=13.42\text{ m/s})$ 與 $(R=30\text{ m}, V=16.43\text{ m/s})$ | P2（Exp 3）嚴格證明在乾地 Option B 輪胎下，反打穩態甩尾平衡點僅存在於鞍結分岔區間 $a_c / (\mu_r g) \in [0.805, 0.900]$ ；於 $V^{\ast}=15.0\text{ m/s}$ 下 $a_c/(\mu_r g)=0.841$ 更接近分岔中心，前後輪側偏角 $\alpha_f^{\ast}=+2.65^\circ$ 、 $\alpha_r^{\ast}=+15.62^\circ$ 皆嚴格落於官方 MF52 $\pm 18.56^\circ$ 驗證域內（餘裕達 $2.94^\circ$ ，較 $14.9\text{ m/s}$ 擴大近 3 倍），且 IEEE 整數規格俐落（ $V=12\text{ m/s}$ 保留為實驗二開迴路與濕滑對照基準） |
 | **單次模擬時長** | $T = 20\text{ s}$（1,000 控制步） | 足夠涵蓋「初始收斂 → 穩態量測 → 擾動注入 → 恢復整定 → 穩態驗證」全過程 |
 | **失控終止判定** | $\lvert\beta\rvert > 70^\circ$ 或 $\lvert e_r\rvert > 6.0\text{ m}$ 或 $v_x < 2.0\text{ m/s}$ | 明確界定 Spin-out、嚴重脫離場地與停滯失效 |
 | **恢復成功／整定時間 $T_{\mathrm{rec}}$** | 擾動後重新進入且連續維持 $\ge 1.5\text{ s}$ ： $\lvert e_\beta\rvert \le 2.0^\circ$ 、 $\lvert e_r\rvert \le 0.50\text{ m}$ 、 $\lvert e_\chi\rvert \le 3.0^\circ$ 、 $\lvert r - r^{\ast}\rvert \le 0.08\text{ rad/s}$ | 避免僅短暫穿過平衡點就被誤判為「恢復成功」 |
@@ -131,8 +131,8 @@ $$
 | 實驗 | 測試條件設計 | 預期結果與驗證重點 |
 |---|---|---|
 | **實驗一（已完成）** | MF52 235/45R18 @ 4,300 N，純側偏 0°–40° 與不同 $F_x$ 摩擦圓曲線 | 驗證簡化 Pacejka 捕捉線性段與飽和峰值特性，以及 $F_x$ 壓縮可用 $F_y$ 的耦合效應 |
-| **實驗二** | 開迴路固定 $\delta = +8^\circ$ 、 $V_0 = 12\text{ m/s}$ ，掃描 $F\sb{x,r} \in \lbrace 0.1, 0.4, 0.7, 0.9\rbrace \thinspace \mu F\sb{z,r}$ | 低 $F_{x,r}$ 呈穩定過彎；高 $F_{x,r}$ 觸發後輪飽和、 $\lvert\beta\rvert$ 快速增長並進入 Oversteer／Spin-out |
-| **實驗三** | 基準 $(R^{\ast}=25\text{ m}, V^{\ast}=15.0\text{ m/s}, \mu_{\mathrm{nom}})$ 求解平衡點；掃描 $V \in [8,16.5]$ 、 $R \in [15,35]$ 、 $\mu_{\mathrm{scale}} \in [0.50, 1.15]$（含 $V=12\text{ m/s}$ 濕滑對照）；3D/5D 解析線性化 | 精確測得反打甩尾存在區間 $a\sb{c}/(\mu\sb{r} g) \in [0.805, 0.900]$ ，基準點具備穩定正常過彎與不穩定鞍點甩尾兩支，且 3D/5D 均完全可控制 |
+| **實驗二** | 開迴路固定 $\delta = +8^\circ$ 、 $V_0 = 12\text{ m/s}$ ，掃描 $F_{x,r} \in \lbrace 0.1, 0.4, 0.7, 0.9\rbrace \thinspace \mu F_{z,r}$ | 低 $F_{x,r}$ 呈穩定過彎；高 $F_{x,r}$ 觸發後輪飽和、 $\lvert\beta\rvert$ 快速增長並進入 Oversteer／Spin-out |
+| **實驗三** | 基準 $(R^{\ast}=25\text{ m}, V^{\ast}=15.0\text{ m/s}, \mu_{\mathrm{nom}})$ 求解平衡點；掃描 $V \in [8,16.5]$ 、 $R \in [15,35]$ 、 $\mu_{\mathrm{scale}} \in [0.50, 1.15]$（含 $V=12\text{ m/s}$ 濕滑對照）；3D/5D 解析線性化 | 精確測得反打甩尾存在區間 $a_c/(\mu_r g) \in [0.805, 0.900]$ ，基準點具備穩定正常過彎與不穩定鞍點甩尾兩支，且 3D/5D 均完全可控制 |
 | **實驗四** | 小初值偏移（ $\Delta\beta_0 = \pm 3^\circ$ 、 $\Delta e_{r,0} = \pm 0.5\text{ m}$ ），評測 $t \in [5, 20]\text{ s}$ 穩態誤差；另做 $e_{r,0} = \pm 3\text{ m}$ 偏離回歸測試（含 LQR-3D vs 5D 對照） | LQR-3D 姿態穩定但圓心漂移；5D 四控制器皆可貼合定圓，LQR/MPC 穩態誤差趨近零，RL 可能有極小穩態殘差但平滑可控 |
 | **實驗五 A（RoA 網格）** | 2D 初始擾動網格： $\Delta\beta_0 \in [-30^\circ, +30^\circ]$（每 5°）× $\Delta r_0 \in [-1.2, +1.2]\text{ rad/s}$（每 0.2 rad/s），共 13×13 = 169 點 | 預期成功恢復區域面積（RoA）：**LQR < Linear MPC < NMPC ≈/< RL**；呈現線性模型在大側滑角失效之清晰邊界 |
 | **實驗五 B（中段衝擊）** | 穩態跑至 $t = 5\text{ s}$ 施加瞬時 $(\Delta\beta, \Delta r)$ 衝擊（分「加劇自旋」與「打散側滑」兩組代表工況） | 量化比較各控制器之 $T_{\mathrm{rec}}$ 、最大 $\lvert\beta\rvert$ 偏差與控制輸入變化量（展示反打與收油協同動作） |
@@ -162,9 +162,9 @@ $$
 | **IEEE 論文排版與向量出圖** | **LaTeX（`IEEEtran` 雙欄模板）＋ MATLAB `exportgraphics(..., ContentType='vector')` 輸出 PDF** | MATLAB R2026a 原生支援高品質向量 PDF 輸出，所有數據表由評測 JSON 自動生成 LaTeX `tabular` 減少手抄錯誤 | Word 排版在大量公式與雙欄跨欄浮動圖表上維護成本高 |
 
 - **統一 `solver_backend` 抽換介面（Batch 1–2 已實作並驗證）**：`solve_equilibrium.m`、`solve_dare_base.m` / `lqr_controller.m`、`solve_qp_base.m` / `linear_mpc.m` 及 `nmpc_controller.m` 均已實作 `opts.solver_backend` 介面，目前啟用 `'base_matlab'`（Base MATLAB + Symbolic Math Toolbox），並預留 `'mathworks_toolbox'` 介面（現階段明確拋出 `'drift:ToolboxUnavailable'`），待後續補裝官方 Toolbox 後即可於 §4.7 直接同場交叉比對。
-- **Tier 2 NMPC 實作與實測（P4，ADR-015）**：`controllers/generate_nmpc_dynamics.m` 離線以 Symbolic Math Toolbox 產生 CSE 最佳化純數值函式與 4-substep 精確變分 RK4 Jacobian（`controllers/generated/{nmpc_ct_dyn_gen,nmpc_ct_dyn_jac_gen,nmpc_disc_step,nmpc_disc_step_jac}.m`，線上零符號呼叫）；`controllers/nmpc_controller.m` 嚴格沿用 `config/tier1_weights.json` 凍結權重 $(Q\sb{5}, R, P\sb{5}, N\sb{p}=25)$ ，結合「平衡點附近 1 步多重射擊 RTI（`err_norm < 0.50`）＋ 大擾動自適應 2–4 步 Gauss-Newton SQP（Levenberg-Marquardt 阻尼、Jacobi 等距條件數保護與精確非線性回溯線搜尋）」並呼叫 `solve_qp_base.m`（25 步 ADMM ＋ Mehrotra IPM 精修）。於全套 Exp 4A–6C 共 163,282 控制步實測達 **0 次無解、0 次備援**，單步耗時 Mean `1.911 ms`、Median `1.384 ms`、P95 `4.406 ms`（超時 $>20\text{ ms}$ 比例僅 `0.0006%`），並將 Exp 5A 2D RoA 擴張至 **146/169 (86.39%)**。
+- **Tier 2 NMPC 實作與實測（P4，ADR-015）**：`controllers/generate_nmpc_dynamics.m` 離線以 Symbolic Math Toolbox 產生 CSE 最佳化純數值函式與 4-substep 精確變分 RK4 Jacobian（`controllers/generated/{nmpc_ct_dyn_gen,nmpc_ct_dyn_jac_gen,nmpc_disc_step,nmpc_disc_step_jac}.m`，線上零符號呼叫）；`controllers/nmpc_controller.m` 嚴格沿用 `config/tier1_weights.json` 凍結權重 $(Q_5, R, P_5, N_p=25)$ ，結合「平衡點附近 1 步多重射擊 RTI（`err_norm < 0.50`）＋ 大擾動自適應 2–4 步 Gauss-Newton SQP（Levenberg-Marquardt 阻尼、Jacobi 等距條件數保護與精確非線性回溯線搜尋）」並呼叫 `solve_qp_base.m`（25 步 ADMM ＋ Mehrotra IPM 精修）。於全套 Exp 4A–6C 共 163,282 控制步實測達 **0 次無解、0 次備援**，單步耗時 Mean `1.911 ms`、Median `1.384 ms`、P95 `4.406 ms`（超時 $>20\text{ ms}$ 比例僅 `0.0006%`），並將 Exp 5A 2D RoA 擴張至 **146/169 (86.39%)**。
 - **PyTorch RTX 5090 精度與吞吐量實測（P2.5，ADR-011）**：於 `pytorch/pytorch:2.7.1-cuda12.8-cudnn9-runtime` 實測 4,096 平行環境 5D 極座標 RK4，`float64` CUDA 達 **332,437 ctrl env-steps/s**（3.32M RK4 substeps/s）且與 MATLAB S2 誤差僅 **`2.31e-13`**；與 `float32` CUDA（331,167 env-steps/s）相比**零吞吐量懲罰**，故 `DriftEnvTorch` 預設採 `float64` 物理積分＋`float32` 神經網路觀測轉換。
-- **Tier 3 RL（PPO 三組消融與無依賴匯出，P5，ADR-016）**：`python/train_rl_ppo.py` 於 RTX 5090 開啟 4,096 平行環境完成三組控制變因消融（`RL-Base` / `RL-DR` / `RL-DR-Hist`，每組 3 種子、每種子 `19.66M` 步、約 `208 s/seed`），採 9D 旋轉不變極座標觀測框架（零世界座標）、`K_hist = 6` 歷史堆疊（54D，達成無顯式估測器之隱式摩擦辨識）、`tanh` 有界平滑增量動作與平滑懲罰、貼圓門控高斯平衡獎勵，以及僅於訓練期使用的非對稱 Critic（輸入特權 $[\mu\sb{f}, \mu\sb{r}]$ ）。`python/export_rl_policy.py` 以純 Python Level-5 `.mat` 寫入器輸出浮點權重至 `results/exp07_rl/policies/*.mat`，`controllers/rl_policy_controller.m` 僅以純 Base MATLAB 矩陣乘加與 `tanh` 推論（零 Deep Learning / RL Toolbox 依賴），PyTorch↔MATLAB 誤差 `4.55e-13`、Simulink `drift_eval_harness.slx` 閉迴路 8D 狀態誤差 `6.66e-16`、CPU 單步推論 Mean `0.0072 ms`（P95 `0.0080 ms`）。
+- **Tier 3 RL（PPO 三組消融與無依賴匯出，P5，ADR-016）**：`python/train_rl_ppo.py` 於 RTX 5090 開啟 4,096 平行環境完成三組控制變因消融（`RL-Base` / `RL-DR` / `RL-DR-Hist`，每組 3 種子、每種子 `19.66M` 步、約 `208 s/seed`），採 9D 旋轉不變極座標觀測框架（零世界座標）、`K_hist = 6` 歷史堆疊（54D，達成無顯式估測器之隱式摩擦辨識）、`tanh` 有界平滑增量動作與平滑懲罰、貼圓門控高斯平衡獎勵，以及僅於訓練期使用的非對稱 Critic（輸入特權 $[\mu_f, \mu_r]$ ）。`python/export_rl_policy.py` 以純 Python Level-5 `.mat` 寫入器輸出浮點權重至 `results/exp07_rl/policies/*.mat`，`controllers/rl_policy_controller.m` 僅以純 Base MATLAB 矩陣乘加與 `tanh` 推論（零 Deep Learning / RL Toolbox 依賴），PyTorch↔MATLAB 誤差 `4.55e-13`、Simulink `drift_eval_harness.slx` 閉迴路 8D 狀態誤差 `6.66e-16`、CPU 單步推論 Mean `0.0072 ms`（P95 `0.0080 ms`）。
 
 ---
 
@@ -201,20 +201,20 @@ $$
 | 日期 | 編號 | 變更／定案項目 | 決策內容與原因 | 影響範圍 |
 |---|---|---|---|---|
 | 2026-11-29 | ADR-001 | 車體基準參數定案 | 採用 D-segment RWD 房車基準（ $m=1750\text{ kg}$ 、 $I_z=2875\text{ kg}\cdot\text{m}^2$ 、 $l_f=1.40\text{ m}$ 、 $l_r=1.45\text{ m}$ ），使單輪靜載荷與 S1 4,300 N 誤差 < ±2% 且具明確真實車與 MathWorks 依據 | P0–P6、IEEE Table I |
-| 2026-11-29 | ADR-002 | 圓軌跡偏離修正架構 | 統一採用旋轉不變 5 維極座標誤差 $[v\sb{x}, v\sb{y}, r, e\sb{r}, e\sb{\chi}]$ ，並於 P3 以 LQR-3D vs 5D 對照驗證其必要性 | P1–P5、IEEE Sec III–V |
+| 2026-11-29 | ADR-002 | 圓軌跡偏離修正架構 | 統一採用旋轉不變 5 維極座標誤差 $[v_x, v_y, r, e_r, e_{\chi}]$ ，並於 P3 以 LQR-3D vs 5D 對照驗證其必要性 | P1–P5、IEEE Sec III–V |
 | 2026-11-29 | ADR-003 | 嚴格分層推進策略 | 依老師建議強制先完成 Tier 1（LQR vs Linear MPC），再進入 Tier 2（NMPC）與 Tier 3（RL）；第 9 節物理擴充改列 Tier 4 選擇性延伸 | P3–P6 排程 |
 | 2026-11-29 | ADR-004 | RL 接軌架構 | 捨棄直接用 WheeledLab PhysX 或慢速 Simulink RL Toolbox 訓練，改採 RTX 5090 PyTorch 同源 3-DOF Pacejka GPU 訓練後匯出 `.mat` 回 Simulink 同場評測 | P2.5、P5、IEEE Sec IV-D & V |
 | 2026-11-29 | ADR-005 | 車型級距與文件用語定案 | 依實車級距統一改稱「D-segment **中型**後驅運動房車（對標 BMW G20 330i RWD 與 MathWorks Mid-size passenger car）」，並將所有跨模組介面與參數規格用語統一為「固定數值檔／通訊格式／介面格式／規格」 | 全專案文件 DOC-01～03 |
 | 2026-11-29 | ADR-006 | 本機 MATLAB R2026a 與既有 S1 專案實測盤點 | 核實本機 `/usr/local/MATLAB/R2026a/bin/matlab` 可直接執行且 `/data/autonomous-drifting/` 已保存完整 S1 四係數；同步確認本機無 Control/Optimization/MPC Toolbox，故將 S3–S6 求解器定案為 Base MATLAB + Symbolic Math Toolbox 原生實作，無須外掛未授權工具箱 | P0–P6、MATLAB 控制器實作 |
 | 2026-11-29 | ADR-007 | 鎖定選項 B 前後輪載荷擬合與 Docker 優先原則 | 拍板採 50.9/49.1 配重（前 4,367.2 N / 後 4,216.6 N）並各自以本機 MF52 擬合四係數（零載荷外推）；Python/PyTorch 端統一優先使用本機既有 `pytorch/pytorch:2.7.1-cuda12.8-cudnn9-runtime` Docker 容器（加 `--user $(id -u):$(id -g)` 保留檔案權限）以確保 RTX 5090 CUDA 12.8 相容與環境隔離 | P0、P2.5、P5 |
 | 2026-11-29 | ADR-008 | 分批停靠策略與官方 Toolbox 交叉比較規格 | 為避免單次長任務因 token 額度耗盡而半途強制中斷，將首波執行停靠點定於 `Gate P3（Tier 1 結案）`；同時規定所有控制器實作保留 `solver_backend` 抽換介面，待後續補裝 MathWorks Control / Optimization / MPC Toolbox 後，正式執行「自寫 Base MATLAB 求解器 vs 官方 Toolbox」數值與速度差異對照 | P3–P6、DOC-03 §4.7 |
-| 2026-11-29 | ADR-009 | 鎖定名義穩態甩尾工況 `V* = 14.9 m/s` (`R* = 25.0 m, mu_scale = 1.0`) | S3 嚴格證明在 Option B 乾地輪胎下，反打穩態甩尾平衡點僅存在於鞍結分岔區間 $a\sb{c}/(\mu\sb{r} g) \in [0.805, 0.900]$（`V=12 m/s, R=25 m, mu=1.0` 僅具穩定正常過彎解）；提升至 `V*=14.9 m/s`（`r*=0.596 rad/s`）可保留 `vehicle_params.json` 不變，且使 $\alpha_f^{\ast}=+2.58^\circ$ 、 $\alpha_r^{\ast}=+17.52^\circ$ 皆嚴格落於官方 MF52 $\pm 18.56^\circ$ 域內；`test_protocol.json` 升版至 `v1.1`，泛化半徑 `R=20, 30 m` 採同 $a_c$ 匹配速度 `13.33, 16.32 m/s`，Exp 6A 增列 `{0.95, 1.05}` 診斷點 | P2–P6、DOC-02 §4、DOC-03 |
-| 2026-11-29 | ADR-010 | Tier 1 共用權重與 Base MATLAB 求解器定案 | 鎖定 `config/tier1_weights.json (v1.0)` 共用 Bryson 權重： $Q_5 = \mathrm{diag}([1, 2, 25, 1, 40])$ 、 $Q\sb{3} = Q\sb{5}(1:3,1:3)$ 、 $R = \mathrm{diag}([5.0, 5.0\times 10^{-8}])$ 、 $N_p = 25$（ $T_s = 0.02\text{ s}$ ）；LQR 採自寫 DARE（殘差 $2.50\times 10^{-16}$ ），Linear MPC 採預分解 Cholesky + ADMM / Mehrotra IPM 稠密 QP（無約束與 LQR-5D 誤差 $< 10^{-5}$ 、153,107 步 0 次無解） | P3、Gate P3、Fig. 3–5 |
+| 2026-11-29 | ADR-009 | 鎖定名義穩態甩尾工況 `V* = 14.9 m/s` (`R* = 25.0 m, mu_scale = 1.0`) | S3 嚴格證明在 Option B 乾地輪胎下，反打穩態甩尾平衡點僅存在於鞍結分岔區間 $a_c/(\mu_r g) \in [0.805, 0.900]$（`V=12 m/s, R=25 m, mu=1.0` 僅具穩定正常過彎解）；提升至 `V*=14.9 m/s`（`r*=0.596 rad/s`）可保留 `vehicle_params.json` 不變，且使 $\alpha_f^{\ast}=+2.58^\circ$ 、 $\alpha_r^{\ast}=+17.52^\circ$ 皆嚴格落於官方 MF52 $\pm 18.56^\circ$ 域內；`test_protocol.json` 升版至 `v1.1`，泛化半徑 `R=20, 30 m` 採同 $a_c$ 匹配速度 `13.33, 16.32 m/s`，Exp 6A 增列 `{0.95, 1.05}` 診斷點 | P2–P6、DOC-02 §4、DOC-03 |
+| 2026-11-29 | ADR-010 | Tier 1 共用權重與 Base MATLAB 求解器定案 | 鎖定 `config/tier1_weights.json (v1.0)` 共用 Bryson 權重： $Q_5 = \mathrm{diag}([1, 2, 25, 1, 40])$ 、 $Q_3 = Q_5(1:3,1:3)$ 、 $R = \mathrm{diag}([5.0, 5.0\times 10^{-8}])$ 、 $N_p = 25$（ $T_s = 0.02\text{ s}$ ）；LQR 採自寫 DARE（殘差 $2.50\times 10^{-16}$ ），Linear MPC 採預分解 Cholesky + ADMM / Mehrotra IPM 稠密 QP（無約束與 LQR-5D 誤差 $< 10^{-5}$ 、153,107 步 0 次無解） | P3、Gate P3、Fig. 3–5 |
 | 2026-11-29 | ADR-011 | PyTorch `DriftEnvTorch` 採 `float64` 物理積分＋`float32` 觀測介面 | RTX 5090 上 4,096 環境 `float64` 與 `float32` 吞吐量幾乎相同（332k vs 331k ctrl steps/s），而 `float64` 可維持 `2.31e-13` MATLAB 數值等價（遠優於 `1e-5`），故 P5 RL 訓練預設採 `float64` 物理更新並於輸出觀測時轉 `float32` | P2.5、P5 |
-| 2026-11-29 | ADR-012 | 名義穩態甩尾車速定案微調為 `V* = 15.0 m/s`（`test_protocol.json v1.2`）並完成 Gate P3 簽核 | 將名義車速由 `14.9` 升級至整數規格 `15.0 m/s`（ $r^{\ast}=0.600\text{ rad/s}$ 、 $a_c=9.00\text{ m/s}^2=0.917g$ 、 $a\sb{c}/(\mu\sb{r} g)=0.841$ ），使後輪平衡側偏角 $\alpha_r^{\ast}=15.62^\circ$ 距官方 MF52 $\pm 18.56^\circ$ 上限餘裕由 `1.03°` 擴大至 `2.94°`（近 3 倍）、分岔位置更居中，泛化配對同步更新為 `(20 m, 13.42 m/s)` 與 `(30 m, 16.43 m/s)`；同步重算 `equilibrium_spec.json` 與 `tier1_weights.json` DARE 增益，修正 `solve_qp_base.m` IPM 未縮放殘差中止條件（使全數 50/50 單元測試通過）與 IEEE `Fig. 1–5` 視覺瑕疵 | P2–P6、DOC-01～03、Batch 1 Git 存檔 |
-| 2026-11-29 | ADR-013 | 新增前後分軸局部坑洞降 μ 測試 `Exp 6C`（`test_protocol.json v1.3`）並釐清 5D 極座標與 3-DOF 單輪邊界 | (1) 於 DOC-02 §3.1 正式記錄 5D 狀態 $[v\sb{x},v\sb{y},r,e\sb{r},e\sb{\chi}]$ 與側滑角 $\beta$ 之等價與互補關係；(2) 明載 3-DOF 單車模型無左右輪距（左右單側輪非對稱偏航力矩留待 Section VI / 7-DOF 四輪延伸），並向下相容擴充 `vehicle_tire_axle.m`、`run_closed_loop_sim.m` 與 `drift_env_torch.py` 支援分軸 $[\mu\sb{\mathrm{scale},f}, \mu\sb{\mathrm{scale},r}]$ ；(3) 凍結 Exp 6C 兩組子情境（3.0 m 分時坑洞 `0.19 s` 軸距延遲、4.5 m 純後軸 `-50%` 失抓衝擊）並完成 Tier 1 實測與 `test_eval_harness.m` 單元驗證（51/51 通過） | P1–P6、DOC-01～03、MATLAB & PyTorch 雙平台 |
+| 2026-11-29 | ADR-012 | 名義穩態甩尾車速定案微調為 `V* = 15.0 m/s`（`test_protocol.json v1.2`）並完成 Gate P3 簽核 | 將名義車速由 `14.9` 升級至整數規格 `15.0 m/s`（ $r^{\ast}=0.600\text{ rad/s}$ 、 $a_c=9.00\text{ m/s}^2=0.917g$ 、 $a_c/(\mu_r g)=0.841$ ），使後輪平衡側偏角 $\alpha_r^{\ast}=15.62^\circ$ 距官方 MF52 $\pm 18.56^\circ$ 上限餘裕由 `1.03°` 擴大至 `2.94°`（近 3 倍）、分岔位置更居中，泛化配對同步更新為 `(20 m, 13.42 m/s)` 與 `(30 m, 16.43 m/s)`；同步重算 `equilibrium_spec.json` 與 `tier1_weights.json` DARE 增益，修正 `solve_qp_base.m` IPM 未縮放殘差中止條件（使全數 50/50 單元測試通過）與 IEEE `Fig. 1–5` 視覺瑕疵 | P2–P6、DOC-01～03、Batch 1 Git 存檔 |
+| 2026-11-29 | ADR-013 | 新增前後分軸局部坑洞降 μ 測試 `Exp 6C`（`test_protocol.json v1.3`）並釐清 5D 極座標與 3-DOF 單輪邊界 | (1) 於 DOC-02 §3.1 正式記錄 5D 狀態 $[v_x,v_y,r,e_r,e_{\chi}]$ 與側滑角 $\beta$ 之等價與互補關係；(2) 明載 3-DOF 單車模型無左右輪距（左右單側輪非對稱偏航力矩留待 Section VI / 7-DOF 四輪延伸），並向下相容擴充 `vehicle_tire_axle.m`、`run_closed_loop_sim.m` 與 `drift_env_torch.py` 支援分軸 $[\mu_{\mathrm{scale},f}, \mu_{\mathrm{scale},r}]$ ；(3) 凍結 Exp 6C 兩組子情境（3.0 m 分時坑洞 `0.19 s` 軸距延遲、4.5 m 純後軸 `-50%` 失抓衝擊）並完成 Tier 1 實測與 `test_eval_harness.m` 單元驗證（51/51 通過） | P1–P6、DOC-01～03、MATLAB & PyTorch 雙平台 |
 | 2026-11-29 | ADR-014 | `/swarm` 之 `monitor` 模型與生命週期規範 | 日後執行 `/swarm` 若需啟用 `monitor` 看門狗，**一律固定使用 `Hydrogen (Low)`**，嚴禁將 `monitor` 切換至 Claude（Sonnet／Opus）等高成本額度池模型；且每批任務到達停靠點（Gate）時必須立即 `kill monitor`，避免背景定時器跨批空轉消耗額度 | 後續所有 `/swarm` 批次執行 |
-| 2026-11-29 | ADR-015 | Tier 2 符號變分 RK4 + 自適應 RTI/SQP NMPC 定案（沿用 Tier 1 凍結權重） | 以離線 Symbolic Math Toolbox 自動產生純數值 4-substep 變分 RK4 動力學與精確 Jacobian（線上零符號呼叫），嚴格沿用 `config/tier1_weights.json` 凍結 $(Q\sb{5}, R, P\sb{5}, N\sb{p}=25)$ 以確保與 LQR-5D / Linear MPC 完全同權重公平對照；平衡附近採 1 步多重射擊 RTI（~1.4 ms）、大擾動採 2–4 步 Gauss-Newton SQP＋LM 阻尼＋精確非線性回溯線搜尋＋`solve_qp_base.m`（保留 `'mathworks_toolbox'` `nlmpc` 介面）。實測 163,282 步 0 無解、RoA 達 **146/169 (86.39%)**，同時客觀揭示固定名義 $\mu$ 預測模型於 Exp 6A $\mu=0.70$ 發生 $t=3.20\text{ s}$ 越界退出之物理限制 | P4、Gate P4、Fig. 4–6、Table II |
-| 2026-11-29 | ADR-016 | Tier 3 PPO 三組消融防踩坑架構、非對稱 Critic、純 Level-5 `.mat` 匯出與 `K=6` 歷史隱式摩擦辨識 | 針對 WheeledLab 前導教訓設計三組嚴格消融（`RL-Base` / `RL-DR` / `RL-DR-Hist` × 3 種子、4,096 環境、`19.66M` 步/種子）：採 9D 旋轉不變極座標觀測、`tanh` 有界平滑增量動作與變化率懲罰、貼圓門控高斯平衡獎勵、訓練期特權非對稱 Critic $[\mu\sb{f}, \mu\sb{r}]$ ，並以無外部依賴純 Level-5 `.mat` 寫入器匯出權重至純 Base MATLAB/Simulink 執行（PyTorch↔MATLAB 差 `4.55e-13`、Simulink 8D 閉迴路差 `6.66e-16`、CPU 推論 `0.0072 ms`）。消融實證單靠 DR 無歷史（`RL-DR`）因無法辨識隱藏 $\mu$ 導致 RoA 崩跌至 `29.0% ± 6.5%`；加入 `K=6` 歷史堆疊（`RL-DR-Hist`）實現隱式摩擦辨識，使 3 種子 RoA 躍升至 **`75.7% ± 1.3%`**（最佳 `130/169`），且成為 Exp 6A $\mu=0.85$ 唯一達成恢復（`e_r=0.058 m`）與 $\mu=0.70$ 最低偏圓（`1.020 m`）之控制器 | P5、Gate P5、Fig. 4–6、Table II–III |
+| 2026-11-29 | ADR-015 | Tier 2 符號變分 RK4 + 自適應 RTI/SQP NMPC 定案（沿用 Tier 1 凍結權重） | 以離線 Symbolic Math Toolbox 自動產生純數值 4-substep 變分 RK4 動力學與精確 Jacobian（線上零符號呼叫），嚴格沿用 `config/tier1_weights.json` 凍結 $(Q_5, R, P_5, N_p=25)$ 以確保與 LQR-5D / Linear MPC 完全同權重公平對照；平衡附近採 1 步多重射擊 RTI（~1.4 ms）、大擾動採 2–4 步 Gauss-Newton SQP＋LM 阻尼＋精確非線性回溯線搜尋＋`solve_qp_base.m`（保留 `'mathworks_toolbox'` `nlmpc` 介面）。實測 163,282 步 0 無解、RoA 達 **146/169 (86.39%)**，同時客觀揭示固定名義 $\mu$ 預測模型於 Exp 6A $\mu=0.70$ 發生 $t=3.20\text{ s}$ 越界退出之物理限制 | P4、Gate P4、Fig. 4–6、Table II |
+| 2026-11-29 | ADR-016 | Tier 3 PPO 三組消融防踩坑架構、非對稱 Critic、純 Level-5 `.mat` 匯出與 `K=6` 歷史隱式摩擦辨識 | 針對 WheeledLab 前導教訓設計三組嚴格消融（`RL-Base` / `RL-DR` / `RL-DR-Hist` × 3 種子、4,096 環境、`19.66M` 步/種子）：採 9D 旋轉不變極座標觀測、`tanh` 有界平滑增量動作與變化率懲罰、貼圓門控高斯平衡獎勵、訓練期特權非對稱 Critic $[\mu_f, \mu_r]$ ，並以無外部依賴純 Level-5 `.mat` 寫入器匯出權重至純 Base MATLAB/Simulink 執行（PyTorch↔MATLAB 差 `4.55e-13`、Simulink 8D 閉迴路差 `6.66e-16`、CPU 推論 `0.0072 ms`）。消融實證單靠 DR 無歷史（`RL-DR`）因無法辨識隱藏 $\mu$ 導致 RoA 崩跌至 `29.0% ± 6.5%`；加入 `K=6` 歷史堆疊（`RL-DR-Hist`）實現隱式摩擦辨識，使 3 種子 RoA 躍升至 **`75.7% ± 1.3%`**（最佳 `130/169`），且成為 Exp 6A $\mu=0.85$ 唯一達成恢復（`e_r=0.058 m`）與 $\mu=0.70$ 最低偏圓（`1.020 m`）之控制器 | P5、Gate P5、Fig. 4–6、Table II–III |
 | 2026-11-30 | ADR-017 | Exp 8 跨半徑 Zero-Shot 泛化、互動展示網站與全英文 `IEEEtran` 雙欄完稿 | (1) 新增 `opts.override_eq` 於 `rl_policy_controller.m`，以 $R^{\ast}=25\text{ m}$ 凍結權重於 $R^{\ast}\in\lbrace 20,30\rbrace \text{ m}$ 達成 **20/20 Zero-Shot 通關**（生成 `Table IV`）；(2) 建置零後端靜態互動重播網站 `web/`（9 場景 × 37 條 25 Hz 實測軌跡＋169 點 2D RoA 互動探測）；(3) 於 `texlive/texlive:latest-medium` Docker 容器內完成全英文 `IEEEtran` 雙欄 PDF（`paper/main.pdf`，0 Warning / 0 Overfull）並附跨平台 Obsidian 編譯腳本 `paper/build_paper.sh` | Exp 8、P6、Table IV、`web/`、`paper/` |
 | 2026-11-30 | ADR-018 | §4.7 官方 MathWorks Toolbox 交叉審計定案 | 本機補齊 Control System / Optimization / MPC Toolbox 後實跑 `run_exp09_toolbox_audit.m`（並為 `quadprog` 加入 `persistent` 選項快取以公平計時，同時調整 `test_linear_mpc`/`test_nmpc` 自動相容環境，62/62 PASS）：平衡點 `fsolve` 差 `1.06e-12`（自寫快 `1.8×`）、LQR `dlqr` 差 `8.33e-14` 且 RoA `27/27` 零差（DARE 快 `10.8×`）、Linear MPC `quadprog` 軌跡差 `2.04e-5 m` 且 169 點 RoA `59/59` 零差（自寫快 `~120×`）、公平縮放 `nlmpc` 4B 同樣恢復但自寫 RTI-SQP 快 `65×–118×` 且更具高條件數穩定性 | §4.7、IEEE Sec IV-G、DOC-03 |
