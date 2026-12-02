@@ -80,7 +80,8 @@
         "roa_success_count": "int or null",
         "roa_total_points": "int or null (169 for exp05a)",
         "roa_success_rate_pct": "float or null",
-        "roa_area_deg_rad_s": "float or null (count * d_beta_step_deg * d_r_step_rad_s)"
+        "roa_area_deg_rad_s": "float or null (2D trapezoidal area bounded strictly to [-30, 30] deg x [-1.2, 1.2] rad/s; max 144.0)",
+        "roa_domain_area_deg_rad_s": "float or null (bounding rectangle area 60.0 * 2.4 = 144.0 deg*rad/s)"
       },
       "5_control_effort_and_smoothness": {
         "delta_rms_deg": "float",

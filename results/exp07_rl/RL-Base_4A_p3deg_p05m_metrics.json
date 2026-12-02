@@ -8,7 +8,7 @@
   "solver_backend": "pytorch_exported",
   "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
   "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
-  "generated_utc": "2026-11-29T05:57:29Z",
+  "generated_utc": "2026-12-02T11:01:57Z",
   "seed": 2,
   "path_tracking": {
     "e_r_rmse_m": 0.32473738614896458,
@@ -39,7 +39,8 @@
     "roa_success_count": null,
     "roa_total_points": null,
     "roa_success_rate_pct": null,
-    "roa_area_deg_rad_s": null
+    "roa_area_deg_rad_s": null,
+    "roa_domain_area_deg_rad_s": null
   },
   "control_effort_and_smoothness": {
     "delta_rms_deg": 6.4992646903076992,
@@ -69,17 +70,17 @@
     "alpha_r_max_abs_deg": 15.860487500399095
   },
   "compute_time": {
-    "step_time_mean_ms": 0.0075999999999999783,
+    "step_time_mean_ms": 0.0071299999999999706,
     "step_time_median_ms": 0.007,
-    "step_time_p95_ms": 0.0090000000000000011,
-    "step_time_max_ms": 0.23900000000000002,
+    "step_time_p95_ms": 0.008,
+    "step_time_max_ms": 0.057,
     "overrun_ratio_gt_Ts": 0
   },
   "rl_training_cost": {
     "applicable": true,
     "num_envs": 4096,
     "total_env_steps": 1.96608E+7,
-    "wall_time_s": 207.53852426700178,
+    "wall_time_s": 229.18565552499786,
     "gpu_device": "NVIDIA GeForce RTX 5090",
     "num_seeds": 3,
     "ablation_tag": "RL-Base"

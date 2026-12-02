@@ -8,27 +8,27 @@
   "solver_backend": "pytorch_exported",
   "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
   "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
-  "generated_utc": "2026-11-29T05:58:14Z",
-  "seed": 2,
+  "generated_utc": "2026-12-02T11:02:43Z",
+  "seed": 0,
   "path_tracking": {
-    "e_r_rmse_m": 0.67707642973716264,
-    "e_r_ss_max_abs_m": 0.91740353640347239,
-    "e_chi_rmse_deg": 0.41534867617149857,
-    "e_r_max_abs_m": 0.91740353640347239,
-    "e_chi_max_abs_deg": 1.2537982334792468
+    "e_r_rmse_m": 0.60204336346356391,
+    "e_r_ss_max_abs_m": 0.910554474785997,
+    "e_chi_rmse_deg": 0.66071032538312924,
+    "e_r_max_abs_m": 1.63380789624346,
+    "e_chi_max_abs_deg": 5.3488935651396776
   },
   "attitude_and_speed_tracking": {
-    "beta_rmse_deg": 0.50735652561992706,
-    "r_rmse_rad_s": 0.0090163221024105282,
-    "V_rmse_m_s": 0.19009697570634182,
-    "beta_max_abs_err_deg": 3.4246666269124137,
-    "r_max_abs_err_rad_s": 0.15262886890198146,
-    "V_max_abs_err_m_s": 0.34446810793030735
+    "beta_rmse_deg": 0.66013710056334363,
+    "r_rmse_rad_s": 0.011301893352336957,
+    "V_rmse_m_s": 0.214948036875616,
+    "beta_max_abs_err_deg": 3.3895628693406539,
+    "r_max_abs_err_rad_s": 0.14005401023549274,
+    "V_max_abs_err_m_s": 1.03610699747132
   },
   "recovery_and_survival": {
     "survived": true,
     "recovered": true,
-    "T_rec_s": 0.70000000000000007,
+    "T_rec_s": 4.76,
     "terminated_early": false,
     "termination_reason": "none",
     "termination_status": "completed",
@@ -39,17 +39,18 @@
     "roa_success_count": null,
     "roa_total_points": null,
     "roa_success_rate_pct": null,
-    "roa_area_deg_rad_s": null
+    "roa_area_deg_rad_s": null,
+    "roa_domain_area_deg_rad_s": null
   },
   "control_effort_and_smoothness": {
-    "delta_rms_deg": 7.2494741408667682,
-    "delta_peak_abs_deg": 12.242199601775194,
-    "delta_rate_rms_deg_s": 4.309964450800126,
-    "delta_rate_peak_abs_deg_s": 80.6335926780048,
-    "Fx_r_rms_N": 2553.9804571765503,
-    "Fx_r_peak_N": 3185.4673362848275,
-    "Fx_r_rate_rms_N_s": 770.20082087053652,
-    "Fx_r_rate_peak_abs_N_s": 9650.2686023382576
+    "delta_rms_deg": 6.1586672091961594,
+    "delta_peak_abs_deg": 12.112564659039361,
+    "delta_rate_rms_deg_s": 4.2222203708771779,
+    "delta_rate_peak_abs_deg_s": 70.783053762278314,
+    "Fx_r_rms_N": 2512.7556990154567,
+    "Fx_r_peak_N": 4643.6165963885824,
+    "Fx_r_rate_rms_N_s": 1409.5114506960967,
+    "Fx_r_rate_peak_abs_N_s": 10890.868319683635
   },
   "saturation_and_feasibility": {
     "delta_sat_ratio": 0,
@@ -65,21 +66,21 @@
     "alpha_official_max_deg": 18.558102984287366,
     "alpha_f_extrap_ratio": 0,
     "alpha_r_extrap_ratio": 0.003996003996003996,
-    "alpha_f_max_abs_deg": 3.9761682369219309,
-    "alpha_r_max_abs_deg": 18.613950208618348
+    "alpha_f_max_abs_deg": 4.1588524386369743,
+    "alpha_r_max_abs_deg": 18.624845947392938
   },
   "compute_time": {
-    "step_time_mean_ms": 0.0062099999999999985,
+    "step_time_mean_ms": 0.0062609999999999992,
     "step_time_median_ms": 0.006,
     "step_time_p95_ms": 0.007,
-    "step_time_max_ms": 0.018000000000000002,
+    "step_time_max_ms": 0.017,
     "overrun_ratio_gt_Ts": 0
   },
   "rl_training_cost": {
     "applicable": true,
     "num_envs": 4096,
     "total_env_steps": 1.96608E+7,
-    "wall_time_s": 208.27894753901637,
+    "wall_time_s": 231.41993360000197,
     "gpu_device": "NVIDIA GeForce RTX 5090",
     "num_seeds": 3,
     "ablation_tag": "RL-DR"

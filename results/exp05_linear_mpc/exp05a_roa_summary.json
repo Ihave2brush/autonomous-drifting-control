@@ -7,7 +7,7 @@
   "roa_survived_count": 135,
   "roa_total_points": 169,
   "roa_success_rate_pct": 34.9112426035503,
-  "roa_area_deg_rad_s": 59,
+  "roa_area_deg_rad_s": 50.25,
   "T_rec_mean_s": 2.4538983050847456,
   "T_rec_median_s": 1.62,
   "T_rec_max_s": 6.16,
@@ -21,5 +21,6 @@
     "nonfinite": 0,
     "solver_failure": 0
   },
-  "grid_csv": "exp05a_roa_grid.csv"
+  "grid_csv": "exp05a_roa_grid.csv",
+  "roa_domain_area_deg_rad_s": 144
 }

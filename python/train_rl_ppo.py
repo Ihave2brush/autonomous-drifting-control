@@ -15,7 +15,9 @@ Anti-pitfall engineering (addressing DOC-03 §3.2 WheeledLab lessons):
   - Circle-gated multi-scale Gaussian equilibrium reward (prevents wide-circle cheating)
   - Wide destabilized initializations (Exp 4A/4B/5A) + mid-episode impulses (Exp 5B)
   - Asymmetric value critic with privileged [mu_f, mu_r] during training only
-  - Fast batched GPU evaluation over all 186 frozen Exp 4A-6C protocol cases
+  - Strictly disjoint 161-case off-grid validation suite for checkpoint & seed
+    selection (ZERO overlap with Exp 4A-6C or Exp 8 test cases); Exp 4A-6C
+    benchmark metrics are evaluated once post-hoc after selection is frozen.
 """
 
 from __future__ import annotations
@@ -776,19 +778,16 @@ class RLDriftVecEnv:
         )
 
 
-@torch.no_grad()
-def evaluate_policy_benchmark(
+def _run_batched_case_eval(
     actor: ActorMLP,
     ref: DriftRefConstants,
     protocol: Dict[str, Any],
     K_hist: int,
     device: torch.device,
-) -> Dict[str, Any]:
-    """Batched float64-physics GPU evaluation on ALL 186 Exp 4A-6C benchmark cases.
-
-    Matches eval/run_closed_loop_sim.m and eval/evaluate_run.m protocol tolerances
-    to monitor training progress and select the best checkpoint per seed.
-    """
+    x0_list: List[List[float]],
+    meta_list: List[Dict[str, Any]],
+) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Execute float64-physics batched rollout over a list of deterministic cases."""
     actor_eval = actor.eval()
     plant = VehiclePlantTorch(device=device, dtype=torch.float64)
 
@@ -801,6 +800,399 @@ def evaluate_policy_benchmark(
     tol_echi = float(protocol["recovery_band"]["e_chi_rad"])
     tol_r = float(protocol["recovery_band"]["e_yaw_rate_rad_s"])
 
+    B = len(x0_list)
+    x = torch.tensor(x0_list, device=device, dtype=torch.float64)
+    u_prev = torch.tensor([ref.delta_star, ref.Fx_r_star], device=device, dtype=torch.float64).unsqueeze(0).repeat(B, 1)
+
+    mu_base_t = torch.tensor([m["mu_base"] for m in meta_list], device=device, dtype=torch.float64)
+    imp_step_t = torch.tensor([m["imp_step"] for m in meta_list], device=device, dtype=torch.int64)
+    imp_db_t = torch.tensor([m["imp_db"] for m in meta_list], device=device, dtype=torch.float64)
+    imp_dr_t = torch.tensor([m["imp_dr"] for m in meta_list], device=device, dtype=torch.float64)
+    f0_t = torch.tensor([m["f_win"][0] for m in meta_list], device=device, dtype=torch.float64)
+    f1_t = torch.tensor([m["f_win"][1] for m in meta_list], device=device, dtype=torch.float64)
+    r0_t = torch.tensor([m["r_win"][0] for m in meta_list], device=device, dtype=torch.float64)
+    r1_t = torch.tensor([m["r_win"][1] for m in meta_list], device=device, dtype=torch.float64)
+    mdf_t = torch.tensor([m["mu_df"] for m in meta_list], device=device, dtype=torch.float64)
+    mdr_t = torch.tensor([m["mu_dr"] for m in meta_list], device=device, dtype=torch.float64)
+
+    o0 = build_obs_frame_torch(x, u_prev, ref, out_dtype=torch.float32)
+    obs_buf = o0.repeat(1, K_hist)
+
+    alive = torch.ones((B,), device=device, dtype=torch.bool)
+    e_beta_hist = torch.zeros((N_ctrl + 1, B), device=device, dtype=torch.float64)
+    e_r_hist = torch.zeros((N_ctrl + 1, B), device=device, dtype=torch.float64)
+    in_band_hist = torch.zeros((N_ctrl + 1, B), device=device, dtype=torch.bool)
+
+    for k in range(N_ctrl + 1):
+        t_k = k * ref.Ts_ctrl
+        fire = alive & (imp_step_t == k)
+        if bool(torch.any(fire).item()):
+            idx = torch.nonzero(fire, as_tuple=False).squeeze(-1)
+            V_p = torch.hypot(x[idx, 0], x[idx, 1])
+            beta_new = torch.atan2(x[idx, 1], x[idx, 0]) + imp_db_t[idx]
+            x[idx, 0] = V_p * torch.cos(beta_new)
+            x[idx, 1] = V_p * torch.sin(beta_new)
+            x[idx, 2] = x[idx, 2] + imp_dr_t[idx]
+            x[idx, 4] = wrap_angle(x[idx, 4] + imp_db_t[idx])
+
+        x[:, 4] = wrap_angle(x[:, 4])
+        beta_k = torch.atan2(x[:, 1], x[:, 0])
+        eb_k = wrap_angle(beta_k - ref.beta_star)
+        er_k = x[:, 3]
+        ec_k = x[:, 4]
+        ey_k = x[:, 2] - ref.r_star
+
+        viol = (
+            (~torch.all(torch.isfinite(x), dim=-1))
+            | (torch.abs(beta_k) > ref.beta_max_rad)
+            | (x[:, 0] < ref.vx_min_m_s)
+            | (torch.abs(er_k) > ref.e_r_max_m)
+        )
+        alive = alive & (~viol)
+
+        e_beta_hist[k] = eb_k
+        e_r_hist[k] = er_k
+        in_band_hist[k] = (
+            alive
+            & (torch.abs(eb_k) <= tol_beta)
+            & (torch.abs(er_k) <= tol_er)
+            & (torch.abs(ec_k) <= tol_echi)
+            & (torch.abs(ey_k) <= tol_r)
+        )
+
+        if k == N_ctrl:
+            break
+
+        if k > 0:
+            o_k = build_obs_frame_torch(x, u_prev, ref, out_dtype=torch.float32)
+            if K_hist == 1:
+                obs_buf = o_k
+            else:
+                obs_buf = torch.cat((o_k, obs_buf[:, :-9]), dim=-1)
+
+        a_k = actor_eval(obs_buf)
+        u_app = map_action_to_u_cmd(a_k, u_prev, ref)
+        u_prev = torch.where(alive.unsqueeze(-1), u_app, u_prev)
+
+        for s in range(ref.substeps):
+            t_sub = t_k + s * ref.dt_sim
+            in_f = (f0_t >= 0.0) & (t_sub >= f0_t - 1e-12) & (t_sub < f1_t - 1e-12)
+            in_r = (r0_t >= 0.0) & (t_sub >= r0_t - 1e-12) & (t_sub < r1_t - 1e-12)
+            mu_sub = torch.stack(
+                (
+                    torch.where(in_f, mdf_t, mu_base_t),
+                    torch.where(in_r, mdr_t, mu_base_t),
+                ),
+                dim=-1,
+            )
+            x_next = plant.rk4_step(x, u_prev, dt=ref.dt_sim, mu_scale=mu_sub, R_star=ref.R_star, mode="5d")
+            x = torch.where(alive.unsqueeze(-1), x_next, x)
+
+    alive_np = alive.cpu().numpy()
+    in_band_np = in_band_hist.cpu().numpy()
+    eb_deg_np = np.rad2deg(e_beta_hist.cpu().numpy())
+    er_np = e_r_hist.cpu().numpy()
+
+    rec_flags = np.zeros(B, dtype=bool)
+    t_rec_arr = np.full(B, np.nan, dtype=np.float64)
+    beta_ss_rmse = np.full(B, np.nan, dtype=np.float64)
+    er_ss_rmse = np.full(B, np.nan, dtype=np.float64)
+
+    for i in range(B):
+        if alive_np[i]:
+            beta_ss_rmse[i] = float(np.sqrt(np.mean(eb_deg_np[ss_start_idx:, i] ** 2)))
+            er_ss_rmse[i] = float(np.sqrt(np.mean(er_np[ss_start_idx:, i] ** 2)))
+            t0_idx = meta_list[i]["t_ref_step"]
+            ib = in_band_np[t0_idx:, i]
+            run = 0
+            for j in range(len(ib)):
+                if ib[j]:
+                    run += 1
+                    if run >= hold_steps + 1:
+                        rec_flags[i] = True
+                        t_rec_arr[i] = (j - hold_steps) * ref.Ts_ctrl
+                        break
+                else:
+                    run = 0
+
+    return alive_np, rec_flags, t_rec_arr, beta_ss_rmse, er_ss_rmse
+
+
+def build_disjoint_validation_suite(
+    ref: DriftRefConstants,
+    protocol: Dict[str, Any],
+) -> Tuple[List[List[float]], List[Dict[str, Any]]]:
+    """Build 161-case validation suite strictly disjoint from Exp 4A-6C test cases.
+
+    Programmatically verifies zero overlap with config/test_protocol.json:
+      - val_track  (4 cases): off-grid small perturbations (not +-3 deg / +-0.5 m)
+      - val_radial (2 cases): e_r0 = +-2.4 m with small attitude offset (not +-3.0 m)
+      - val_roa  (144 cases): 12x12 staggered cell-center grid
+                              d_beta in {-27.5, -22.5, ..., +27.5} deg,
+                              d_r    in {-1.1, -0.9, ..., +1.1} rad/s
+                              (0/144 overlap with Exp 5A 13x13 nodes)
+      - val_imp    (2 cases): mid-run impulses at t=4.2 s (not t=5.0 s, distinct magnitudes)
+      - val_const  (6 cases): mu_scale in {0.74, 0.82, 0.90, 0.97, 1.08, 1.12}
+                              (0/6 overlap with Exp 6A {0.70, 0.85, 0.95, 1.00, 1.05, 1.15})
+      - val_patch  (1 case) : uniform drop [5.2, 6.5] s at mu=0.73 (not [6.0, 7.5] s, 0.70)
+      - val_pothole(2 cases): staggered [5.40, 5.62]/[5.59, 5.81] s & rear [5.40, 5.72] s
+                              at mu=0.54 (not t=6.0 s, mu=0.50)
+    """
+    x0_list: List[List[float]] = []
+    meta_list: List[Dict[str, Any]] = []
+
+    def add_case(
+        group: str,
+        cid: str,
+        x0: List[float],
+        mu_base: float = 1.0,
+        t_ref_step: int = 0,
+        imp_step: int = -1,
+        imp_db: float = 0.0,
+        imp_dr: float = 0.0,
+        f_win: Tuple[float, float] = (-1.0, -1.0),
+        r_win: Tuple[float, float] = (-1.0, -1.0),
+        mu_df: float = 1.0,
+        mu_dr: float = 1.0,
+    ) -> None:
+        x0_list.append(x0)
+        meta_list.append(
+            {
+                "group": group,
+                "id": cid,
+                "mu_base": mu_base,
+                "t_ref_step": t_ref_step,
+                "imp_step": imp_step,
+                "imp_db": imp_db,
+                "imp_dr": imp_dr,
+                "f_win": f_win,
+                "r_win": r_win,
+                "mu_df": mu_df,
+                "mu_dr": mu_dr,
+            }
+        )
+
+    # 1) Val-Tracking (4 off-grid small perturbations)
+    val_track_specs = [
+        ("val_track_1", 2.2, 0.35, 0.03, -1.2),
+        ("val_track_2", -2.2, -0.35, -0.03, 1.2),
+        ("val_track_3", 1.8, -0.70, -0.04, 1.5),
+        ("val_track_4", -1.8, 0.70, 0.04, -1.5),
+    ]
+    for cid, db_deg, er0, dr0, echi_deg in val_track_specs:
+        b0 = ref.beta_star + math.radians(db_deg)
+        add_case(
+            "val_track",
+            cid,
+            [
+                ref.V_star * math.cos(b0),
+                ref.V_star * math.sin(b0),
+                ref.r_star + dr0,
+                er0,
+                math.radians(echi_deg),
+            ],
+        )
+
+    # 2) Val-Radial (2 off-grid radial offsets)
+    val_radial_specs = [
+        ("val_rad_outer", 2.4, 1.0, -1.5),
+        ("val_rad_inner", -2.4, -1.0, 1.5),
+    ]
+    for cid, er0, db_deg, echi_deg in val_radial_specs:
+        b0 = ref.beta_star + math.radians(db_deg)
+        add_case(
+            "val_radial",
+            cid,
+            [
+                ref.V_star * math.cos(b0),
+                ref.V_star * math.sin(b0),
+                ref.r_star,
+                er0,
+                math.radians(echi_deg),
+            ],
+        )
+
+    # 3) Val-RoA (12x12 = 144 staggered cell-center grid, strictly disjoint from 13x13 Exp 5A)
+    e5a = protocol["experiments"]["exp05a_roa_grid"]
+    test_beta_set = {round(float(v), 6) for v in e5a["d_beta0_deg_grid"]}
+    test_r_set = {round(float(v), 6) for v in e5a["d_r0_rad_s_grid"]}
+    val_beta_grid = [-27.5 + 5.0 * i for i in range(12)]
+    val_r_grid = [round(-1.1 + 0.2 * i, 6) for i in range(12)]
+    assert test_beta_set.isdisjoint({round(v, 6) for v in val_beta_grid}), "Val-RoA beta overlaps Exp 5A!"
+    assert test_r_set.isdisjoint({round(v, 6) for v in val_r_grid}), "Val-RoA r overlaps Exp 5A!"
+    for dr0 in val_r_grid:
+        for db0_deg in val_beta_grid:
+            b0 = ref.beta_star + math.radians(db0_deg)
+            add_case(
+                "val_roa",
+                f"val_roa_{db0_deg}_{dr0}",
+                [
+                    ref.V_star * math.cos(b0),
+                    ref.V_star * math.sin(b0),
+                    ref.r_star + dr0,
+                    0.0,
+                    0.0,
+                ],
+            )
+
+    # 4) Val-Impulse (2 mid-run impulses at t=4.2 s, distinct from Exp 5B t=5.0 s)
+    x5_eq = [ref.vx_star, ref.vy_star, ref.r_star, 0.0, 0.0]
+    t_val_imp = 4.2
+    assert abs(t_val_imp - float(protocol["experiments"]["exp05b_midrun_impulse"]["t_impulse_s"])) > 0.5
+    t_val_imp_step = int(round(t_val_imp / ref.Ts_ctrl))
+    add_case(
+        "val_imp",
+        "val_imp_spin",
+        x5_eq,
+        t_ref_step=t_val_imp_step,
+        imp_step=t_val_imp_step,
+        imp_db=math.radians(-10.5),
+        imp_dr=0.45,
+    )
+    add_case(
+        "val_imp",
+        "val_imp_knockout",
+        x5_eq,
+        t_ref_step=t_val_imp_step,
+        imp_step=t_val_imp_step,
+        imp_db=math.radians(10.5),
+        imp_dr=-0.35,
+    )
+
+    # 5) Val-ConstMu (6 intermediate friction scales, strictly disjoint from Exp 6A)
+    e6a = protocol["experiments"]["exp06a_mu_mismatch"]
+    test_mu_set = {round(float(v), 6) for v in (e6a["mu_scale_values"] + e6a.get("diagnostic_mu_scales", []))}
+    val_mu_vals = [0.74, 0.82, 0.90, 0.97, 1.08, 1.12]
+    assert test_mu_set.isdisjoint({round(v, 6) for v in val_mu_vals}), "Val-ConstMu overlaps Exp 6A!"
+    for ms in val_mu_vals:
+        add_case("val_const_mu", f"val_mu_{int(round(ms * 100)):03d}", x5_eq, mu_base=ms)
+
+    # 6) Val-Patch (1 uniform low-mu patch, disjoint window & level from Exp 6B)
+    add_case(
+        "val_patch",
+        "val_patch_073",
+        x5_eq,
+        t_ref_step=int(round(5.2 / ref.Ts_ctrl)),
+        f_win=(5.2, 6.5),
+        r_win=(5.2, 6.5),
+        mu_df=0.73,
+        mu_dr=0.73,
+    )
+
+    # 7) Val-Pothole (2 per-axle drops, disjoint timing & level from Exp 6C)
+    add_case(
+        "val_pothole",
+        "val_pothole_staggered",
+        x5_eq,
+        t_ref_step=int(round(5.40 / ref.Ts_ctrl)),
+        f_win=(5.40, 5.62),
+        r_win=(5.59, 5.81),
+        mu_df=0.54,
+        mu_dr=0.54,
+    )
+    add_case(
+        "val_pothole",
+        "val_pothole_rear",
+        x5_eq,
+        t_ref_step=int(round(5.40 / ref.Ts_ctrl)),
+        f_win=(-1.0, -1.0),
+        r_win=(5.40, 5.72),
+        mu_df=1.0,
+        mu_dr=0.54,
+    )
+
+    return x0_list, meta_list
+
+
+@torch.no_grad()
+def evaluate_policy_validation(
+    actor: ActorMLP,
+    ref: DriftRefConstants,
+    protocol: Dict[str, Any],
+    K_hist: int,
+    device: torch.device,
+) -> Dict[str, Any]:
+    """Batched float64-physics GPU evaluation on the 161-case DISJOINT validation suite.
+
+    Used strictly for checkpoint early-stopping and cross-seed selection without
+    ever inspecting Exp 4A-6C or Exp 8 test scenarios.
+    """
+    x0_list, meta_list = build_disjoint_validation_suite(ref, protocol)
+    alive_np, rec_flags, _, beta_ss_rmse, er_ss_rmse = _run_batched_case_eval(
+        actor, ref, protocol, K_hist, device, x0_list, meta_list
+    )
+
+    def group_indices(g: str) -> List[int]:
+        return [i for i, m in enumerate(meta_list) if m["group"] == g]
+
+    idx_tr = group_indices("val_track")
+    idx_rd = group_indices("val_radial")
+    idx_ra = group_indices("val_roa")
+    idx_im = group_indices("val_imp")
+    idx_mu = group_indices("val_const_mu")
+    idx_pa = group_indices("val_patch")
+    idx_po = group_indices("val_pothole")
+
+    tr_beta = float(np.nanmean(beta_ss_rmse[idx_tr])) if np.any(alive_np[idx_tr]) else 99.0
+    tr_er = float(np.nanmean(er_ss_rmse[idx_tr])) if np.any(alive_np[idx_tr]) else 99.0
+    tr_rec = int(rec_flags[idx_tr].sum())
+    rd_rec = int(rec_flags[idx_rd].sum())
+    ra_rec = int(rec_flags[idx_ra].sum())
+    ra_surv = int(alive_np[idx_ra].sum())
+    im_rec = int(rec_flags[idx_im].sum())
+    mu_surv = int(alive_np[idx_mu].sum())
+    mu_rec = int(rec_flags[idx_mu].sum())
+    mu_er_mean = float(np.nanmean(er_ss_rmse[idx_mu])) if np.any(alive_np[idx_mu]) else 99.0
+    pa_rec = int(rec_flags[idx_pa].sum())
+    po_rec = int(rec_flags[idx_po].sum())
+
+    val_score = (
+        10.0 * (tr_rec / len(idx_tr))
+        + 10.0 * (rd_rec / len(idx_rd))
+        + 30.0 * (ra_rec / len(idx_ra))
+        + 10.0 * (im_rec / len(idx_im))
+        + 15.0 * (mu_surv / len(idx_mu))
+        + 10.0 * (mu_rec / len(idx_mu))
+        + 10.0 * (pa_rec / len(idx_pa))
+        + 10.0 * (po_rec / len(idx_po))
+        - 4.0 * min(tr_beta, 5.0)
+        - 12.0 * min(tr_er, 2.0)
+        - 1.5 * min(mu_er_mean, 4.0)
+    )
+
+    return {
+        "val_score": float(val_score),
+        "val_total_cases": len(x0_list),
+        "val_track_rec": tr_rec,
+        "val_track_beta_rmse_deg": tr_beta,
+        "val_track_er_rmse_m": tr_er,
+        "val_radial_rec": rd_rec,
+        "val_roa_rec": ra_rec,
+        "val_roa_surv": ra_surv,
+        "val_roa_total": len(idx_ra),
+        "val_roa_pct": 100.0 * ra_rec / len(idx_ra),
+        "val_imp_rec": im_rec,
+        "val_const_mu_surv": mu_surv,
+        "val_const_mu_rec": mu_rec,
+        "val_const_mu_er_rmse_mean_m": mu_er_mean,
+        "val_patch_rec": pa_rec,
+        "val_pothole_rec": po_rec,
+    }
+
+
+@torch.no_grad()
+def evaluate_policy_benchmark(
+    actor: ActorMLP,
+    ref: DriftRefConstants,
+    protocol: Dict[str, Any],
+    K_hist: int,
+    device: torch.device,
+) -> Dict[str, Any]:
+    """Post-hoc blind evaluation on ALL 186 frozen Exp 4A-6C test cases.
+
+    Called ONLY ONCE after checkpoint & seed selection is finalized using
+    evaluate_policy_validation(); never used for early stopping or seed picking.
+    """
     # Build list of all 186 benchmark cases
     x0_list: List[List[float]] = []
     meta_list: List[Dict[str, Any]] = []
@@ -935,130 +1327,9 @@ def evaluate_policy_benchmark(
             mu_dr=float(c["mu_scale_drop_r"]),
         )
 
-    B = len(x0_list)
-    x = torch.tensor(x0_list, device=device, dtype=torch.float64)
-    u_prev = torch.tensor([ref.delta_star, ref.Fx_r_star], device=device, dtype=torch.float64).unsqueeze(0).repeat(B, 1)
-
-    mu_base_t = torch.tensor([m["mu_base"] for m in meta_list], device=device, dtype=torch.float64)
-    imp_step_t = torch.tensor([m["imp_step"] for m in meta_list], device=device, dtype=torch.int64)
-    imp_db_t = torch.tensor([m["imp_db"] for m in meta_list], device=device, dtype=torch.float64)
-    imp_dr_t = torch.tensor([m["imp_dr"] for m in meta_list], device=device, dtype=torch.float64)
-    f0_t = torch.tensor([m["f_win"][0] for m in meta_list], device=device, dtype=torch.float64)
-    f1_t = torch.tensor([m["f_win"][1] for m in meta_list], device=device, dtype=torch.float64)
-    r0_t = torch.tensor([m["r_win"][0] for m in meta_list], device=device, dtype=torch.float64)
-    r1_t = torch.tensor([m["r_win"][1] for m in meta_list], device=device, dtype=torch.float64)
-    mdf_t = torch.tensor([m["mu_df"] for m in meta_list], device=device, dtype=torch.float64)
-    mdr_t = torch.tensor([m["mu_dr"] for m in meta_list], device=device, dtype=torch.float64)
-
-    # Init observation history
-    o0 = build_obs_frame_torch(x, u_prev, ref, out_dtype=torch.float32)
-    obs_buf = o0.repeat(1, K_hist)
-
-    alive = torch.ones((B,), device=device, dtype=torch.bool)
-    e_beta_hist = torch.zeros((N_ctrl + 1, B), device=device, dtype=torch.float64)
-    e_r_hist = torch.zeros((N_ctrl + 1, B), device=device, dtype=torch.float64)
-    e_chi_hist = torch.zeros((N_ctrl + 1, B), device=device, dtype=torch.float64)
-    e_yaw_hist = torch.zeros((N_ctrl + 1, B), device=device, dtype=torch.float64)
-    in_band_hist = torch.zeros((N_ctrl + 1, B), device=device, dtype=torch.bool)
-
-    for k in range(N_ctrl + 1):
-        t_k = k * ref.Ts_ctrl
-        # Impulse injection before logging & control (matches run_closed_loop_sim.m)
-        fire = alive & (imp_step_t == k)
-        if bool(torch.any(fire).item()):
-            idx = torch.nonzero(fire, as_tuple=False).squeeze(-1)
-            V_p = torch.hypot(x[idx, 0], x[idx, 1])
-            beta_new = torch.atan2(x[idx, 1], x[idx, 0]) + imp_db_t[idx]
-            x[idx, 0] = V_p * torch.cos(beta_new)
-            x[idx, 1] = V_p * torch.sin(beta_new)
-            x[idx, 2] = x[idx, 2] + imp_dr_t[idx]
-            x[idx, 4] = wrap_angle(x[idx, 4] + imp_db_t[idx])
-
-        x[:, 4] = wrap_angle(x[:, 4])
-        beta_k = torch.atan2(x[:, 1], x[:, 0])
-        eb_k = wrap_angle(beta_k - ref.beta_star)
-        er_k = x[:, 3]
-        ec_k = x[:, 4]
-        ey_k = x[:, 2] - ref.r_star
-
-        viol = (
-            (~torch.all(torch.isfinite(x), dim=-1))
-            | (torch.abs(beta_k) > ref.beta_max_rad)
-            | (x[:, 0] < ref.vx_min_m_s)
-            | (torch.abs(er_k) > ref.e_r_max_m)
-        )
-        alive = alive & (~viol)
-
-        e_beta_hist[k] = eb_k
-        e_r_hist[k] = er_k
-        e_chi_hist[k] = ec_k
-        e_yaw_hist[k] = ey_k
-        in_band_hist[k] = (
-            alive
-            & (torch.abs(eb_k) <= tol_beta)
-            & (torch.abs(er_k) <= tol_er)
-            & (torch.abs(ec_k) <= tol_echi)
-            & (torch.abs(ey_k) <= tol_r)
-        )
-
-        if k == N_ctrl:
-            break
-
-        # Build current obs frame & update history buffer (at k=0 buffer is already [o_0,...,o_0])
-        if k > 0:
-            o_k = build_obs_frame_torch(x, u_prev, ref, out_dtype=torch.float32)
-            if K_hist == 1:
-                obs_buf = o_k
-            else:
-                obs_buf = torch.cat((o_k, obs_buf[:, :-9]), dim=-1)
-
-        a_k = actor_eval(obs_buf)
-        u_app = map_action_to_u_cmd(a_k, u_prev, ref)
-        u_prev = torch.where(alive.unsqueeze(-1), u_app, u_prev)
-
-        # Substep integration (matching exact per-substep mu evaluation in run_closed_loop_sim.m)
-        for s in range(ref.substeps):
-            t_sub = t_k + s * ref.dt_sim
-            in_f = (f0_t >= 0.0) & (t_sub >= f0_t - 1e-12) & (t_sub < f1_t - 1e-12)
-            in_r = (r0_t >= 0.0) & (t_sub >= r0_t - 1e-12) & (t_sub < r1_t - 1e-12)
-            mu_sub = torch.stack(
-                (
-                    torch.where(in_f, mdf_t, mu_base_t),
-                    torch.where(in_r, mdr_t, mu_base_t),
-                ),
-                dim=-1,
-            )
-            x_next = plant.rk4_step(x, u_prev, dt=ref.dt_sim, mu_scale=mu_sub, R_star=ref.R_star, mode="5d")
-            x = torch.where(alive.unsqueeze(-1), x_next, x)
-
-    # Summarize per-case metrics on CPU
-    alive_np = alive.cpu().numpy()
-    in_band_np = in_band_hist.cpu().numpy()
-    eb_deg_np = np.rad2deg(e_beta_hist.cpu().numpy())
-    er_np = e_r_hist.cpu().numpy()
-
-    rec_flags = np.zeros(B, dtype=bool)
-    t_rec_arr = np.full(B, np.nan, dtype=np.float64)
-    beta_ss_rmse = np.full(B, np.nan, dtype=np.float64)
-    er_ss_rmse = np.full(B, np.nan, dtype=np.float64)
-
-    for i in range(B):
-        if alive_np[i]:
-            beta_ss_rmse[i] = float(np.sqrt(np.mean(eb_deg_np[ss_start_idx:, i] ** 2)))
-            er_ss_rmse[i] = float(np.sqrt(np.mean(er_np[ss_start_idx:, i] ** 2)))
-            t0_idx = meta_list[i]["t_ref_step"]
-            ib = in_band_np[t0_idx:, i]
-            # Earliest contiguous run of length >= hold_steps + 1 samples (duration >= hold_s)
-            run = 0
-            for j in range(len(ib)):
-                if ib[j]:
-                    run += 1
-                    if run >= hold_steps + 1:
-                        rec_flags[i] = True
-                        t_rec_arr[i] = (j - hold_steps) * ref.Ts_ctrl
-                        break
-                else:
-                    run = 0
+    alive_np, rec_flags, _, beta_ss_rmse, er_ss_rmse = _run_batched_case_eval(
+        actor, ref, protocol, K_hist, device, x0_list, meta_list
+    )
 
     def group_indices(g: str) -> List[int]:
         return [i for i, m in enumerate(meta_list) if m["group"] == g]
@@ -1087,7 +1358,7 @@ def evaluate_policy_benchmark(
     exp6c_rec = int(rec_flags[idx_6c].sum())
     exp6c_surv = int(alive_np[idx_6c].sum())
 
-    # Composite selection score (higher is better)
+    # Diagnostic summary score on blind test set (NEVER used for selection)
     score = (
         10.0 * (exp4a_rec / 4.0)
         + 10.0 * (exp4b_rec / 2.0)
@@ -1218,8 +1489,8 @@ def train_single_run(
     diff_now = 0.08
     env.set_difficulty(diff_now)
     obs, priv = env.reset_all(stagger_steps=True)
-    best_score = -1e9
-    best_eval: Dict[str, Any] = {}
+    best_val_score = -1e9
+    best_val_eval: Dict[str, Any] = {}
     best_state_dict: Optional[Dict[str, torch.Tensor]] = None
     best_update = 0
     history: List[Dict[str, Any]] = []
@@ -1375,16 +1646,17 @@ def train_single_run(
 
         do_eval = (upd % eval_every == 0) or (upd == num_updates) or (upd >= int(0.70 * num_updates) and upd % 15 == 0)
         if do_eval:
-            eval_res = evaluate_policy_benchmark(
+            val_res = evaluate_policy_validation(
                 model.actor, ref, protocol, K_hist=K_hist, device=device
             )
             elapsed_s = time.perf_counter() - t_start
             env_steps_done = upd * batch_size
 
-            # Select best checkpoint (only consider after first 25% of training)
-            if eval_res["score"] > best_score and upd >= max(1, num_updates // 4):
-                best_score = eval_res["score"]
-                best_eval = eval_res
+            # Select best checkpoint STRICTLY on the 161-case disjoint validation suite
+            # (only consider after first 25% of training; zero peeking at Exp 4A-6C test set)
+            if val_res["val_score"] > best_val_score and upd >= max(1, num_updates // 4):
+                best_val_score = val_res["val_score"]
+                best_val_eval = val_res
                 best_update = upd
                 best_state_dict = {
                     k: v.detach().cpu().clone() for k, v in model.actor.state_dict().items()
@@ -1399,17 +1671,17 @@ def train_single_run(
                 "term_rate": term_sum / T,
                 "action_std": std_vals,
                 "approx_kl": kl_acc / max(1, mb_count),
-                "eval": eval_res,
+                "val_eval": val_res,
             }
             history.append(rec_entry)
 
             print(
                 f"  [{ablation} s{seed}] upd {upd:3d}/{num_updates} ({elapsed_s:5.1f}s) d={diff_now:.2f} | "
                 f"rew={mean_rew:5.2f} std=({std_vals[0]:.3f},{std_vals[1]:.3f}) | "
-                f"4A={eval_res['exp04a_rec']}/4 ({eval_res['exp04a_beta_rmse_deg']:.3f}deg,{eval_res['exp04a_er_rmse_m']:.3f}m) | "
-                f"4B={eval_res['exp04b_rec']}/2 | 5A={eval_res['exp05a_rec']:3d}/169 ({eval_res['exp05a_roa_pct']:5.1f}%) | "
-                f"5B={eval_res['exp05b_rec']}/2 | 6A={eval_res['exp06a_surv']}/6(rec {eval_res['exp06a_rec']}) | "
-                f"6B={eval_res['exp06b_rec']}/1 | 6C={eval_res['exp06c_rec']}/2 | score={eval_res['score']:.2f}",
+                f"VAL: tr={val_res['val_track_rec']}/4 ({val_res['val_track_beta_rmse_deg']:.3f}deg,{val_res['val_track_er_rmse_m']:.3f}m) | "
+                f"rad={val_res['val_radial_rec']}/2 | roa={val_res['val_roa_rec']:3d}/144 ({val_res['val_roa_pct']:5.1f}%) | "
+                f"imp={val_res['val_imp_rec']}/2 | mu={val_res['val_const_mu_surv']}/6(rec {val_res['val_const_mu_rec']}) | "
+                f"patch={val_res['val_patch_rec']}/1 | pot={val_res['val_pothole_rec']}/2 | val_score={val_res['val_score']:.2f}",
                 flush=True,
             )
 
@@ -1419,13 +1691,24 @@ def train_single_run(
     total_env_steps = num_updates * batch_size
 
     # Fallback if best_state_dict was never set
-    final_eval = history[-1]["eval"]
+    final_val_eval = history[-1]["val_eval"]
     if best_state_dict is None:
         best_state_dict = {
             k: v.detach().cpu().clone() for k, v in model.actor.state_dict().items()
         }
-        best_eval = final_eval
+        best_val_eval = final_val_eval
         best_update = num_updates
+
+    # Post-hoc blind one-shot evaluation on frozen Exp 4A-6C test set
+    # (NEVER used for early stopping or cross-seed selection)
+    final_eval = evaluate_policy_benchmark(
+        model.actor, ref, protocol, K_hist=K_hist, device=device
+    )
+    best_actor_eval = ActorMLP(obs_dim=env.obs_dim, hidden_size=hidden_size).to(device).eval()
+    best_actor_eval.load_state_dict({k: v.to(device) for k, v in best_state_dict.items()})
+    best_eval = evaluate_policy_benchmark(
+        best_actor_eval, ref, protocol, K_hist=K_hist, device=device
+    )
 
     metadata = {
         "ablation_tag": ablation,
@@ -1443,7 +1726,10 @@ def train_single_run(
         "wall_time_s": float(wall_time_s),
         "env_steps_per_sec": float(total_env_steps / wall_time_s),
         "gpu_device": gpu_name,
+        "selection_protocol": "disjoint_validation_suite_161_cases_zero_test_overlap",
         "best_update": int(best_update),
+        "best_val_eval": best_val_eval,
+        "final_val_eval": final_val_eval,
         "best_eval": best_eval,
         "final_eval": final_eval,
         "vehicle_params_version": ref.vehicle_params_version,
@@ -1469,18 +1755,21 @@ def train_single_run(
     print(
         f"  -> Finished {ablation} seed={seed} in {wall_time_s:.1f}s "
         f"({total_env_steps / wall_time_s:.0f} env-steps/s). "
-        f"Best upd={best_update}: score={best_eval['score']:.2f}, "
-        f"5A={best_eval['exp05a_rec']}/169, 4A=({best_eval['exp04a_beta_rmse_deg']:.3f}deg, {best_eval['exp04a_er_rmse_m']:.3f}m)",
+        f"Val-selected upd={best_update} (val_score={best_val_eval['val_score']:.2f}) | "
+        f"BLIND TEST: 5A={best_eval['exp05a_rec']}/169 ({best_eval['exp05a_roa_pct']:.1f}%), "
+        f"4A=({best_eval['exp04a_beta_rmse_deg']:.3f}deg, {best_eval['exp04a_er_rmse_m']:.3f}m), "
+        f"6A={best_eval['exp06a_surv']}/6(rec {best_eval['exp06a_rec']})",
         flush=True,
     )
     return metadata
 
 
 def aggregate_training_summary(out_dir: Path, ablations: List[str], seeds: List[int]) -> Dict[str, Any]:
-    """Aggregate 3-seed mean ± std and best seed across all trained ablations."""
+    """Aggregate 3-seed mean ± std and validation-selected best seed across all ablations."""
     log_dir = out_dir / "training_logs"
     summary: Dict[str, Any] = {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
+        "selection_protocol": "disjoint_validation_suite_161_cases_zero_test_overlap",
         "ablations": {},
     }
 
@@ -1494,8 +1783,10 @@ def aggregate_training_summary(out_dir: Path, ablations: List[str], seeds: List[
         if not runs:
             continue
 
-        scores = [r["best_eval"]["score"] for r in runs]
-        best_idx = int(np.argmax(scores))
+        # Select representative seed STRICTLY by disjoint validation score (zero test-set peeking)
+        val_scores = [r["best_val_eval"]["val_score"] for r in runs]
+        test_scores = [r["best_eval"]["score"] for r in runs]
+        best_idx = int(np.argmax(val_scores))
         best_run = runs[best_idx]
 
         def stat(vals: List[float]) -> Dict[str, float]:
@@ -1510,6 +1801,7 @@ def aggregate_training_summary(out_dir: Path, ablations: List[str], seeds: List[
         summary["ablations"][ab] = {
             "num_seeds": len(runs),
             "seeds": [r["seed"] for r in runs],
+            "selection_criterion": "argmax_disjoint_val_score",
             "best_seed": best_run["seed"],
             "best_checkpoint": f"checkpoints/{ab}_seed{best_run['seed']}_best.pt",
             "K_hist": best_run["K_hist"],
@@ -1519,7 +1811,9 @@ def aggregate_training_summary(out_dir: Path, ablations: List[str], seeds: List[
             "gpu_device": best_run["gpu_device"],
             "wall_time_s_per_seed": stat([r["wall_time_s"] for r in runs]),
             "total_wall_time_s_all_seeds": float(sum(r["wall_time_s"] for r in runs)),
-            "score": stat(scores),
+            "val_score": stat(val_scores),
+            "val_roa_pct": stat([r["best_val_eval"]["val_roa_pct"] for r in runs]),
+            "score": stat(test_scores),
             "exp04a_beta_rmse_deg": stat([r["best_eval"]["exp04a_beta_rmse_deg"] for r in runs]),
             "exp04a_er_rmse_m": stat([r["best_eval"]["exp04a_er_rmse_m"] for r in runs]),
             "exp05a_roa_pct": stat([r["best_eval"]["exp05a_roa_pct"] for r in runs]),
@@ -1529,6 +1823,8 @@ def aggregate_training_summary(out_dir: Path, ablations: List[str], seeds: List[
             "exp06a_rec_count": stat([float(r["best_eval"]["exp06a_rec"]) for r in runs]),
             "exp06b_rec_count": stat([float(r["best_eval"]["exp06b_rec"]) for r in runs]),
             "exp06c_rec_count": stat([float(r["best_eval"]["exp06c_rec"]) for r in runs]),
+            "final_exp05a_roa_pct": stat([r["final_eval"]["exp05a_roa_pct"] for r in runs]),
+            "final_exp05a_rec_count": stat([float(r["final_eval"]["exp05a_rec"]) for r in runs]),
             "per_seed": runs,
         }
 

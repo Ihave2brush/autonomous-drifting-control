@@ -305,7 +305,7 @@ fprintf(fid, '\\renewcommand{\\arraystretch}{1.12}\n\\setlength{\\tabcolsep}{4.5
 fprintf(fid, '\\begin{tabular}{@{}llcccccc@{}}\n\\toprule\n');
 fprintf(fid, '\\textbf{Radius / Speed} & \\textbf{Controller} & \\textbf{Pass} & \\textbf{4A Max $e_r$ [m]} & \\textbf{4B $+3/-3\\,$m $T_{\\mathrm{rec}}$ [s]} & \\textbf{5B B1/B2 $T_{\\mathrm{rec}}$ [s]} & \\textbf{6B Patch $T_{\\mathrm{rec}}$ [s]} & \\textbf{6C-2 Rear $T_{\\mathrm{rec}}$ [s]} \\\\\n\\midrule\n');
 rks = {'R_20_m', 'R_30_m'};
-rlabels = {'$R^*=20\\,$m, $V^*=13.42\\,$m/s', '$R^*=30\\,$m, $V^*=16.43\\,$m/s'};
+rlabels = {'$R^*=20\,$m, $V^*=13.42\,$m/s', '$R^*=30\,$m, $V^*=16.43\,$m/s'};
 fields = {'LQR_5D', 'Linear_MPC', 'NMPC', 'RL_DR_Hist'};
 dnames = {'LQR-5D', 'Linear MPC', 'NMPC', 'RL-DR-Hist (Zero-Shot)'};
 for ir = 1:2

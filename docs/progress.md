@@ -1,5 +1,18 @@
 # Research Progress
 
+## 2026-12-02 外部審查 5 項嚴謹性修正與 RL 獨立驗證集重訓（ADR-019）
+
+針對外部技術審查指出之 5 項問題逐一核實並完成全套修正與實驗重跑，同步更新中文報告、網頁、LaTeX 表格與本機英文論文（`paper/` 仍保留本機不推上 GitHub）：
+
+- **問題一（輪胎摩擦圓可微性敘述）**：修正 `models/vehicle_tire_axle.m` 註解與中英文報告，精確描述 `max` 下界為全域連續（$C^0$）分段平滑函數（切換點 $0.99875\,q_r$ 左右導數 $-19.975$ 與 $0$），並註明在名義乾地致動器區間 $[0, 8{,}500\text{ N}]$ 內嚴格為 $C^\infty$。
+- **問題二（Exp 5A RoA 面積指標 `146 > 144`）**：新增邊界加權二維梯形面積函式 `eval/compute_roa_area_trapz.m`（滿域嚴格 $60\times 2.4=144.0\text{ deg}\cdot\text{rad/s}$），更新 4 支實驗腳本、`config/eval_schema.json`、`eval/evaluate_run.m`、`tests/test_eval_harness.m` 與 `plotting/generate_ieee_tables.m`；四控制器梯形面積修正為 LQR `22.75`、Linear MPC `50.25`、NMPC `126.50`、RL-DR-Hist `115.00`（恢復點數 `27 / 59 / 146 / 130 / 169` 不變）。
+- **問題三（§4.7 工具箱審計反例揭露）**：補列官方 `nlmpc`（`fmincon`, `MaxIter=40`）於 Exp 4A 案例 `4A_p3deg_p05m` 未恢復反例（最大 $|e_r|=6.23\text{ m}$、單步 `1,005 ms`），補充 NMPC 內層 QP 替換官方 `quadprog` 零軌跡差驗證，並將「169 點 RoA 零差異」明確限縮於 LQR（`dlqr`）與 Linear MPC（`quadprog`）。
+- **問題四（RL 嚴格獨立驗證集重訓，方案 C）**：於 `python/train_rl_ppo.py` 實作與 Exp 4A–6C 及 Exp 8 零重疊之 **161 點離網格獨立驗證集**（含 `12×12` 錯位網格中心與互斥摩擦／脈衝／坑洞參數，程式斷言驗證零交集），在 Docker（`pytorch/pytorch:2.7.1-cuda12.8-cudnn9-runtime` + RTX 5090）重訓全部 3 組消融 × 3 種子並匯出；重跑 MATLAB `test_rl_policy`（5/5 PASS）、`run_exp07_rl`、`run_exp08_radius_gen`（`RL-DR-Hist` Zero-Shot 仍 `20/20`）及全套 `Fig. 4–6` / `Table II–IV` / `web/`。`RL-DR-Hist` 3 種子單盲 Exp 5A RoA 達 **`75.5 ± 1.2%`**（末輪未選模 `75.1 ± 1.7%`；驗證選中 seed 2 達 `130/169`），`RL-DR` 驗證選中 seed 0 僅 `36/169` 且末輪跌至 `18.5 ± 12.8%`。
+- **問題五（文獻定位精準化）**：明確區分甩尾先例（`[3]–[6], [8], [10]–[12]`，修正 `[6]` 為非線性回授／模型反演、`[8]` 為切換式甩尾停車、`[12]` 為監督式 NN + MPC）與本研究移植拓展之通用理論（`[7]` Rawlings 受限 MPC 理論、`[9]` Diehl RTI-SQP 架構）。
+- **全面驗證**：8 套 MATLAB 單元測試 **63 / 63 PASS**；線上 GitHub Markdown API 檢查 8 份核心文件（872 個數學區塊）**0 錯誤**；本機 `paper/main.pdf` 於 TeX Live 容器重編 **0 Warning / 0 Overfull**。詳見日誌 [2026-12-02_review_rigor_fixes_and_rl_val_retrain.md](logs/2026-12-02_review_rigor_fixes_and_rl_val_retrain.md)。
+
+---
+
 ## 2026-12-02 GitHub 上傳歸檔整理與乾淨發布分支建立（`github-main`）
 
 依使用者指示完成 GitHub 推送前全專案歸檔、隱私清理與文件整併，並依確認方案暫時排除最終英文論文／PDF（`paper/`、`obsidian_workspace/paper/`，本機原檔完整保留），同步建立不含歷史論文 PDF 與本機私人 IP 的乾淨發布分支 `github-main`（原 `main` 完整開發歷史保留未動；未建遠端、未 push）。

@@ -1,5 +1,19 @@
 # Handoff
 
+## 2026-12-02 審查 5 項嚴謹性修正與 RL 獨立驗證集重訓完成並同步 GitHub
+
+更新 2026-12-02，已完成外部審查 5 項問題（輪胎 $C^0/C^\infty$ 精確描述、二維梯形 RoA 面積 `/144.0`、§4.7 `nlmpc` Exp 4A `6.23 m` 反例揭露、RL 161 點互斥獨立驗證集 Docker RTX 5090 全套重訓與 MATLAB Exp 7/8 重跑、文獻先例與拓展定位修正）以及全套文件、網頁與本機英文論文同步。
+
+### 本次驗證狀態
+- **MATLAB 全套單元測試**：8 套件 **63 / 63 PASS**（新增 `testTrapezoidalRoAAreaDomainBounded`）；Simulink 8D 閉迴路誤差 `6.66e-16`；PyTorch↔MATLAB 動作差 `4.55e-13`。
+- **RL 單盲評測（161 點互斥獨立驗證集選模）**：`RL-DR-Hist` 3 種子獨立驗證 RoA `78.9 ± 1.4%`、單盲 Exp 5A RoA `75.5 ± 1.2%`、末輪未選模 `75.1 ± 1.7%`，驗證選中 seed 2 達 `130/169`（梯形面積 `115.00/144.0`）、Exp 8 Zero-Shot `20/20`；`RL-DR` 驗證選中 seed 0 僅 `36/169` 且末輪退化至 `18.5 ± 12.8%`。
+- **GitHub 呈現與隱私稽核**：線上 `gh api /markdown` 驗證 `README.md` 與 `obsidian_workspace/*.md`（872 個數學區塊）0 錯誤、0 殘留 `$`、0 斷裂連結；`paper/` 與 `obsidian_workspace/paper/` 仍嚴格維持 `.gitignore` 排除（本機 `paper/main.pdf` 已同步重編，0 Warning / 0 Overfull）。
+
+### 下一個明確動作
+- 若未來確定公開英文雙欄論文 `paper/main.pdf`，解除 `.gitignore` 中 `/paper/` 規則後提交並同步 `github-main` 即可；現階段無待辦阻礙。
+
+---
+
 ## 2026-12-02 GitHub 推送整備完成（本地雙分支：`main` 保留全歷史 ＋ `github-main` 乾淨發布分支）
 
 更新 2026-12-02，已完成 GitHub 推送前歸檔整理、隱私清理、README 更新與乾淨發布分支 `github-main` 建置。嚴格遵守規則**未建立遠端、未執行 `git push`、未刪除本機任何 `paper/` 檔案、未啟動 MATLAB**。

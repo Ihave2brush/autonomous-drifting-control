@@ -228,7 +228,7 @@
               <tbody>
                 <tr><td>1. Exp 4A 名義穩態</td><td>最大穩態 e_r / e_β RMSE</td><td>0.0047 m / 0.0012°</td><td>0.0047 m / 0.0012°</td><td class="best">0.0048 m / 0.0012°</td><td>0.2183 m / 0.1283° (4/4)</td></tr>
                 <tr><td>2. Exp 4B 偏圓 ±3 m</td><td>T_rec (+3 m / -3 m)</td><td>2.74 / 3.46 s</td><td>2.74 / <span class="best">2.38 s</span></td><td><span class="best">2.70</span> / 2.40 s</td><td>5.18 / 2.56 s</td></tr>
-                <tr><td>3. Exp 5A 2D RoA</td><td>成功恢復點數 (比率)</td><td>27/169 (16.0%)</td><td>59/169 (34.9%)</td><td class="best">146/169 (86.4%)</td><td>130/169 (76.9%)</td></tr>
+                <tr><td>3. Exp 5A 2D RoA</td><td>成功恢復點數 (比率 · 梯形面積 /144)</td><td>27/169 (16.0% · 22.75)</td><td>59/169 (34.9% · 50.25)</td><td class="best">146/169 (86.4% · 126.50)</td><td>130/169 (76.9% · 115.00)</td></tr>
                 <tr><td>4. Exp 5B-B1 自旋衝擊</td><td>T_rec / Max |e_r|</td><td>5.96 s / 5.56 m</td><td>5.20 s / 4.84 m</td><td><span class="best">4.58 s</span> / 4.03 m</td><td>6.56 s / <span class="best">3.30 m</span></td></tr>
                 <tr><td>4. Exp 5B-B2 打散衝擊</td><td>T_rec / Max |e_r|</td><td>8.30 s / 5.98 m</td><td>5.42 s / 2.02 m</td><td class="best">1.74 s / 0.99 m</td><td>8.48 s / 3.41 m</td></tr>
                 <tr><td>5. Exp 6A μ=0.70 (-30%)</td><td>穩態 e_r RMSE</td><td>3.340 m</td><td>3.563 m</td><td class="warn">出界失效 (t=3.2 s)</td><td class="best">1.020 m (存活最低)</td></tr>
@@ -238,8 +238,8 @@
                 <tr><td>6. Exp 6C-2 純後軸降 μ</td><td>T_rec / Max |e_r|</td><td>3.02 s / 1.17 m</td><td>3.00 s / 1.16 m</td><td><span class="best">2.92 s</span> / 1.19 m</td><td>5.04 s / <span class="best">1.02 m</span></td></tr>
                 <tr><td>7. 平滑度 (4B +3 m)</td><td>轉向速率 / 驅動力變化率 RMS</td><td>3.93 °/s / 2.15 kN/s</td><td><span class="best">0.71 °/s</span> / 2.05 kN/s</td><td>31.01 °/s / 3.39 kN/s</td><td>1.07 °/s / <span class="best">1.77 kN/s</span></td></tr>
                 <tr><td>8. 飽和率與求解可行性</td><td>平均 δ / F_x,r 飽和 (17 案) · 無解數</td><td>1.20 / 3.06% · 0</td><td>0.05 / 2.86% · 0</td><td>0.09 / <span class="best">0.08%</span> · 0</td><td><span class="best">0.00%</span> / 3.43% · 0</td></tr>
-                <tr><td>9. 單步 CPU 耗時</td><td>Mean / P95 / Max (Ryzen 9 9950X)</td><td class="best">0.0015 / 0.0020 / 0.19 ms</td><td>0.321 / 0.678 / 4.20 ms</td><td>1.911 / 4.406 / 51.76 ms</td><td>0.0072 / 0.0080 / 0.55 ms</td></tr>
-                <tr><td>9. 離線訓練成本</td><td>RTX 5090 (4,096 平行環境)</td><td>無</td><td>無</td><td>無 (離線 Symbolic)</td><td>1,966 萬步 (208.5 s / 種子)</td></tr>
+                <tr><td>9. 單步 CPU 耗時</td><td>Mean / P95 / Max (Ryzen 9 9950X)</td><td class="best">0.0015 / 0.0020 / 0.19 ms</td><td>0.321 / 0.678 / 4.20 ms</td><td>1.911 / 4.406 / 51.76 ms</td><td>0.0072 / 0.0080 / 0.09 ms</td></tr>
+                <tr><td>9. 離線訓練成本</td><td>RTX 5090 (4,096 平行環境 · 獨立驗證選模)</td><td>無</td><td>無</td><td>無 (離線 Symbolic)</td><td>1,966 萬步 (230.4 s / 種子)</td></tr>
               </tbody>
             </table>
           </div>
@@ -251,7 +251,7 @@
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>消融指標（RTX 5090 × 3 種子）</th>
+                  <th>消融指標（RTX 5090 × 3 種子 · 161 點獨立驗證選模）</th>
                   <th>RL-Base（固定 μ, K=1）</th>
                   <th>RL-DR（隨機 μ, K=1 無歷史）</th>
                   <th>RL-DR-Hist（隨機 μ, K=6 主戰）</th>
@@ -259,14 +259,15 @@
               </thead>
               <tbody>
                 <tr><td>觀測維度 / 歷史步數</td><td>9D (K=1)</td><td>9D (K=1)</td><td class="best">54D (K=6 步歷史)</td></tr>
-                <tr><td>單種子訓練時間 (19.66M 步)</td><td>207.2 ± 0.3 s</td><td>207.9 ± 0.3 s</td><td>208.5 ± 0.6 s</td></tr>
-                <tr><td>3 種子 2D RoA 統計</td><td>34.9 ± 26.1%</td><td class="warn">29.0 ± 6.5% (POMDP 混淆)</td><td class="best">75.7 ± 1.3% (低方差高穩定)</td></tr>
-                <tr><td>最佳種子 MATLAB RoA</td><td>71 / 169 (42.0%)</td><td>48 / 169 (28.4%)</td><td class="best">130 / 169 (76.9%)</td></tr>
-                <tr><td>Exp 4A 最大穩態 e_r / e_β</td><td>0.335 m / 0.06°</td><td>0.702 m / 0.61°</td><td class="best">0.218 m / 0.13°</td></tr>
+                <tr><td>單種子訓練時間 (19.66M 步)</td><td>229.6 ± 0.4 s</td><td>230.8 ± 0.6 s</td><td>230.4 ± 0.4 s</td></tr>
+                <tr><td>3 種子獨立驗證 RoA (144 點)</td><td>37.0 ± 27.7%</td><td>37.3 ± 11.3%</td><td class="best">78.9 ± 1.4%</td></tr>
+                <tr><td>3 種子單盲 2D RoA (末輪未選模)</td><td>34.9 ± 26.1% (34.9%)</td><td class="warn">35.7 ± 10.3% (末輪跌至 18.5%)</td><td class="best">75.5 ± 1.2% (末輪 75.1%)</td></tr>
+                <tr><td>驗證選中種子 MATLAB RoA</td><td>71 / 169 (42.0%)</td><td class="warn">36 / 169 (21.3%)</td><td class="best">130 / 169 (76.9%)</td></tr>
+                <tr><td>Exp 4A 最大穩態 e_r / e_β</td><td>0.335 m / 0.06°</td><td class="warn">0.630 m / 0.66°</td><td class="best">0.218 m / 0.13°</td></tr>
                 <tr><td>Exp 5B 中段衝擊恢復</td><td>2 / 2</td><td class="warn">0 / 2</td><td class="best">2 / 2</td></tr>
-                <tr><td>Exp 6A 恢復數 / μ=0.85 e_r</td><td>2/6 (0.489 m)</td><td>3/6 (1.506 m)</td><td class="best">4/6 (0.058 m)</td></tr>
+                <tr><td>Exp 6A 恢復數 / μ=0.85 e_r</td><td>2/6 (0.489 m)</td><td>3/6 (0.305 m)</td><td class="best">4/6 (0.058 m)</td></tr>
                 <tr><td>Exp 6B 斑塊 / Exp 6C 坑洞</td><td>Pass / 2/2</td><td class="warn">Fail / 2/2</td><td class="best">Pass / 2/2</td></tr>
-                <tr><td>平均 δ / F_x,r 飽和率</td><td>0.08% / 4.73%</td><td>0.00% / 10.18%</td><td class="best">0.00% / 3.43%</td></tr>
+                <tr><td>平均 δ / F_x,r 飽和率</td><td>0.08% / 4.73%</td><td>0.21% / 13.30%</td><td class="best">0.00% / 3.43%</td></tr>
                 <tr><td>PyTorch↔MATLAB / Simulink 誤差</td><td>4.5e-13 / —</td><td>9.1e-13 / —</td><td class="best">4.5e-13 / 6.66e-16</td></tr>
               </tbody>
             </table>

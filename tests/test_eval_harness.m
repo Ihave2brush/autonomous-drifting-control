@@ -465,6 +465,35 @@ verifyLessThan(testCase, report.closed_loop_parity.max_u_applied_err, 1e-10);
 verifyEqual(testCase, report.closed_loop_parity.sat_flag_mismatch_steps, 0);
 end
 
+% -------------------------------------------------------------------------
+% 9. Domain-Bounded 2D Trapezoidal RoA Area (max 144.0 deg*rad/s)
+% -------------------------------------------------------------------------
+function testTrapezoidalRoAAreaDomainBounded(testCase)
+e5a = testCase.TestData.protocol.experiments.exp05a_roa_grid;
+bg = double(e5a.d_beta0_deg_grid(:))';
+rg = double(e5a.d_r0_rad_s_grid(:))';
+nb = numel(bg);
+nr = numel(rg);
+
+[a_all, dom] = compute_roa_area_trapz(bg, rg, ones(nr, nb));
+[a_zero, ~]  = compute_roa_area_trapz(bg, rg, zeros(nr, nb));
+verifyEqual(testCase, dom, 144.0, 'AbsTol', 1e-12);
+verifyEqual(testCase, a_all, 144.0, 'AbsTol', 1e-12);
+verifyEqual(testCase, a_zero, 0.0, 'AbsTol', 1e-12);
+
+% Verify single interior (1.0), edge (0.5), and corner (0.25) cell weights
+M_int = zeros(nr, nb); M_int(7, 7) = 1;
+M_edg = zeros(nr, nb); M_edg(1, 7) = 1;
+M_cor = zeros(nr, nb); M_cor(1, 1) = 1;
+verifyEqual(testCase, compute_roa_area_trapz(bg, rg, M_int), 1.00, 'AbsTol', 1e-12);
+verifyEqual(testCase, compute_roa_area_trapz(bg, rg, M_edg), 0.50, 'AbsTol', 1e-12);
+verifyEqual(testCase, compute_roa_area_trapz(bg, rg, M_cor), 0.25, 'AbsTol', 1e-12);
+
+% Verify vector input matches matrix input
+v_edg = reshape(M_edg.', [], 1);
+verifyEqual(testCase, compute_roa_area_trapz(bg, rg, v_edg), 0.50, 'AbsTol', 1e-12);
+end
+
 % =========================================================================
 % Test Helpers
 % =========================================================================

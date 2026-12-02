@@ -27,7 +27,7 @@
   - **P0–P2（S1–S3）**：Option B 前後輪精確靜載荷 MF52 擬合（零載荷外推）、3-DOF + 5D 極座標 Plant、Simulink 8D 等價（`2.49e-13`）、PyTorch RTX 5090 `float64` 等價（`2.31e-13`, `332k env-steps/s`）、鞍結分岔 $a_c/(\mu_r g)\in[0.805, 0.900]$ 鎖定 $V^{\ast}=15.0\text{ m/s}$ 。
   - **P3–P5（Exp 4A–7）**：LQR-3D/5D、LTI Linear MPC、Adaptive RTI-SQP NMPC、以及三組 PPO 消融（`RL-Base` / `RL-DR` / `RL-DR-Hist` × 3 seeds）全數完成同場評測，全套 8 組 MATLAB 測試 **62/62 PASS**（自動相容官方 Toolbox）。
   - **Exp 8（跨半徑泛化）**： $R^{\ast}\in\lbrace 20, 30\rbrace \text{ m}$ 實測完畢，`Linear MPC` / `NMPC` / **Zero-Shot `RL-DR-Hist`** 全數達成 `20/20` 通關（`LQR-5D` `16/20`）。
-  - **§4.7（官方 MathWorks Toolbox 交叉審計）**：完成 `fsolve`、`dlqr`、`quadprog` 與公平縮放 `nlmpc` 實測對照，169 點 RoA 零差異（`27/27`, `59/59`）且自寫求解器快 `1.8×`–`120×`。
+  - **§4.7（官方 MathWorks Toolbox 交叉審計）**：完成 `fsolve`、`dlqr`、`quadprog`（含 NMPC 內層 QP 替換零差）與 `nlmpc` 實測對照；LQR 與 Linear MPC 達 169 點 RoA 零差異（`27/27`, `59/59`）且自寫求解器快 `1.8×`–`120×`，並如實揭露官方 `nlmpc` 於 Exp 4A 反例（`MaxIter=40`）未恢復（`max |e_r|=6.23 m`）。
   - **P6 與展示交付**：完成全英文 `IEEEtran` 雙欄論文（`paper/main.pdf`，含 `Fig. 1–6`、`Table I–IV`，0 Warning / 0 Overfull）、獨立互動式網頁重播站（`web/`）與乾淨的 Obsidian 專用預覽工作區（`obsidian_workspace/`）。
 - **前導 RL 技術驗證（WheeledLab MuSHR）**：僅作為 `L1` 前導設計教訓參考，嚴格不混入主線 3-DOF 乘用車對照表。
 

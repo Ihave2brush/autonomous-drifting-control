@@ -23,7 +23,7 @@
       "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
       "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
       "generated_utc": "2026-11-29T01:50:31Z",
-      "seed": null,
+      "seed": [],
       "path_tracking": {
         "e_r_rmse_m": 0.0041609572141701164,
         "e_r_ss_max_abs_m": 0.023338663459360594,
@@ -46,14 +46,14 @@
         "terminated_early": false,
         "termination_reason": "none",
         "termination_status": "completed",
-        "termination_time_s": null
+        "termination_time_s": []
       },
       "roa_summary": {
         "applicable": false,
-        "roa_success_count": null,
-        "roa_total_points": null,
-        "roa_success_rate_pct": null,
-        "roa_area_deg_rad_s": null
+        "roa_success_count": [],
+        "roa_total_points": [],
+        "roa_success_rate_pct": [],
+        "roa_area_deg_rad_s": []
       },
       "control_effort_and_smoothness": {
         "delta_rms_deg": 6.5280097885440167,
@@ -91,12 +91,12 @@
       },
       "rl_training_cost": {
         "applicable": false,
-        "num_envs": null,
-        "total_env_steps": null,
-        "wall_time_s": null,
-        "gpu_device": null,
-        "num_seeds": null,
-        "ablation_tag": null
+        "num_envs": [],
+        "total_env_steps": [],
+        "wall_time_s": [],
+        "gpu_device": [],
+        "num_seeds": [],
+        "ablation_tag": []
       }
     },
     {
@@ -110,7 +110,7 @@
       "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
       "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
       "generated_utc": "2026-11-29T01:50:32Z",
-      "seed": null,
+      "seed": [],
       "path_tracking": {
         "e_r_rmse_m": 0.0038188580456446912,
         "e_r_ss_max_abs_m": 0.021780411232637898,
@@ -133,14 +133,14 @@
         "terminated_early": false,
         "termination_reason": "none",
         "termination_status": "completed",
-        "termination_time_s": null
+        "termination_time_s": []
       },
       "roa_summary": {
         "applicable": false,
-        "roa_success_count": null,
-        "roa_total_points": null,
-        "roa_success_rate_pct": null,
-        "roa_area_deg_rad_s": null
+        "roa_success_count": [],
+        "roa_total_points": [],
+        "roa_success_rate_pct": [],
+        "roa_area_deg_rad_s": []
       },
       "control_effort_and_smoothness": {
         "delta_rms_deg": 6.678743451861,
@@ -178,12 +178,12 @@
       },
       "rl_training_cost": {
         "applicable": false,
-        "num_envs": null,
-        "total_env_steps": null,
-        "wall_time_s": null,
-        "gpu_device": null,
-        "num_seeds": null,
-        "ablation_tag": null
+        "num_envs": [],
+        "total_env_steps": [],
+        "wall_time_s": [],
+        "gpu_device": [],
+        "num_seeds": [],
+        "ablation_tag": []
       }
     },
     {
@@ -197,7 +197,7 @@
       "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
       "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
       "generated_utc": "2026-11-29T01:50:32Z",
-      "seed": null,
+      "seed": [],
       "path_tracking": {
         "e_r_rmse_m": 0.0036912519243161093,
         "e_r_ss_max_abs_m": 0.022760971815337955,
@@ -220,14 +220,14 @@
         "terminated_early": false,
         "termination_reason": "none",
         "termination_status": "completed",
-        "termination_time_s": null
+        "termination_time_s": []
       },
       "roa_summary": {
         "applicable": false,
-        "roa_success_count": null,
-        "roa_total_points": null,
-        "roa_success_rate_pct": null,
-        "roa_area_deg_rad_s": null
+        "roa_success_count": [],
+        "roa_total_points": [],
+        "roa_success_rate_pct": [],
+        "roa_area_deg_rad_s": []
       },
       "control_effort_and_smoothness": {
         "delta_rms_deg": 6.5257716958945373,
@@ -265,12 +265,12 @@
       },
       "rl_training_cost": {
         "applicable": false,
-        "num_envs": null,
-        "total_env_steps": null,
-        "wall_time_s": null,
-        "gpu_device": null,
-        "num_seeds": null,
-        "ablation_tag": null
+        "num_envs": [],
+        "total_env_steps": [],
+        "wall_time_s": [],
+        "gpu_device": [],
+        "num_seeds": [],
+        "ablation_tag": []
       }
     },
     {
@@ -284,7 +284,7 @@
       "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
       "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
       "generated_utc": "2026-11-29T01:50:33Z",
-      "seed": null,
+      "seed": [],
       "path_tracking": {
         "e_r_rmse_m": 0.0046943370460623335,
         "e_r_ss_max_abs_m": 0.027737910077965618,
@@ -307,14 +307,14 @@
         "terminated_early": false,
         "termination_reason": "none",
         "termination_status": "completed",
-        "termination_time_s": null
+        "termination_time_s": []
       },
       "roa_summary": {
         "applicable": false,
-        "roa_success_count": null,
-        "roa_total_points": null,
-        "roa_success_rate_pct": null,
-        "roa_area_deg_rad_s": null
+        "roa_success_count": [],
+        "roa_total_points": [],
+        "roa_success_rate_pct": [],
+        "roa_area_deg_rad_s": []
       },
       "control_effort_and_smoothness": {
         "delta_rms_deg": 6.6954947841527872,
@@ -352,12 +352,12 @@
       },
       "rl_training_cost": {
         "applicable": false,
-        "num_envs": null,
-        "total_env_steps": null,
-        "wall_time_s": null,
-        "gpu_device": null,
-        "num_seeds": null,
-        "ablation_tag": null
+        "num_envs": [],
+        "total_env_steps": [],
+        "wall_time_s": [],
+        "gpu_device": [],
+        "num_seeds": [],
+        "ablation_tag": []
       }
     }
   ],
@@ -373,7 +373,7 @@
       "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
       "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
       "generated_utc": "2026-11-29T01:50:33Z",
-      "seed": null,
+      "seed": [],
       "path_tracking": {
         "e_r_rmse_m": 0.028162599296860019,
         "e_r_ss_max_abs_m": 0.16270553638093693,
@@ -396,14 +396,14 @@
         "terminated_early": false,
         "termination_reason": "none",
         "termination_status": "completed",
-        "termination_time_s": null
+        "termination_time_s": []
       },
       "roa_summary": {
         "applicable": false,
-        "roa_success_count": null,
-        "roa_total_points": null,
-        "roa_success_rate_pct": null,
-        "roa_area_deg_rad_s": null
+        "roa_success_count": [],
+        "roa_total_points": [],
+        "roa_success_rate_pct": [],
+        "roa_area_deg_rad_s": []
       },
       "control_effort_and_smoothness": {
         "delta_rms_deg": 6.6774466597821851,
@@ -441,12 +441,12 @@
       },
       "rl_training_cost": {
         "applicable": false,
-        "num_envs": null,
-        "total_env_steps": null,
-        "wall_time_s": null,
-        "gpu_device": null,
-        "num_seeds": null,
-        "ablation_tag": null
+        "num_envs": [],
+        "total_env_steps": [],
+        "wall_time_s": [],
+        "gpu_device": [],
+        "num_seeds": [],
+        "ablation_tag": []
       }
     },
     {
@@ -460,7 +460,7 @@
       "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
       "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
       "generated_utc": "2026-11-29T01:50:34Z",
-      "seed": null,
+      "seed": [],
       "path_tracking": {
         "e_r_rmse_m": 0.024803799667134939,
         "e_r_ss_max_abs_m": 0.14988163493033796,
@@ -483,14 +483,14 @@
         "terminated_early": false,
         "termination_reason": "none",
         "termination_status": "completed",
-        "termination_time_s": null
+        "termination_time_s": []
       },
       "roa_summary": {
         "applicable": false,
-        "roa_success_count": null,
-        "roa_total_points": null,
-        "roa_success_rate_pct": null,
-        "roa_area_deg_rad_s": null
+        "roa_success_count": [],
+        "roa_total_points": [],
+        "roa_success_rate_pct": [],
+        "roa_area_deg_rad_s": []
       },
       "control_effort_and_smoothness": {
         "delta_rms_deg": 6.6108030287853916,
@@ -528,12 +528,12 @@
       },
       "rl_training_cost": {
         "applicable": false,
-        "num_envs": null,
-        "total_env_steps": null,
-        "wall_time_s": null,
-        "gpu_device": null,
-        "num_seeds": null,
-        "ablation_tag": null
+        "num_envs": [],
+        "total_env_steps": [],
+        "wall_time_s": [],
+        "gpu_device": [],
+        "num_seeds": [],
+        "ablation_tag": []
       }
     }
   ],
@@ -546,7 +546,7 @@
     "roa_survived_count": 135,
     "roa_total_points": 169,
     "roa_success_rate_pct": 34.9112426035503,
-    "roa_area_deg_rad_s": 59,
+    "roa_area_deg_rad_s": 50.25,
     "T_rec_mean_s": 2.4538983050847456,
     "T_rec_median_s": 1.62,
     "T_rec_max_s": 6.16,
@@ -560,7 +560,8 @@
       "nonfinite": 0,
       "solver_failure": 0
     },
-    "grid_csv": "exp05a_roa_grid.csv"
+    "grid_csv": "exp05a_roa_grid.csv",
+    "roa_domain_area_deg_rad_s": 144
   },
   "exp05b": [
     {
@@ -574,7 +575,7 @@
       "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
       "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
       "generated_utc": "2026-11-29T01:50:35Z",
-      "seed": null,
+      "seed": [],
       "path_tracking": {
         "e_r_rmse_m": 1.86174313779129,
         "e_r_ss_max_abs_m": 4.8425435609064307,
@@ -597,14 +598,14 @@
         "terminated_early": false,
         "termination_reason": "none",
         "termination_status": "completed",
-        "termination_time_s": null
+        "termination_time_s": []
       },
       "roa_summary": {
         "applicable": false,
-        "roa_success_count": null,
-        "roa_total_points": null,
-        "roa_success_rate_pct": null,
-        "roa_area_deg_rad_s": null
+        "roa_success_count": [],
+        "roa_total_points": [],
+        "roa_success_rate_pct": [],
+        "roa_area_deg_rad_s": []
       },
       "control_effort_and_smoothness": {
         "delta_rms_deg": 9.673987834180565,
@@ -642,12 +643,12 @@
       },
       "rl_training_cost": {
         "applicable": false,
-        "num_envs": null,
-        "total_env_steps": null,
-        "wall_time_s": null,
-        "gpu_device": null,
-        "num_seeds": null,
-        "ablation_tag": null
+        "num_envs": [],
+        "total_env_steps": [],
+        "wall_time_s": [],
+        "gpu_device": [],
+        "num_seeds": [],
+        "ablation_tag": []
       }
     },
     {
@@ -661,7 +662,7 @@
       "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
       "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
       "generated_utc": "2026-11-29T01:50:35Z",
-      "seed": null,
+      "seed": [],
       "path_tracking": {
         "e_r_rmse_m": 0.76868729910219413,
         "e_r_ss_max_abs_m": 2.01898920501353,
@@ -684,14 +685,14 @@
         "terminated_early": false,
         "termination_reason": "none",
         "termination_status": "completed",
-        "termination_time_s": null
+        "termination_time_s": []
       },
       "roa_summary": {
         "applicable": false,
-        "roa_success_count": null,
-        "roa_total_points": null,
-        "roa_success_rate_pct": null,
-        "roa_area_deg_rad_s": null
+        "roa_success_count": [],
+        "roa_total_points": [],
+        "roa_success_rate_pct": [],
+        "roa_area_deg_rad_s": []
       },
       "control_effort_and_smoothness": {
         "delta_rms_deg": 6.8603114649910095,
@@ -729,12 +730,12 @@
       },
       "rl_training_cost": {
         "applicable": false,
-        "num_envs": null,
-        "total_env_steps": null,
-        "wall_time_s": null,
-        "gpu_device": null,
-        "num_seeds": null,
-        "ablation_tag": null
+        "num_envs": [],
+        "total_env_steps": [],
+        "wall_time_s": [],
+        "gpu_device": [],
+        "num_seeds": [],
+        "ablation_tag": []
       }
     }
   ],
@@ -750,7 +751,7 @@
       "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
       "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
       "generated_utc": "2026-11-29T01:50:36Z",
-      "seed": null,
+      "seed": [],
       "path_tracking": {
         "e_r_rmse_m": 3.5629682491423749,
         "e_r_ss_max_abs_m": 5.1280865947617551,
@@ -769,18 +770,18 @@
       "recovery_and_survival": {
         "survived": true,
         "recovered": false,
-        "T_rec_s": null,
+        "T_rec_s": [],
         "terminated_early": false,
         "termination_reason": "none",
         "termination_status": "completed",
-        "termination_time_s": null
+        "termination_time_s": []
       },
       "roa_summary": {
         "applicable": false,
-        "roa_success_count": null,
-        "roa_total_points": null,
-        "roa_success_rate_pct": null,
-        "roa_area_deg_rad_s": null
+        "roa_success_count": [],
+        "roa_total_points": [],
+        "roa_success_rate_pct": [],
+        "roa_area_deg_rad_s": []
       },
       "control_effort_and_smoothness": {
         "delta_rms_deg": 11.554437186889967,
@@ -818,12 +819,12 @@
       },
       "rl_training_cost": {
         "applicable": false,
-        "num_envs": null,
-        "total_env_steps": null,
-        "wall_time_s": null,
-        "gpu_device": null,
-        "num_seeds": null,
-        "ablation_tag": null
+        "num_envs": [],
+        "total_env_steps": [],
+        "wall_time_s": [],
+        "gpu_device": [],
+        "num_seeds": [],
+        "ablation_tag": []
       },
       "mu_scale": 0.7,
       "is_primary": true
@@ -839,7 +840,7 @@
       "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
       "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
       "generated_utc": "2026-11-29T01:50:37Z",
-      "seed": null,
+      "seed": [],
       "path_tracking": {
         "e_r_rmse_m": 1.5010862703941106,
         "e_r_ss_max_abs_m": 1.5870273077555246,
@@ -858,18 +859,18 @@
       "recovery_and_survival": {
         "survived": true,
         "recovered": false,
-        "T_rec_s": null,
+        "T_rec_s": [],
         "terminated_early": false,
         "termination_reason": "none",
         "termination_status": "completed",
-        "termination_time_s": null
+        "termination_time_s": []
       },
       "roa_summary": {
         "applicable": false,
-        "roa_success_count": null,
-        "roa_total_points": null,
-        "roa_success_rate_pct": null,
-        "roa_area_deg_rad_s": null
+        "roa_success_count": [],
+        "roa_total_points": [],
+        "roa_success_rate_pct": [],
+        "roa_area_deg_rad_s": []
       },
       "control_effort_and_smoothness": {
         "delta_rms_deg": 8.6805392082815782,
@@ -907,12 +908,12 @@
       },
       "rl_training_cost": {
         "applicable": false,
-        "num_envs": null,
-        "total_env_steps": null,
-        "wall_time_s": null,
-        "gpu_device": null,
-        "num_seeds": null,
-        "ablation_tag": null
+        "num_envs": [],
+        "total_env_steps": [],
+        "wall_time_s": [],
+        "gpu_device": [],
+        "num_seeds": [],
+        "ablation_tag": []
       },
       "mu_scale": 0.85,
       "is_primary": true
@@ -928,7 +929,7 @@
       "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
       "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
       "generated_utc": "2026-11-29T01:50:37Z",
-      "seed": null,
+      "seed": [],
       "path_tracking": {
         "e_r_rmse_m": 0.47741600958992769,
         "e_r_ss_max_abs_m": 0.49926323587174509,
@@ -951,14 +952,14 @@
         "terminated_early": false,
         "termination_reason": "none",
         "termination_status": "completed",
-        "termination_time_s": null
+        "termination_time_s": []
       },
       "roa_summary": {
         "applicable": false,
-        "roa_success_count": null,
-        "roa_total_points": null,
-        "roa_success_rate_pct": null,
-        "roa_area_deg_rad_s": null
+        "roa_success_count": [],
+        "roa_total_points": [],
+        "roa_success_rate_pct": [],
+        "roa_area_deg_rad_s": []
       },
       "control_effort_and_smoothness": {
         "delta_rms_deg": 7.2469716007843719,
@@ -996,12 +997,12 @@
       },
       "rl_training_cost": {
         "applicable": false,
-        "num_envs": null,
-        "total_env_steps": null,
-        "wall_time_s": null,
-        "gpu_device": null,
-        "num_seeds": null,
-        "ablation_tag": null
+        "num_envs": [],
+        "total_env_steps": [],
+        "wall_time_s": [],
+        "gpu_device": [],
+        "num_seeds": [],
+        "ablation_tag": []
       },
       "mu_scale": 0.95,
       "is_primary": false
@@ -1017,7 +1018,7 @@
       "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
       "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
       "generated_utc": "2026-11-29T01:50:38Z",
-      "seed": null,
+      "seed": [],
       "path_tracking": {
         "e_r_rmse_m": 1.0419897168107242E-15,
         "e_r_ss_max_abs_m": 1.0904610547868476E-15,
@@ -1040,14 +1041,14 @@
         "terminated_early": false,
         "termination_reason": "none",
         "termination_status": "completed",
-        "termination_time_s": null
+        "termination_time_s": []
       },
       "roa_summary": {
         "applicable": false,
-        "roa_success_count": null,
-        "roa_total_points": null,
-        "roa_success_rate_pct": null,
-        "roa_area_deg_rad_s": null
+        "roa_success_count": [],
+        "roa_total_points": [],
+        "roa_success_rate_pct": [],
+        "roa_area_deg_rad_s": []
       },
       "control_effort_and_smoothness": {
         "delta_rms_deg": 6.6016363385720744,
@@ -1085,12 +1086,12 @@
       },
       "rl_training_cost": {
         "applicable": false,
-        "num_envs": null,
-        "total_env_steps": null,
-        "wall_time_s": null,
-        "gpu_device": null,
-        "num_seeds": null,
-        "ablation_tag": null
+        "num_envs": [],
+        "total_env_steps": [],
+        "wall_time_s": [],
+        "gpu_device": [],
+        "num_seeds": [],
+        "ablation_tag": []
       },
       "mu_scale": 1,
       "is_primary": true
@@ -1106,7 +1107,7 @@
       "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
       "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
       "generated_utc": "2026-11-29T01:50:38Z",
-      "seed": null,
+      "seed": [],
       "path_tracking": {
         "e_r_rmse_m": 0.4570899219767956,
         "e_r_ss_max_abs_m": 0.47290951196325032,
@@ -1129,14 +1130,14 @@
         "terminated_early": false,
         "termination_reason": "none",
         "termination_status": "completed",
-        "termination_time_s": null
+        "termination_time_s": []
       },
       "roa_summary": {
         "applicable": false,
-        "roa_success_count": null,
-        "roa_total_points": null,
-        "roa_success_rate_pct": null,
-        "roa_area_deg_rad_s": null
+        "roa_success_count": [],
+        "roa_total_points": [],
+        "roa_success_rate_pct": [],
+        "roa_area_deg_rad_s": []
       },
       "control_effort_and_smoothness": {
         "delta_rms_deg": 5.992505801021192,
@@ -1174,12 +1175,12 @@
       },
       "rl_training_cost": {
         "applicable": false,
-        "num_envs": null,
-        "total_env_steps": null,
-        "wall_time_s": null,
-        "gpu_device": null,
-        "num_seeds": null,
-        "ablation_tag": null
+        "num_envs": [],
+        "total_env_steps": [],
+        "wall_time_s": [],
+        "gpu_device": [],
+        "num_seeds": [],
+        "ablation_tag": []
       },
       "mu_scale": 1.05,
       "is_primary": false
@@ -1195,7 +1196,7 @@
       "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
       "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
       "generated_utc": "2026-11-29T01:50:39Z",
-      "seed": null,
+      "seed": [],
       "path_tracking": {
         "e_r_rmse_m": 1.3168638846511336,
         "e_r_ss_max_abs_m": 1.347337034839265,
@@ -1214,18 +1215,18 @@
       "recovery_and_survival": {
         "survived": true,
         "recovered": false,
-        "T_rec_s": null,
+        "T_rec_s": [],
         "terminated_early": false,
         "termination_reason": "none",
         "termination_status": "completed",
-        "termination_time_s": null
+        "termination_time_s": []
       },
       "roa_summary": {
         "applicable": false,
-        "roa_success_count": null,
-        "roa_total_points": null,
-        "roa_success_rate_pct": null,
-        "roa_area_deg_rad_s": null
+        "roa_success_count": [],
+        "roa_total_points": [],
+        "roa_success_rate_pct": [],
+        "roa_area_deg_rad_s": []
       },
       "control_effort_and_smoothness": {
         "delta_rms_deg": 4.8622920132426151,
@@ -1263,12 +1264,12 @@
       },
       "rl_training_cost": {
         "applicable": false,
-        "num_envs": null,
-        "total_env_steps": null,
-        "wall_time_s": null,
-        "gpu_device": null,
-        "num_seeds": null,
-        "ablation_tag": null
+        "num_envs": [],
+        "total_env_steps": [],
+        "wall_time_s": [],
+        "gpu_device": [],
+        "num_seeds": [],
+        "ablation_tag": []
       },
       "mu_scale": 1.15,
       "is_primary": true
@@ -1285,7 +1286,7 @@
     "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
     "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
     "generated_utc": "2026-11-29T01:50:40Z",
-    "seed": null,
+    "seed": [],
     "path_tracking": {
       "e_r_rmse_m": 1.2289050968260857,
       "e_r_ss_max_abs_m": 3.3704562027727092,
@@ -1308,14 +1309,14 @@
       "terminated_early": false,
       "termination_reason": "none",
       "termination_status": "completed",
-      "termination_time_s": null
+      "termination_time_s": []
     },
     "roa_summary": {
       "applicable": false,
-      "roa_success_count": null,
-      "roa_total_points": null,
-      "roa_success_rate_pct": null,
-      "roa_area_deg_rad_s": null
+      "roa_success_count": [],
+      "roa_total_points": [],
+      "roa_success_rate_pct": [],
+      "roa_area_deg_rad_s": []
     },
     "control_effort_and_smoothness": {
       "delta_rms_deg": 7.1640048613412883,
@@ -1353,12 +1354,12 @@
     },
     "rl_training_cost": {
       "applicable": false,
-      "num_envs": null,
-      "total_env_steps": null,
-      "wall_time_s": null,
-      "gpu_device": null,
-      "num_seeds": null,
-      "ablation_tag": null
+      "num_envs": [],
+      "total_env_steps": [],
+      "wall_time_s": [],
+      "gpu_device": [],
+      "num_seeds": [],
+      "ablation_tag": []
     }
   },
   "exp06c": [
@@ -1373,7 +1374,7 @@
       "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
       "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
       "generated_utc": "2026-11-29T01:50:40Z",
-      "seed": null,
+      "seed": [],
       "path_tracking": {
         "e_r_rmse_m": 0.27652479212275854,
         "e_r_ss_max_abs_m": 0.81905703197926993,
@@ -1396,14 +1397,14 @@
         "terminated_early": false,
         "termination_reason": "none",
         "termination_status": "completed",
-        "termination_time_s": null
+        "termination_time_s": []
       },
       "roa_summary": {
         "applicable": false,
-        "roa_success_count": null,
-        "roa_total_points": null,
-        "roa_success_rate_pct": null,
-        "roa_area_deg_rad_s": null
+        "roa_success_count": [],
+        "roa_total_points": [],
+        "roa_success_rate_pct": [],
+        "roa_area_deg_rad_s": []
       },
       "control_effort_and_smoothness": {
         "delta_rms_deg": 6.60446941204785,
@@ -1441,12 +1442,12 @@
       },
       "rl_training_cost": {
         "applicable": false,
-        "num_envs": null,
-        "total_env_steps": null,
-        "wall_time_s": null,
-        "gpu_device": null,
-        "num_seeds": null,
-        "ablation_tag": null
+        "num_envs": [],
+        "total_env_steps": [],
+        "wall_time_s": [],
+        "gpu_device": [],
+        "num_seeds": [],
+        "ablation_tag": []
       }
     },
     {
@@ -1460,7 +1461,7 @@
       "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
       "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
       "generated_utc": "2026-11-29T01:50:41Z",
-      "seed": null,
+      "seed": [],
       "path_tracking": {
         "e_r_rmse_m": 0.39574444244924473,
         "e_r_ss_max_abs_m": 1.1587948125892071,
@@ -1483,14 +1484,14 @@
         "terminated_early": false,
         "termination_reason": "none",
         "termination_status": "completed",
-        "termination_time_s": null
+        "termination_time_s": []
       },
       "roa_summary": {
         "applicable": false,
-        "roa_success_count": null,
-        "roa_total_points": null,
-        "roa_success_rate_pct": null,
-        "roa_area_deg_rad_s": null
+        "roa_success_count": [],
+        "roa_total_points": [],
+        "roa_success_rate_pct": [],
+        "roa_area_deg_rad_s": []
       },
       "control_effort_and_smoothness": {
         "delta_rms_deg": 6.7918836547219072,
@@ -1528,12 +1529,12 @@
       },
       "rl_training_cost": {
         "applicable": false,
-        "num_envs": null,
-        "total_env_steps": null,
-        "wall_time_s": null,
-        "gpu_device": null,
-        "num_seeds": null,
-        "ablation_tag": null
+        "num_envs": [],
+        "total_env_steps": [],
+        "wall_time_s": [],
+        "gpu_device": [],
+        "num_seeds": [],
+        "ablation_tag": []
       }
     }
   ],

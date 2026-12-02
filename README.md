@@ -1,6 +1,6 @@
 # Autonomous Steady-State Drifting Control
 
-針對 **D-segment 中型後驅房車（1,750 kg）** 於固定半徑 Skidpad 圓軌上的自主穩態甩尾控制研究。專案以單一物理真值來源（3-DOF 非線性單軌模型 ＋ Option B 精確靜載荷擬合 Pacejka MF52 `235/45R18` 輪胎 ＋ 平滑摩擦圓 ＋ 旋轉不變 5D 極座標路徑誤差）同場評測四種代表性控制策略：**LQR-5D**、**LTI Linear MPC**、**Adaptive RTI-SQP NMPC** 與 **歷史堆疊域隨機化 PPO（RL-DR-Hist）**，並完成 MATLAB / Simulink / PyTorch GPU 機器精度對齊與官方 MathWorks Toolbox 交叉審計。
+針對 **D-segment 中型後驅房車（1,750 kg）** 於固定半徑 Skidpad 圓軌上的自主穩態甩尾控制研究。專案以單一物理真值來源（3-DOF 非線性單軌模型 ＋ Option B 精確靜載荷擬合 Pacejka MF52 `235/45R18` 輪胎 ＋ 含 5% 保護底限之摩擦圓 ＋ 旋轉不變 5D 極座標路徑誤差）同場評測四種代表性控制策略：**LQR-5D**、**LTI Linear MPC**、**Adaptive RTI-SQP NMPC** 與 **歷史堆疊域隨機化 PPO（RL-DR-Hist）**，並完成 MATLAB / Simulink / PyTorch GPU 機器精度對齊與官方 MathWorks Toolbox 交叉審計。
 
 > **快速閱讀入口**：完整研究脈絡、嚴格定義、白話物理解釋、Exp 3 鞍點與 7 項前置可行依據、全實驗圖表與 17 篇實查 DOI 文獻，請直接閱讀 **[完整繁體中文研究報告](obsidian_workspace/06_Chinese_Full_Report.md)**（另附 **[一頁總覽與 Q&A](obsidian_workspace/01_Executive_Summary_and_QA.md)** 與 **[互動軌跡重播網頁](web/index.html)**）。
 >
@@ -13,7 +13,7 @@
 | 關鍵維度 | LQR-5D | Linear MPC | NMPC | RL-DR-Hist |
 |---|---:|---:|---:|---:|
 | **標稱追蹤精度**（Exp 4A Max `e_r` RMSE） | `0.0047 m` | `0.0047 m` | `0.0048 m` | `0.2183 m` |
-| **2D 穩定域 RoA**（Exp 5A，169 點） | `27/169 (16.0%)` | `59/169 (34.9%)` | **`146/169 (86.4%)`** | `130/169 (76.9%)` |
+| **2D 穩定域 RoA**（Exp 5A，169 點 / 梯形面積 `/144`） | `27/169 (16.0%, 22.75)` | `59/169 (34.9%, 50.25)` | **`146/169 (86.4%, 126.50)`** | `130/169 (76.9%, 115.00)` |
 | **中段脈衝恢復**（Exp 5B B1 / B2 `T_rec`） | `5.96 / 8.30 s` | `5.20 / 5.42 s` | **`4.58 / 1.74 s`** | `6.56 / 8.48 s` |
 | **未知低摩擦 μ = 0.85**（Exp 6A `e_r`） | `1.501 m` | `1.501 m` | `1.798 m` | **`0.058 m（唯一恢復）`** |
 | **嚴重濕滑 μ = 0.70**（Exp 6A `e_r`） | `3.340 m` | `3.563 m` | 越界退出 (`t=3.2 s`) | **`1.020 m`** |
@@ -21,9 +21,10 @@
 | **大脈衝轉向速率 RMS**（5B-B1 轉向角速率） | `24.41°/s` | `20.20°/s` | `31.20°/s` | **`13.06°/s（零飽和）`** |
 | **單步 CPU 耗時**（Mean / P95） | **`0.0015 / 0.0020 ms`** | `0.321 / 0.678 ms` | `1.911 / 4.406 ms` | **`0.0072 / 0.0080 ms`** |
 
-- **單元測試**：8 套 MATLAB 自動化測試 **62 / 62 PASS**。
+- **單元測試**：8 套 MATLAB 自動化測試 **63 / 63 PASS**（含邊界加權梯形 RoA 面積驗證）。
+- **RL 嚴格獨立驗證選模**：早停與跨種子選模全程僅用與 Exp 4A–6C 零重疊之 161 點離網格驗證集，主表均為單盲測試結果（`RL-DR-Hist` 3 種子單盲 `75.5 ± 1.2%`、末輪未選模 `75.1 ± 1.7%`）。
 - **跨平台等價**：Simulink 8D 差 `2.49e-13`；PyTorch RTX 5090 `float64` 差 `2.31e-13`；匯出 RL 策略 Simulink 閉迴路差 `6.66e-16`。
-- **官方 Toolbox 審計（§4.7）**：與 `fsolve`、`dlqr`、`quadprog`、`nlmpc` 同條件對照，169 點 RoA 零差異，自寫即時求解快 `1.8×`–`120×`。
+- **官方 Toolbox 審計（§4.7）**：LQR（`dlqr`）與 Linear MPC（`quadprog`）169 點 RoA 零差異、NMPC 內層 QP 替換 `quadprog` 零軌跡差、自寫即時求解快 `1.8×`–`120×`；另如實揭露開箱 `nlmpc`（`fmincon`, `MaxIter=40`）於 Exp 4B 恢復但於 Exp 4A 反例未恢復（`max |e_r| = 6.23 m`、`1,005 ms/step`）。
 
 ---
 

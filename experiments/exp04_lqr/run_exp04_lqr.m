@@ -199,9 +199,7 @@ for ir = 1:n_dr
 end
 
 roa_pct = 100.0 * n_rec / n_tot;
-d_beta_step = double(e5a.d_beta0_deg_step);
-d_r_step    = double(e5a.d_r0_rad_s_step);
-roa_area    = n_rec * d_beta_step * d_r_step;
+[roa_area, roa_domain_area] = compute_roa_area_trapz(db_grid, dr_grid, [roa_rows.recovered]);
 
 % Save exp05a_roa_grid.csv (exact column list for plot_roa_2d.m & audit)
 roa_csv_path = fullfile(out_dir, 'exp05a_roa_grid.csv');
@@ -220,12 +218,13 @@ roa_summary.roa_survived_count = n_surv;
 roa_summary.roa_total_points = n_tot;
 roa_summary.roa_success_rate_pct = roa_pct;
 roa_summary.roa_area_deg_rad_s = roa_area;
+roa_summary.roa_domain_area_deg_rad_s = roa_domain_area;
 roa_summary.failure_mode_breakdown = fail_counts;
 roa_summary.grid_csv = 'exp05a_roa_grid.csv';
 write_json_file(fullfile(out_dir, 'exp05a_roa_summary.json'), roa_summary);
 
-fprintf('  LQR-5D 2D RoA: %d / %d recovered (%.2f%%), survived=%d/%d, Area=%.1f deg*rad/s\n', ...
-    n_rec, n_tot, roa_pct, n_surv, n_tot, roa_area);
+fprintf('  LQR-5D 2D RoA: %d / %d recovered (%.2f%%), survived=%d/%d, Area=%.2f/%.1f deg*rad/s\n', ...
+    n_rec, n_tot, roa_pct, n_surv, n_tot, roa_area, roa_domain_area);
 fprintf('  Failures: beta_exceeded=%d, e_r_exceeded=%d, vx_too_low=%d, not_settled=%d\n', ...
     fail_counts.beta_exceeded, fail_counts.e_r_exceeded, fail_counts.vx_too_low, fail_counts.not_settled);
 

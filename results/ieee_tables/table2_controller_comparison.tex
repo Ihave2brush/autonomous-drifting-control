@@ -5,8 +5,8 @@
 \caption{Quantitative Comparison of All Four 5D Drift Controllers Under the Unified Protocol ($R^*=25\,\mathrm{m}$, $V^*=15.0\,\mathrm{m/s}$, $T_s=20\,\mathrm{ms}$, AMD Ryzen 9 9950X, MATLAB R2026a).}
 \label{tab:controller_comparison}
 \renewcommand{\arraystretch}{1.12}
-\setlength{\tabcolsep}{5.0pt}
-\begin{tabular}{@{}llcccc@{}}
+\setlength{\tabcolsep}{4.2pt}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}llcccc@{}}
 \toprule
 \textbf{Category} & \textbf{Metric} & \textbf{LQR-5D} & \textbf{Linear MPC} & \textbf{NMPC} & \textbf{RL-DR-Hist} \\
 \midrule
@@ -18,7 +18,7 @@
  & SS $e_r$ RMSE ($+3$ / $-3\,\mathrm{m}$) [m] & 0.0283 / 0.0279 & 0.0282 / 0.0248 & 0.0226 / 0.0200 & 0.2157 / 0.1983 \\
 \midrule
 \multirow{2}{*}{3. Exp 5A (2D RoA)} & Recovered Points (Rate) & 27/169 (16.0\%) & 59/169 (34.9\%) & \textbf{146/169 (86.4\%)} & 130/169 (76.9\%) \\
- & Survived / Area [$\mathrm{deg}\cdot\mathrm{rad/s}$] & 130 / 27 & 135 / 59 & 146 / 146 & 130 / 130 \\
+ & Survived / Trapz. Area [$/144\,\mathrm{deg}\cdot\mathrm{rad/s}$] & 130 / 22.75 & 135 / 50.25 & 146 / \textbf{126.50} & 130 / 115.00 \\
 \midrule
 \multirow{2}{*}{4. Exp 5B (Impulses)} & B1 Spin: $T_{\mathrm{rec}}$ [s] / Max $|e_r|$ [m] & 5.96 / 5.56 & 5.20 / 4.84 & \textbf{4.58} / 4.03 & 6.56 / \textbf{3.30} \\
  & B2 Knockout: $T_{\mathrm{rec}}$ [s] / Max $|e_r|$ [m] & 8.30 / 5.98 & 5.42 / 2.02 & \textbf{1.74 / 0.99} & 8.48 / 3.41 \\
@@ -37,8 +37,8 @@
 \multirow{2}{*}{8. Sat. \& Feasibility} & Mean $\delta$ / $F_{x,r}$ Sat. (17 cases) [\%] & 1.20 / 3.06 & 0.05 / 2.86 & 0.09 / \textbf{0.08} & \textbf{0.00} / 3.43 \\
  & Solver Infeasible / Overrun $>T_s$ & 0 / 0.0000\% & 0 / 0.0000\% & 0 / 0.0006\% & 0 / 0.0000\% \\
 \midrule
-\multirow{2}{*}{9. Compute Cost} & CPU Step Mean / P95 / Max [ms] & \textbf{0.0015 / 0.0020 / 0.190} & 0.321 / 0.678 / 4.202 & 1.911 / 4.406 / 51.76 & 0.0072 / 0.0080 / 0.547 \\
- & Offline Training Cost (RTX 5090) & None & None & None (offline sym.) & 19.66M steps (208 s/seed) \\
+\multirow{2}{*}{9. Compute Cost} & CPU Step Mean / P95 / Max [ms] & \textbf{0.0015 / 0.0020 / 0.190} & 0.321 / 0.678 / 4.202 & 1.911 / 4.406 / 51.76 & 0.0072 / 0.0080 / 0.087 \\
+ & Offline Training Cost (RTX 5090) & None & None & None (offline sym.) & 19.66M steps (230 s/seed) \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table*}

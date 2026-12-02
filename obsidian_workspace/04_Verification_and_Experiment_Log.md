@@ -1,7 +1,7 @@
 # 計畫檢查與實驗結果紀錄（含成果認定標準與 IEEE 圖表總帳）
 
 > **文件編號**：DOC-03（Verification Checklist & Experiment Log）  
-> **版本／更新日期**：v1.7（2026-11-30，P6 10 頁英文 IEEEtran 雙欄 PDF 完稿 `7140984` ＋ §4.7 官方 MathWorks Toolbox 交叉審計全數完成）  
+> **版本／更新日期**：v1.8（2026-12-02，ADR-019 完成 RL 161 點獨立驗證集重訓、邊界加權梯形 RoA 面積修正、§4.7 `nlmpc` 反例補充與 63/63 單元測試全通過）  
 > **配套文件**：[02_Master_Task_Plan](02_Master_Task_Plan.md)（任務計畫）、[03_Methodology_and_Decisions](03_Methodology_and_Decisions.md)（設計決策與工具選型）
 
 ---
@@ -30,7 +30,7 @@
 | **P2（實驗三＆雙平台等價）** | S3 平衡點求解、3D/5D 線性化＋Simulink 評測台＋PyTorch RTX 5090 複刻 | **已通過（Gate P2）** | `L3` | `test_equilibrium.m` 6/6、Simulink 8D 誤差 `2.487e-13`、`test_eval_harness.m` 8/8、PyTorch `float64` 誤差 `2.309e-13`（332k steps/s） |
 | **P3（Tier 1）** | **LQR (3D/5D) vs Linear MPC** 完成實驗四～六（含 6C） | **已通過（Gate P3 簽核結案）** | `L3` | 全套 6 個 MATLAB 測試套件 **51/51 通過**；`V*=15.0 m/s` 下 RoA 由 `27/169 (15.98%)` 擴張至 `59/169 (34.91%)`（2.19×）；Exp 6C 實測完成；`Fig. 1–5` 視覺驗證通過 |
 | **P4（Tier 2）** | **NMPC** 完成實驗四～六與模型式三方對比 | **已通過（Gate P4 簽核結案）** | `L3` | `test_nmpc.m` 6/6 通過；RoA 達 **146/169 (86.39%)**（5.41× LQR）；163,282 步 0 無解／0 備援；Mean `1.911 ms` / P95 `4.406 ms` |
-| **P5（Tier 3）** | **RL（實驗七）** RTX 5090 訓練＋消融＋匯入 Simulink 決戰 | **已通過（Gate P5 簽核結案）** | `L3` | `test_rl_policy.m` 5/5（全套 8 套件 **62/62 通過**）；`RL-DR-Hist` 3 種子 RoA `75.7% ± 1.3%`（最佳 **130/169, 76.92%**），Exp 6A `μ=0.85` 唯一恢復（`e_r=0.058 m`），Simulink 閉迴路 8D 誤差 `6.66e-16`，推論 `0.0072 ms` |
+| **P5（Tier 3）** | **RL（實驗七）** RTX 5090 訓練＋獨立驗證選模＋消融＋匯入 Simulink 決戰 | **已通過（Gate P5 簽核結案）** | `L3` | `test_rl_policy.m` 5/5（全套 8 套件 **63/63 通過**）；嚴格 161 點獨立驗證選模後 `RL-DR-Hist` 3 種子單盲 RoA `75.5% ± 1.2%`（驗證選中 **130/169, 76.92%**），Exp 6A `μ=0.85` 主表唯一恢復（`e_r=0.058 m`），Simulink 閉迴路 8D 誤差 `6.66e-16`，推論 `0.0072 ms` |
 | **P6 & §4.7** | IEEE 雙欄論文完稿＋官方 MathWorks Toolbox 交叉審計 | **已完成（全數結案）** | `L3` | 10 頁英文 `IEEEtran` 雙欄 PDF（`paper/main.pdf`，0 Warning / 0 Overfull）＋ §4.7 `fsolve`/`dlqr`/`quadprog`/`nlmpc` 交叉審計全數通過 |
 
 ---
@@ -123,14 +123,14 @@
 - **子測試 5A**：13×13 初始擾動網格（ $\Delta\beta_0 \in [-30^\circ, +30^\circ]$ × $\Delta r_0 \in [-1.2, +1.2]\text{ rad/s}$ ，169 點）。
 - **子測試 5B**： $t = 5.0\text{ s}$ 中段脈衝（Case B1 加劇自旋 $-12^\circ, +0.5\text{ rad/s}$ ；Case B2 打散側滑 $+12^\circ, -0.4\text{ rad/s}$ ）。
 
-| 控制器 | 5A 成功恢復率 (點數 / 169) | 5A 有效恢復面積指標 ($\text{deg}\cdot\text{rad/s}$) | 5B-B1（加劇自旋） $T_{\mathrm{rec}}$ / Max $\lvert e_\beta\rvert$ | 5B-B2（打散側滑） $T_{\mathrm{rec}}$ / Max $\lvert e_\beta\rvert$ | 飽和／無解次數 | 主要失效模式 |
+| 控制器 | 5A 成功恢復率 (點數 / 169) | 5A 二維梯形恢復面積 ($/144\thinspace \text{deg}\cdot\text{rad/s}$) | 5B-B1（加劇自旋） $T_{\mathrm{rec}}$ / Max $\lvert e_\beta\rvert$ | 5B-B2（打散側滑） $T_{\mathrm{rec}}$ / Max $\lvert e_\beta\rvert$ | 飽和／無解次數 | 主要失效模式 |
 |---|---:|---:|---:|---:|---:|---|
-| **LQR-5D** | `27 / 169` (`15.98%`) | `27.0` (存活 `130/169`) | `5.96 s` / `24.14°` (max $\lvert e_r\rvert$ `= 5.56 m`) | `8.30 s` / `14.82°` (max $\lvert e_r\rvert$ `= 5.98 m`) | `0` 無解 | `beta_exceeded=25`, `e_r_exceeded=14`, `not_settled=103` |
-| **Linear MPC** | `59 / 169` (`34.91%`) | `59.0` (存活 `135/169`) | `5.20 s` / `24.14°` (max $\lvert e_r\rvert$ `= 4.84 m`) | `5.42 s` / **`13.36°`** (max $\lvert e_r\rvert$ `= 2.02 m`) | `0` 無解 / `0` 備援 | `beta_exceeded=24`, `e_r_exceeded=10`, `not_settled=76` |
-| **NMPC** | **`146 / 169` (`86.39%`)** | **`146.0`** (存活 `146/169`) | **`4.58 s`** / **`23.92°`** (max $\lvert e_r\rvert$ `= 4.03 m`) | **`1.74 s`** / `13.45°` (**max $\lvert e_r\rvert$ `= 0.99 m`**) | **`0` 無解 / `0` 備援** (`163,282` 步) | `beta_exceeded=17`, `e_r_exceeded=1`, `vx_too_low=5`, `not_settled=0` |
-| **RL-DR-Hist** | **`130 / 169` (`76.92%`)** | **`130.0`** (存活 `130/169`) | `6.56 s` / `26.28°` (**max $\lvert e_r\rvert$ `= 3.30 m`**) | `8.48 s` / `13.46°` (max $\lvert e_r\rvert$ `= 3.41 m`) | `0` 無解 / **`0.00%` 轉向飽和** | `beta_exceeded=23`, `e_r_exceeded=15`, `vx_too_low=1`, `not_settled=0` |
+| **LQR-5D** | `27 / 169` (`15.98%`) | `22.75` (存活 `130/169`) | `5.96 s` / `24.14°` (max $\lvert e_r\rvert$ `= 5.56 m`) | `8.30 s` / `14.82°` (max $\lvert e_r\rvert$ `= 5.98 m`) | `0` 無解 | `beta_exceeded=25`, `e_r_exceeded=14`, `not_settled=103` |
+| **Linear MPC** | `59 / 169` (`34.91%`) | `50.25` (存活 `135/169`) | `5.20 s` / `24.14°` (max $\lvert e_r\rvert$ `= 4.84 m`) | `5.42 s` / **`13.36°`** (max $\lvert e_r\rvert$ `= 2.02 m`) | `0` 無解 / `0` 備援 | `beta_exceeded=24`, `e_r_exceeded=10`, `not_settled=76` |
+| **NMPC** | **`146 / 169` (`86.39%`)** | **`126.50`** (存活 `146/169`) | **`4.58 s`** / **`23.92°`** (max $\lvert e_r\rvert$ `= 4.03 m`) | **`1.74 s`** / `13.45°` (**max $\lvert e_r\rvert$ `= 0.99 m`**) | **`0` 無解 / `0` 備援** (`163,282` 步) | `beta_exceeded=17`, `e_r_exceeded=1`, `vx_too_low=5`, `not_settled=0` |
+| **RL-DR-Hist** | **`130 / 169` (`76.92%`)** | **`115.00`** (存活 `130/169`) | `6.56 s` / `26.28°` (**max $\lvert e_r\rvert$ `= 3.30 m`**) | `8.48 s` / `13.46°` (max $\lvert e_r\rvert$ `= 3.41 m`) | `0` 無解 / **`0.00%` 轉向飽和** | `beta_exceeded=23`, `e_r_exceeded=15`, `vx_too_low=1`, `not_settled=0` |
 
-- **歸納答案（全四控制器）**：呈現清晰的四階層 RoA 遞增曲線：**LQR-5D (`27/169, 15.98%`) → Linear MPC (`59/169, 34.91%`, 2.19×) → RL-DR-Hist (`130/169, 76.92%`, 4.81×；3 種子平均 `75.74% ± 1.28%`) → NMPC (`146/169, 86.39%`, 5.41×)**。NMPC 與 RL-DR-Hist 均徹底消除了線性控制器大量「存活但無法整定（`not_settled` 103 / 76 點）」的瓶頸（雙雙降至 `0` 點）；在 Exp 5B 中，NMPC 於 B2 達成極速 `1.74 s` 救回與 `0.99 m` 超緊縮過衝，而 `RL-DR-Hist` 於 B1 加劇自旋衝擊中達成全場最低徑向偏移（`3.30 m` vs NMPC `4.03 m` / LQR `5.56 m`）且零轉向飽和。
+- **歸納答案（全四控制器）**：呈現清晰的四階層 RoA 遞增曲線：**LQR-5D (`27/169, 15.98%`, 梯形面積 `22.75/144`) → Linear MPC (`59/169, 34.91%`, `50.25/144`, 2.19×) → RL-DR-Hist (`130/169, 76.92%`, `115.00/144`, 4.81×；3 種子單盲平均 `75.54% ± 1.22%`, 末輪未選模 `75.15% ± 1.74%`) → NMPC (`146/169, 86.39%`, `126.50/144`, 5.41×)**。NMPC 與 RL-DR-Hist 均徹底消除了線性控制器大量「存活但無法整定（`not_settled` 103 / 76 點）」的瓶頸（雙雙降至 `0` 點）；在 Exp 5B 中，NMPC 於 B2 達成極速 `1.74 s` 救回與 `0.99 m` 超緊縮過衝，而 `RL-DR-Hist` 於 B1 加劇自旋衝擊中達成全場最低徑向偏移（`3.30 m` vs NMPC `4.03 m` / LQR `5.56 m`）且零轉向飽和。
 
 ---
 
@@ -160,13 +160,13 @@
 - **狀態**：`[x] 已通過（Gate P5 簽核結案）` ｜ **成果等級**：`L3`
 - **證據檔**：[training_summary.json](../results/exp07_rl/training_summary.json)、[rl_tier3_summary.json](../results/exp07_rl/rl_tier3_summary.json)、[simulink_rl_parity.json](../results/exp07_rl/simulink_rl_parity.json)。
 
-| 消融版本 | 訓練環境數 × 總步數（每種子） | RTX 5090 訓練耗時（每種子 / 3 種子合計） | PyTorch↔MATLAB / Simulink 最大誤差 | 實驗四 A 最大穩態 $e_r$ (m) | 實驗五 A 3 種子 RoA（最佳 MATLAB） | 實驗六 A 恢復數（ $\mu=0.85$ $e_r$ ）/ 6B 通過否 | 平均飽和率 $(\delta / F_{x,r})$ (%) | CPU 推論 Mean / P95 (ms) |
+| 消融版本 | 訓練環境數 × 總步數（每種子） | RTX 5090 訓練耗時（每種子 / 3 種子合計） | PyTorch↔MATLAB / Simulink 最大誤差 | 實驗四 A 最大穩態 $e_r$ (m) | 3 種子單盲 RoA（末輪未選模 / 驗證選中種子） | 實驗六 A 恢復數（ $\mu=0.85$ $e_r$ ）/ 6B 通過否 | 平均飽和率 $(\delta / F_{x,r})$ (%) | CPU 推論 Mean / P95 (ms) |
 |---|---:|---:|---:|---:|---:|---|---:|---:|
-| `RL-Base`（固定 μ、 $K=1$ ） | `4,096 × 19.66M` | `207.2 ± 0.3 s` / `621.5 s` | `4.55e-13` / — | `0.335` | `34.9 ± 26.1%` (`71/169`) | `2/6` (`0.489 m`) / **Pass** | `0.08 / 4.73` | `0.0064 / 0.0070` |
-| `RL-DR`（隨機 μ、 $K=1$ ） | `4,096 × 19.66M` | `207.9 ± 0.3 s` / `623.7 s` | `9.09e-13` / — | `0.702` | `29.0 ± 6.5%` (`48/169`) | `3/6` (`1.506 m`) / **Fail** | `0.00 / 10.18` | `0.0064 / 0.0070` |
-| **`RL-DR-Hist`（隨機 μ、 $K=6$ ）** | `4,096 × 19.66M` | `208.5 ± 0.6 s` / `625.5 s` | **`4.55e-13` / `6.66e-16`** | **`0.218`** | **`75.7 ± 1.3%` (`130/169`)** | **`4/6` (`0.058 m`) / Pass** | **`0.00 / 3.43`** | `0.0072 / 0.0080` |
+| `RL-Base`（固定 μ、 $K=1$ ） | `4,096 × 19.66M` | `229.6 ± 0.4 s` / `688.9 s` | `4.55e-13` / — | `0.335` | `34.9 ± 26.1%` (`34.9%` / `71/169`) | `2/6` (`0.489 m`) / **Pass** | `0.08 / 4.73` | `0.0064 / 0.0080` |
+| `RL-DR`（隨機 μ、 $K=1$ ） | `4,096 × 19.66M` | `230.8 ± 0.6 s` / `692.4 s` | `9.09e-13` / — | `0.630` | `35.7 ± 10.3%` (`18.5%` / `36/169`) | `3/6` (`0.305 m`) / **Fail** | `0.21 / 13.30` | `0.0066 / 0.0080` |
+| **`RL-DR-Hist`（隨機 μ、 $K=6$ ）** | `4,096 × 19.66M` | `230.4 ± 0.4 s` / `691.3 s` | **`4.55e-13` / `6.66e-16`** | **`0.218`** | **`75.5 ± 1.2%` (`75.1%` / `130/169`)** | **`4/6` (`0.058 m`) / Pass** | **`0.00 / 3.43`** | `0.0072 / 0.0080` |
 
-- **消融核心結論**：對比 `RL-Base` → `RL-DR` → `RL-DR-Hist` 嚴格證實：(1) 僅開 Domain Randomization 卻缺乏歷史觀測（`RL-DR`）會造成部分可觀測 POMDP 保守對沖，3 種子 RoA 反跌至 `29.0% ± 6.5%`、Exp 5B 雙失敗、Exp 6B 未恢復；(2) 加入 6 步觀測歷史堆疊（`RL-DR-Hist`）後，策略能從近期狀態－動作演變隱式辨識路面摩擦係數，使 3 種子 RoA 穩定跳升至 **`75.7% ± 1.3%`**（種子標準差壓低至僅 `1.3%`，對比 `RL-Base` 的 `26.1%`）、全數通過 Exp 4A/4B/5B/6B/6C，且在 Exp 6A `μ=0.85` 實現 `0.058 m` 高精度恢復；(3) 純 Level-5 `.mat` 匯出與 Simulink `drift_eval_harness.slx` 達成機器精度等級對齊（`6.66e-16`），完全解決前導 MuSHR 99.86% 飽和失真問題（轉向飽和 `0.00%`、速率飽和 `0.00%`）。
+- **消融核心結論（嚴格 161 點獨立驗證集選模，與 Exp 4A–6C 零重疊）**：對比 `RL-Base` → `RL-DR` → `RL-DR-Hist` 嚴格證實：(1) 僅開 Domain Randomization 卻缺乏歷史觀測（`RL-DR`）陷入部分可觀測 POMDP 保守對沖，末輪未選模 RoA 崩跌至 `18.5 ± 12.8%`、驗證選中種子僅 `36/169 (21.3%)`、3 種子全數在 Exp 5B `0/2` 失敗與 Exp 6B 未恢復，且名義 Exp 4A 偏圓高達 `0.630 m`；(2) 加入 6 步觀測歷史堆疊（`RL-DR-Hist`）後，策略能從近期狀態－動作演變隱式辨識路面摩擦係數，使 3 種子獨立驗證 RoA 達 `78.9 ± 1.4%`、單盲 Exp 5A 穩定跳升至 **`75.5 ± 1.2%`**（末輪未選模亦達 `75.1 ± 1.7%`，種子標準差較 `RL-Base` 縮小逾 20×）、全數通過 Exp 4A/4B/5B/6B/6C，且在 Exp 6A `μ=0.85` 實現 `0.058 m` 高精度恢復；(3) 純 Level-5 `.mat` 匯出與 Simulink `drift_eval_harness.slx` 達成機器精度等級對齊（`6.66e-16`），完全解決前導 MuSHR 99.86% 飽和失真問題（轉向飽和 `0.00%`、速率飽和 `0.00%`）。
 
 ---
 
@@ -179,7 +179,8 @@
 | 平衡點求解（S3） | 阻尼牛頓法＋Symbolic Jacobian | `fsolve` (Optimization) | $\lVert\Delta x^{\ast}\rVert_\infty = 1.06\times 10^{-12}$<br>（ $\Delta\beta = 4.16\times 10^{-12\circ}$ ） | N/A | N/A | **`10.57 ms` vs `19.23 ms`**<br>（殘差 `3.16e-15` vs `3.47e-12`） | **完全一致（ $<10^{-11}$ ）**；自寫快 1.8× 且殘差小 3 個量級 |
 | LQR 增益（S4） | Base MATLAB SDA DARE | `dlqr` (Control System) | $\mathrm{rel}\lvert\Delta K\rvert = 8.33\times 10^{-14}$<br>$\mathrm{rel}\lvert\Delta P\rvert = 2.06\times 10^{-14}$ | `4.48e-13 m`（Exp 4A+4B） | **27 vs 27 / 169（0 差異）** | DARE: **`0.172 ms` vs `1.853 ms`**<br>線上單步: `0.0015` vs `0.0015 ms` | **機器精度等價**；自寫 DARE 快 **10.8×** |
 | Linear MPC（S5） | Base MATLAB ADMM+IPM QP (`solve_qp_base`) | `quadprog` (Optimization，已快取 `optimoptions`) | $\lvert\Delta\delta\rvert = 1.97\times 10^{-5\circ}$<br>$\lvert\Delta F_x\rvert = 0.128\text{ N}$ | **`2.04e-5 m`**（0.02 mm，Exp 4A+4B） | **59 vs 59 / 169（0 差異）** | Exp 4 Mean/P95:<br>**`0.041/0.047 ms` vs `5.071/6.177 ms`** | **169 點 RoA 零差異**；自寫 QP 比官方 `quadprog` 快 **~120×** |
-| NMPC（S6） | Symbolic 變分 RK4 + 自適應 RTI-SQP | `nlmpc` (MPC Toolbox / `fmincon` SQP，含 `MV.ScaleFactor=[0.6,8500]` 與精確解析 Jacobian) | 9 點 RoA 單步中位數相對代價差 `4.11%`（max $\lvert\Delta\delta\rvert = 3.60^\circ$ ） | Exp 4B `+3 m`: 兩者皆恢復（ $T_{\mathrm{rec}}$ `2.70 s` vs `2.82 s`；SS $e_r$ `0.0226` vs `0.2459 m`） | 9 點單步代價對齊；Exp 4A `nlmpc` 於 `MaxIter=40` 與高條件數 $P_5$ 易觸次優退化 | Exp 4B: **`1.89 ms` vs `223.93 ms`**<br>9 點 RoA: **`9.07 ms` vs `587.76 ms`** | **證實自寫 RTI-SQP 之必要性**：快 **65×–118×**（可達 50 Hz 即時），且內建 Jacobi 等距縮放與 LM 阻尼較開箱 `fmincon` 更穩定 |
+| NMPC 內層 QP 替換（S6） | Adaptive RTI-SQP（內層 `solve_qp_base`） | Adaptive RTI-SQP（內層替換官方 `quadprog`） | Exp 4 $\lvert\Delta\delta\rvert = 0^\circ$ | **`0 m`（完全一致）** | —（內層等價驗證） | Exp 4 Mean: `1.627` vs `1.611 ms` | **確認自寫內層 QP 無數值偏差** |
+| NMPC 整題對照（S6） | Symbolic 變分 RK4 + 自適應 RTI-SQP | `nlmpc` (MPC Toolbox / `fmincon` SQP，含 `MV.ScaleFactor=[0.6,8500]`、解析 Jacobian、`MaxIter=40`) | 9 點 RoA 單步中位數相對代價差 `4.11%`（max $\lvert\Delta\delta\rvert = 3.60^\circ$ ） | **4B `+3 m` 皆恢復**（`2.70` vs `2.82 s`；SS $e_r$ `0.0226` vs `0.2459 m`）<br>**4A `4A_p3deg_p05m` 反例**：自寫 `0.44 s` 恢復，官方 `nlmpc` **未恢復（max $\lvert e_r\rvert = 6.229\text{ m}$ ）** | 未跑 169 點（`nlmpc` 過慢）；9 點單步代價差 `4.11%` | 4B: **`1.89`** vs `223.93 ms`<br>4A: **`1.57`** vs `1,005.15 ms`<br>9 點: **`9.07`** vs `587.76 ms` | **自寫 RTI-SQP 快 65×–118×** 且內建 Jacobi 縮放與 LM 阻尼較開箱 `fmincon` (`MaxIter=40`) 更能抵抗高條件數 $P_5$ ；「169 點 RoA 零差」嚴格限於 LQR 與 Linear MPC |
 
 ---
 
@@ -278,7 +279,7 @@
    - 關鍵指標：RoA **146/169 (86.39%)**、163,282 步 0 無解 / 0 備援、CPU Mean `1.911 ms` / P95 `4.406 ms` / Max `51.76 ms`（超時比例 `0.0006%`）；Exp 6A `μ=0.70` 提早退出（`t=3.20 s`）已如實呈現。
 4. **Tier 3 RL（P5）交付物**：
    - `python/train_rl_ppo.py`、`python/export_rl_policy.py`、`controllers/rl_policy_controller.m`、`experiments/exp07_rl/run_exp07_rl.m`、`tests/test_rl_policy.m`、`results/exp07_rl/{training_summary,rl_tier3_summary,simulink_rl_parity}.json`、`results/exp07_rl/policies/*.{mat,json}`。
-   - 關鍵指標：`RL-DR-Hist` 3 種子 RoA `75.7% ± 1.3%`（最佳 MATLAB **130/169, 76.92%**），Exp 6A `μ=0.85` 唯一恢復（`e_r=0.058 m`）、`μ=0.70` 存活最低偏圓（`1.020 m`），PyTorch↔MATLAB 誤差 `4.55e-13`、Simulink 8D 閉迴路誤差 `6.66e-16`、CPU 推論 Mean `0.0072 ms` / P95 `0.0080 ms`。
+   - 關鍵指標（歷史 Batch 2 初版快照，2026-12-02 已依 ADR-019 改採 161 點獨立驗證集重訓並更新上方 §4.6）：最新單盲 `RL-DR-Hist` 3 種子 RoA `75.5% ± 1.2%`（末輪未選模 `75.1% ± 1.7%`；驗證選中種子 **130/169, 76.92%**），Exp 6A `μ=0.85` 主表唯一恢復（`e_r=0.058 m`）、`μ=0.70` 存活最低偏圓（`1.020 m`），PyTorch↔MATLAB 誤差 `4.55e-13`、Simulink 8D 閉迴路誤差 `6.66e-16`、CPU 推論 Mean `0.0072 ms` / P95 `0.0080 ms`。
 5. **IEEE 向量圖與自動生成 LaTeX 表格**：
    - `plotting/{plot_fig4_all_waveforms,plot_fig5_all_roa,plot_fig6_robustness,generate_ieee_tables}.m`
    - `results/ieee_figures/{fig4_all_waveforms,fig5_all_roa,fig6_robustness}.{pdf,png}`（已全數高解析度視覺檢查無重疊／無裁切；既有 `fig1–fig3`、`fig4_tier1_waveforms`、`fig5_tier1_roa` 完好保留）

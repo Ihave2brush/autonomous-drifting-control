@@ -54,7 +54,9 @@ Fx_r_eff = min(max(Fx_r_cmd, 0.0), q_r);
 zf = params.front.B .* alpha_f;
 Fy_f = D_f .* sin(params.front.C .* atan(zf - params.front.E .* (zf - atan(zf))));
 
-% Rear axle smooth friction circle lateral capacity
+% Rear axle friction-circle lateral capacity with 5% floor to prevent
+% infinite sqrt slope as Fx_r_eff -> q_r (C^0 piecewise smooth; strictly
+% C^inf on the nominal mu=1.0 actuator box [0, 8500 N] where Fx_r < 0.9987*q_r)
 eps_F = params.epsilon_F_ratio .* q_r;
 Fy_r_cap = sqrt(max(q_r.^2 - Fx_r_eff.^2, eps_F.^2));
 
