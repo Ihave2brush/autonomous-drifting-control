@@ -1,35 +1,46 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "controller_id": "RL-DR-Hist",
   "experiment_id": "exp08_5b",
   "case_id": "B1_spin_aggravate",
   "vehicle_params_version": "1.0",
-  "test_protocol_version": "1.3",
+  "test_protocol_version": "1.4",
   "solver_backend": "pytorch_exported",
   "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
   "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
-  "generated_utc": "2026-12-02T11:05:00Z",
+  "generated_utc": "2026-12-02T14:16:54Z",
   "seed": null,
   "path_tracking": {
-    "e_r_rmse_m": 1.4577584267552137,
-    "e_r_ss_max_abs_m": 3.7950476603956944,
-    "e_chi_rmse_deg": 7.7738084956056763,
-    "e_r_max_abs_m": 3.7950476603956944,
-    "e_chi_max_abs_deg": 24.11174492935362
+    "e_r_rmse_m": 0.997826938374752,
+    "e_r_ss_max_abs_m": 3.0086065090169622,
+    "e_chi_rmse_deg": 5.510575903818844,
+    "e_r_max_abs_m": 3.0086065090169622,
+    "e_chi_max_abs_deg": 15.403231603439892,
+    "ss_window_complete": true,
+    "ss_window_actual_s": [
+      5,
+      20
+    ],
+    "ss_sample_count": 751
   },
   "attitude_and_speed_tracking": {
-    "beta_rmse_deg": 8.0979359589769135,
-    "r_rmse_rad_s": 0.12394493758593282,
-    "V_rmse_m_s": 1.4857726802208986,
-    "beta_max_abs_err_deg": 27.400446720238278,
-    "r_max_abs_err_rad_s": 0.59830657033556656,
-    "V_max_abs_err_m_s": 4.6405758725080695
+    "beta_rmse_deg": 6.0533581794171978,
+    "r_rmse_rad_s": 0.11155763354576026,
+    "V_rmse_m_s": 1.1243388401409908,
+    "beta_max_abs_err_deg": 26.063186487212281,
+    "r_max_abs_err_rad_s": 0.5957057761943334,
+    "V_max_abs_err_m_s": 3.7380932057864644
   },
   "recovery_and_survival": {
     "survived": true,
     "recovered": true,
     "T_rec_s": 6.8599999999999994,
+    "first_hold_1_5s_s": 6.8599999999999994,
+    "in_band_at_end": true,
+    "last_exit_time_s": null,
+    "final_in_band_duration_s": 8.14,
     "terminated_early": false,
+    "substep_terminated": false,
     "termination_reason": "none",
     "termination_status": "completed",
     "termination_time_s": null
@@ -43,20 +54,25 @@
     "roa_domain_area_deg_rad_s": null
   },
   "control_effort_and_smoothness": {
-    "delta_rms_deg": 9.6954706346882,
-    "delta_peak_abs_deg": 31.9936646750403,
-    "delta_rate_rms_deg_s": 13.24561375317368,
-    "delta_rate_peak_abs_deg_s": 88.316829122881856,
-    "Fx_r_rms_N": 3223.49605024739,
+    "delta_rms_deg": 7.9552211868921647,
+    "delta_peak_abs_deg": 33.460715647645515,
+    "delta_rate_rms_deg_s": 12.411326396233182,
+    "delta_rate_peak_abs_deg_s": 87.796440789086247,
+    "Fx_r_rms_N": 2964.8759334901852,
     "Fx_r_peak_N": 8500,
-    "Fx_r_rate_rms_N_s": 3380.3277034310818,
-    "Fx_r_rate_peak_abs_N_s": 14366.419523949058
+    "Fx_r_rate_rms_N_s": 3119.4774440611595,
+    "Fx_r_rate_peak_abs_N_s": 14324.91167995996
   },
   "saturation_and_feasibility": {
     "delta_sat_ratio": 0,
-    "Fx_r_sat_ratio": 0.175,
+    "Fx_r_sat_ratio": 0.085,
     "delta_rate_sat_ratio": 0,
     "Fx_r_rate_sat_ratio": 0,
+    "solver_usable_steps": 1000,
+    "solver_strict_converged_steps": 1000,
+    "solver_feasible_maxiter_steps": 0,
+    "solver_sqp_retry_steps": 0,
+    "solver_sqp_kept_prior_steps": 0,
     "solver_infeasible_steps": 0,
     "solver_fallback_steps": 0,
     "solver_success_rate_pct": 100
@@ -65,15 +81,15 @@
     "alpha_official_max_rad": 0.3239,
     "alpha_official_max_deg": 18.558102984287366,
     "alpha_f_extrap_ratio": 0,
-    "alpha_r_extrap_ratio": 0.13886113886113885,
-    "alpha_f_max_abs_deg": 10.12338248807928,
-    "alpha_r_max_abs_deg": 42.514270308875155
+    "alpha_r_extrap_ratio": 0.078921078921078927,
+    "alpha_f_max_abs_deg": 10.146131454983589,
+    "alpha_r_max_abs_deg": 39.999329861417294
   },
   "compute_time": {
-    "step_time_mean_ms": 0.0080679999999999745,
-    "step_time_median_ms": 0.008,
-    "step_time_p95_ms": 0.011,
-    "step_time_max_ms": 0.028,
+    "step_time_mean_ms": 0.0071289999999999644,
+    "step_time_median_ms": 0.007,
+    "step_time_p95_ms": 0.008,
+    "step_time_max_ms": 0.022,
     "overrun_ratio_gt_Ts": 0
   },
   "rl_training_cost": {

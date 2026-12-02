@@ -172,10 +172,14 @@ sat_delta_rate = false(M, 1);
 sat_Fx_amp     = false(M, 1);
 sat_Fx_rate    = false(M, 1);
 
-solver_status_hist   = zeros(M, 1);
-solver_iters_hist    = zeros(M, 1);
-fallback_used_hist   = false(M, 1);
-step_compute_ms_hist = zeros(M, 1);
+solver_status_hist      = zeros(M, 1);
+solver_iters_hist       = zeros(M, 1);
+fallback_used_hist      = false(M, 1);
+qp_strict_conv_hist     = true(M, 1);
+qp_maxiter_feas_hist    = false(M, 1);
+sqp_retry_hist          = false(M, 1);
+sqp_kept_prior_hist     = false(M, 1);
+step_compute_ms_hist    = zeros(M, 1);
 
 if record_high_rate
     t_500 = (0:N_sim)' * dt_sim;
@@ -187,9 +191,14 @@ end
 u_prev = u_init;
 last_status = 0;
 solver_backend = 'base_matlab';
+qp_solver_backend = '';
 terminated_early = false;
 termination_reason = 'none';
 termination_time_s = NaN;
+substep_terminated = false;
+substep_violation_detected = false;
+substep_violation_reason = 'none';
+substep_violation_time_s = NaN;
 er_limit_exceeded = false;
 er_limit_first_time_s = NaN;
 last_sample_idx = M;
@@ -310,6 +319,10 @@ for k = 1:M
     status_k = 0;
     iters_k = 0;
     fb_k = false;
+    strict_k = true;
+    maxiter_k = false;
+    retry_k = false;
+    kept_prior_k = false;
     fatal_k = ctrl_failed;
     if isstruct(cinfo)
         if isfield(cinfo, 'status') && ~isempty(cinfo.status)
@@ -324,12 +337,32 @@ for k = 1:M
         if isfield(cinfo, 'solver_backend') && ~isempty(cinfo.solver_backend)
             solver_backend = char(cinfo.solver_backend);
         end
+        if isfield(cinfo, 'qp_solver_backend') && ~isempty(cinfo.qp_solver_backend)
+            qp_solver_backend = char(cinfo.qp_solver_backend);
+        end
+        if isfield(cinfo, 'qp_strict_converged') && ~isempty(cinfo.qp_strict_converged)
+            strict_k = logical(cinfo.qp_strict_converged);
+        else
+            strict_k = (status_k == 0) && (~fb_k);
+        end
+        if isfield(cinfo, 'qp_feasible_maxiter') && ~isempty(cinfo.qp_feasible_maxiter)
+            maxiter_k = logical(cinfo.qp_feasible_maxiter);
+        else
+            maxiter_k = (status_k == 1);
+        end
+        if isfield(cinfo, 'sqp_retry_used') && ~isempty(cinfo.sqp_retry_used)
+            retry_k = logical(cinfo.sqp_retry_used);
+        end
+        if isfield(cinfo, 'sqp_kept_prior_iter') && ~isempty(cinfo.sqp_kept_prior_iter)
+            kept_prior_k = logical(cinfo.sqp_kept_prior_iter);
+        end
         if isfield(cinfo, 'fatal') && ~isempty(cinfo.fatal) && logical(cinfo.fatal)
             fatal_k = true;
         end
     end
     if ctrl_failed
         status_k = -1;
+        strict_k = false;
     end
 
     u_cmd = double(u_cmd(:));
@@ -426,6 +459,10 @@ for k = 1:M
     solver_status_hist(k)   = status_k;
     solver_iters_hist(k)    = iters_k;
     fallback_used_hist(k)   = fb_k;
+    qp_strict_conv_hist(k)  = strict_k;
+    qp_maxiter_feas_hist(k) = maxiter_k;
+    sqp_retry_hist(k)       = retry_k;
+    sqp_kept_prior_hist(k)  = kept_prior_k;
     step_compute_ms_hist(k) = elapsed_ms;
 
     n_ctrl_exec = k;
@@ -433,22 +470,85 @@ for k = 1:M
     last_status = status_k;
 
     % 7) Integrate 8D plant over 10 substeps (500 Hz RK4, ZOH u_app)
+    %    Protocol v1.4 (#9): enforce termination bounds at EVERY 500 Hz substep!
+    break_outer_substep = false;
     for s = 1:substeps
         sub_idx = (k - 1) * substeps + s;
         t_sub = t_k + (s - 1) * dt_sim;
+        t_sub_end = t_k + s * dt_sim;
         mu_sub = eval_mu(mu_spec, t_sub, k, sub_idx, N_ctrl, N_sim);
         if abs(R_star + x(7)) < 1e-4
             x(:) = NaN;
-            break;
+        else
+            rhs = @(xs) coupled_rhs_8d(xs, u_app, params, mu_sub, R_star);
+            x = rk4_step(rhs, x, dt_sim);
         end
-        rhs = @(xs) coupled_rhs_8d(xs, u_app, params, mu_sub, R_star);
-        x = rk4_step(rhs, x, dt_sim);
         if record_high_rate
             X_500(sub_idx + 1, :) = x.';
+        end
+
+        % Record e_r excursion at 500 Hz even in diagnostic mode
+        if isfinite(x(7)) && abs(x(7)) > e_r_max_m && ~er_limit_exceeded
+            er_limit_exceeded = true;
+            er_limit_first_time_s = t_sub_end;
+        end
+
+        % Track strict protocol violation at 500 Hz (including diagnostic runs)
+        beta_sub = atan2(x(2), x(1));
+        [proto_viol_sub, proto_reason_sub] = check_step_termination( ...
+            x, beta_sub, true, true, beta_max_rad, e_r_max_m, vx_min_m_s);
+        if proto_viol_sub && ~substep_violation_detected
+            substep_violation_detected = true;
+            substep_violation_reason = proto_reason_sub;
+            substep_violation_time_s = t_sub_end;
+        end
+
+        % Enforce termination immediately on inter-sample substep violation (s < substeps)
+        [stop_sub, stop_reason_sub] = check_step_termination( ...
+            x, beta_sub, enforce_termination, enforce_er_termination, ...
+            beta_max_rad, e_r_max_m, vx_min_m_s);
+        if stop_sub && s < substeps
+            terminated_early = true;
+            substep_terminated = true;
+            termination_reason = stop_reason_sub;
+            termination_time_s = t_sub_end;
+            last_sample_idx = k + 1;
+            t_hist(k + 1) = t_sub_end;
+
+            if isfinite(x(8))
+                x(8) = polar_error_kinematics('wrap_angle', x(8));
+            end
+            [~, diag_sub] = safe_vehicle_diag(x(1:3), u_app, params, mu_sub);
+            X_hist(k + 1, :) = x.';
+            V_hist(k + 1) = hypot(x(1), x(2));
+            beta_hist(k + 1) = beta_sub;
+            delta_cmd_hist(k + 1) = u_app(1);
+            delta_app_hist(k + 1) = u_app(1);
+            Fx_cmd_hist(k + 1) = u_app(2);
+            Fx_app_hist(k + 1) = u_app(2);
+            Fx_eff_hist(k + 1) = diag_sub.Fx_r_eff;
+            alpha_f_hist(k + 1) = diag_sub.alpha_f;
+            alpha_r_hist(k + 1) = diag_sub.alpha_r;
+            Fy_f_hist(k + 1) = diag_sub.Fy_f;
+            Fy_r_hist(k + 1) = diag_sub.Fy_r;
+            Fy_r_cap_hist(k + 1) = diag_sub.Fy_r_cap;
+            [mu_s_sub, mu_f_sub, mu_r_sub] = split_mu_log(mu_sub);
+            mu_hist(k + 1) = mu_s_sub;
+            mu_f_hist(k + 1) = mu_f_sub;
+            mu_r_hist(k + 1) = mu_r_sub;
+            out_f_hist(k + 1) = diag_sub.alpha_f_out_of_domain;
+            out_r_hist(k + 1) = diag_sub.alpha_r_out_of_domain;
+            solver_status_hist(k + 1) = last_status;
+            step_compute_ms_hist(k + 1) = 0.0;
+            break_outer_substep = true;
+            break;
         end
         if ~all(isfinite(x))
             break;
         end
+    end
+    if break_outer_substep
+        break;
     end
 end
 
@@ -508,12 +608,22 @@ sim.sat_Fx_rate = sat_Fx_rate(idx);
 sim.solver_status = solver_status_hist(idx);
 sim.solver_iterations = solver_iters_hist(idx);
 sim.fallback_used = fallback_used_hist(idx);
+sim.qp_strict_converged = qp_strict_conv_hist(idx);
+sim.qp_feasible_maxiter = qp_maxiter_feas_hist(idx);
+sim.sqp_retry_used = sqp_retry_hist(idx);
+sim.sqp_kept_prior_iter = sqp_kept_prior_hist(idx);
 sim.step_compute_ms = step_compute_ms_hist(idx);
 sim.solver_backend = solver_backend;
+sim.qp_solver_backend = qp_solver_backend;
+sim.u_init = u_init;
 
 sim.n_ctrl_exec = n_ctrl_exec;
 sim.ctrl_state_final = ctrl_state;
 sim.terminated_early = terminated_early;
+sim.substep_terminated = substep_terminated;
+sim.substep_violation_detected = substep_violation_detected;
+sim.substep_violation_reason = substep_violation_reason;
+sim.substep_violation_time_s = substep_violation_time_s;
 sim.termination_reason = termination_reason;
 sim.termination_time_s = termination_time_s;
 sim.er_limit_exceeded = er_limit_exceeded;

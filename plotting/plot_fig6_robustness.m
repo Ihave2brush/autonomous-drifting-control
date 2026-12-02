@@ -32,10 +32,10 @@ nmpc_sum = jsondecode(fileread(fullfile(char(p.Results.NmpcDir), 'nmpc_tier2_sum
 rl_sum   = jsondecode(fileread(fullfile(char(p.Results.RlDir),   'rl_tier3_summary.json')));
 
 mu_vals = [0.70, 0.85, 0.95, 1.00, 1.05, 1.15];
-[er_lqr,  surv_lqr,  ~]        = extract_exp6a(lqr_sum.exp06a_lqr5);
-[er_lmpc, surv_lmpc, ~]        = extract_exp6a(lmpc_sum.exp06a);
-[er_nmpc, surv_nmpc, t_nmpc]   = extract_exp6a(nmpc_sum.exp06a);
-[er_rl,   surv_rl,   ~]        = extract_exp6a(rl_sum.ablations.RL_DR_Hist.exp06a);
+[er_lqr,  surv_lqr,  ~,      ~]    = extract_exp6a(lqr_sum.exp06a_lqr5);
+[er_lmpc, surv_lmpc, ~,      ~]    = extract_exp6a(lmpc_sum.exp06a);
+[er_nmpc, surv_nmpc, t_nmpc, ~]    = extract_exp6a(nmpc_sum.exp06a);
+[er_rl,   surv_rl,   ~,      v_rl] = extract_exp6a(rl_sum.ablations.RL_DR_Hist.exp06a);
 
 er_all   = {er_lqr, er_lmpc, er_nmpc, er_rl};
 surv_all = {surv_lqr, surv_lmpc, surv_nmpc, surv_rl};
@@ -113,13 +113,13 @@ if ~surv_nmpc(1)
         'BackgroundColor', [1 1 1 0.85], 'Margin', 1.5);
 end
 
-% Highlight RL-DR-Hist recovery at mu_scale = 0.85 (0.058 m) in open lower-left band
+% Highlight RL-DR-Hist at mu_scale = 0.85 including physical speed adaptation V RMSE (#7)
 plot(ax_a, 0.85, er_rl(2), 'd', 'Color', style.colors.rl, ...
     'MarkerFaceColor', style.colors.rl, 'MarkerSize', 5.8, 'HandleVisibility', 'off');
-text(ax_a, 0.835, 0.14, sprintf('RL: %.3f m\n(only rec.)', er_rl(2)), ...
-    'FontName', style.font_family, 'FontSize', 7.1, 'Color', style.colors.rl, ...
-    'HorizontalAlignment', 'right', 'VerticalAlignment', 'middle', 'FontWeight', 'bold', ...
-    'BackgroundColor', [1 1 1 0.82], 'Margin', 1.0);
+text(ax_a, 0.672, 0.21, sprintf('RL @ 0.85: %.3f m\n(V RMSE %.2f m/s)', er_rl(2), v_rl(2)), ...
+    'FontName', style.font_family, 'FontSize', 6.5, 'Color', style.colors.rl, ...
+    'HorizontalAlignment', 'left', 'VerticalAlignment', 'middle', 'FontWeight', 'bold', ...
+    'BackgroundColor', [1 1 1 0.84], 'Margin', 0.8);
 
 xlim(ax_a, [0.66, 1.19]);
 ylim(ax_a, [0, 4.65]);
@@ -225,9 +225,10 @@ patch(ax, [t0, t1, t1, t0], [yl(1), yl(1), yl(2), yl(2)], rgb, ...
     'EdgeColor', 'none', 'FaceAlpha', 0.80, 'HandleVisibility', 'off');
 end
 
-function [er_vec, surv_vec, t_term_vec] = extract_exp6a(cases)
+function [er_vec, surv_vec, t_term_vec, v_vec] = extract_exp6a(cases)
 n = numel(cases);
 er_vec     = nan(1, n);
+v_vec      = nan(1, n);
 surv_vec   = false(1, n);
 t_term_vec = nan(1, n);
 for k = 1:n
@@ -235,6 +236,9 @@ for k = 1:n
     surv_vec(k) = logical(c.recovery_and_survival.survived);
     if surv_vec(k) && ~isempty(c.path_tracking.e_r_rmse_m)
         er_vec(k) = double(c.path_tracking.e_r_rmse_m);
+    end
+    if surv_vec(k) && ~isempty(c.attitude_and_speed_tracking.V_rmse_m_s)
+        v_vec(k) = double(c.attitude_and_speed_tracking.V_rmse_m_s);
     end
     if ~isempty(c.recovery_and_survival.termination_time_s)
         t_term_vec(k) = double(c.recovery_and_survival.termination_time_s);

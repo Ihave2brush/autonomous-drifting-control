@@ -1,5 +1,19 @@
 # Handoff
 
+## 2026-12-02 第二輪 25 項審查修正、Protocol v1.4 全重跑與乾淨 Clone 驗證完成（英文 PDF 標注待辦）
+
+更新 2026-12-02，已完成針對 GitHub `05a66b6` 之全部 **25 項外部審查修正（ADR-020，Protocol v1.4 / Schema v1.1）**，含 4 項程式／重現性缺陷修復、無約束 Linear MPC 消融、2×2 完整 RL 消融於 Docker RTX 5090 重訓、Exp 4–9 全數重跑、Fig. 4–6 與 Table II–IV 自動更新、互動網站重建、`README.md` 與 `obsidian_workspace/` 全套更新並同步 GitHub。
+
+### 本次驗證狀態
+- **乾淨 Clone 純 JSON 全套測試（#5）**：移除全部 gitignored `results/exp07_rl/policies/*.mat` 後，8 套 MATLAB 單元測試 **65 / 65 PASS, 0 Failed**（`Simulink 8D` 閉迴路誤差 `1.44e-15`）；Docker PyTorch `tests/test_ppo_truncation_bootstrap.py` **5 / 5 PASS**。
+- **核心實驗與審計**：無約束 Linear MPC `27/169` vs. 受限 `59/169`（因果隔離 `+32` 點）；NMPC 內層真換官方 `quadprog` 差 `1.74 mm` RMSE / `8.19 mm` 軌跡且自寫快 `4.45×`；2×2 RL 消融 `RL-Base 47.3% / RL-Hist 75.3% / RL-DR 0.6% / RL-DR-Hist 75.7%`（選中 `127/169`, 域內 `74` 點, Exp 6A `5/6` 恢復含 `0.85: 0.329 m` 與 `1.15: 0.074 m`, 4B/5B 雙雙拿下最平順排名）；Exp 8 `RL-DR-Hist`（凍結權重＋目標平衡參考）達 `18/20` 嚴格整定／`20/20` 存活（`Linear MPC` 與 `NMPC` 皆 `20/20`）。
+- **GitHub 呈現與隱私稽核**：線上 `gh api /markdown` 驗證全套追蹤 `.md` 文件 0 數學錯誤、0 殘留 `$`、0 禁用詞、0 斷裂連結；`paper/` 與 `obsidian_workspace/paper/` 維持 `.gitignore` 排除。
+
+### 下一個明確動作（待辦標注）
+- **`[Pending]` 同步更新並重編英文 IEEE 雙欄論文（`paper/main.tex` → `paper/main.pdf` 與 `obsidian_workspace/paper/main.pdf`）**：依使用者指示本輪先跳過英文 PDF；自動生成之 `results/ieee_tables/table{2,3,4}_*.tex` 與 `results/ieee_figures/fig{4,5,6}_*.pdf` 皆已就緒，下輪僅需同步 `paper/main.tex` 內文並以本機 `texlive/texlive:latest-medium` 容器重編即可（待日後確認公開時再解除 `.gitignore` 中 `/paper/` 規則）。
+
+---
+
 ## 2026-12-02 審查 5 項嚴謹性修正與 RL 獨立驗證集重訓完成並同步 GitHub
 
 更新 2026-12-02，已完成外部審查 5 項問題（輪胎 $C^0/C^\infty$ 精確描述、二維梯形 RoA 面積 `/144.0`、§4.7 `nlmpc` Exp 4A `6.23 m` 反例揭露、RL 161 點互斥獨立驗證集 Docker RTX 5090 全套重訓與 MATLAB Exp 7/8 重跑、文獻先例與拓展定位修正）以及全套文件、網頁與本機英文論文同步。

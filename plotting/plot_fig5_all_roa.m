@@ -26,7 +26,7 @@ style = ieee_plot_style();
 specs(1) = struct('name', 'LQR-5D',     'short', 'LQR-5D',  'color', style.colors.lqr,        'ls', '-',  'lw', 1.5, 'path', char(p.Results.LqrCsv));
 specs(2) = struct('name', 'Linear MPC', 'short', 'LMPC',    'color', style.colors.linear_mpc, 'ls', '--', 'lw', 1.6, 'path', char(p.Results.LmpcCsv));
 specs(3) = struct('name', 'NMPC',       'short', 'NMPC',    'color', style.colors.nmpc,       'ls', '-.', 'lw', 1.6, 'path', char(p.Results.NmpcCsv));
-specs(4) = struct('name', 'RL-DR-Hist', 'short', 'RL-Hist', 'color', style.colors.rl,         'ls', '-',  'lw', 1.7, 'path', char(p.Results.RlCsv));
+specs(4) = struct('name', 'RL-DR-Hist', 'short', 'RL-DR-H', 'color', style.colors.rl,         'ls', '-',  'lw', 1.7, 'path', char(p.Results.RlCsv));
 
 n_ctrl = numel(specs);
 grids = cell(1, n_ctrl);
@@ -77,15 +77,25 @@ for i = 1:n_ctrl
             'LineColor', specs(i).color, 'LineWidth', 1.5);
     end
 
+    % Overlay hollow white-filled dots on recovered nodes that visited rear-tire
+    % slip extrapolation |alpha_r| > 18.56 deg (#14 transparency)
+    [ir_ex, ib_ex] = find(g.rec_mat & g.extrap_mat);
+    if ~isempty(ir_ex)
+        plot(ax, g.beta_vec(ib_ex), g.r_vec(ir_ex), 'o', ...
+            'MarkerSize', 2.6, 'MarkerEdgeColor', [0.10, 0.10, 0.10], ...
+            'MarkerFaceColor', [1.0, 1.0, 1.0], 'LineWidth', 0.55);
+    end
+
     % Equilibrium origin marker
     plot(ax, 0, 0, '+', 'Color', style.colors.reference, 'MarkerSize', 6, 'LineWidth', 1.1);
 
     n_succ = sum(g.rec_mat(:));
+    n_indom = sum(g.rec_mat(:) & ~g.extrap_mat(:));
     n_tot  = numel(g.rec_mat);
     pct    = 100.0 * n_succ / n_tot;
 
     panel_char = char('a' + i - 1);
-    title(ax, sprintf('(%s) %s: %d/%d (%.1f%%)', panel_char, specs(i).name, n_succ, n_tot, pct), ...
+    title(ax, sprintf('(%s) %s: %d/169 (%d in-dom.)', panel_char, specs(i).short, n_succ, n_indom), ...
         'Interpreter', 'none');
 
     d_b = abs(g.beta_vec(2) - g.beta_vec(1));
@@ -107,15 +117,15 @@ for i = 1:n_ctrl
     end
     style.format_axes(ax);
     set(ax, 'FontSize', 8.0);
-    set(ax.Title, 'FontSize', 8.5);
+    set(ax.Title, 'FontSize', 7.8);
 end
 
 % Shared horizontal colorbar attached cleanly to the 2x2 heatmap sub-layout
 cb = colorbar(ax, 'horizontal');
 cb.Layout.Tile = 'south';
-cb.Label.String = 'Recovery Settling Time T_{rec} [s] (gray = unrecovered)';
+cb.Label.String = 'Terminal Settling Time T_{rec} [s] (gray = unrec.; white dot = |\alpha_r|>18.56^\circ)';
 cb.Label.FontName = style.font_family;
-cb.Label.FontSize = 8.0;
+cb.Label.FontSize = 7.6;
 cb.FontName = style.font_family;
 cb.FontSize = 8.0;
 
@@ -149,7 +159,7 @@ xticks(ax_ov, [-30, -15, 0, 15, 30]);
 yticks(ax_ov, [-1.2, -0.6, 0, 0.6, 1.2]);
 xlabel(ax_ov, '\Delta\beta_0 [deg]');
 ylabel(ax_ov, '\Delta r_0 [rad/s]');
-title(ax_ov, '(e) RoA Boundary Overlay');
+title(ax_ov, '(e) 2D Recovery Boundary Overlay');
 style.format_axes(ax_ov);
 set(ax_ov, 'FontSize', 8.0);
 set(ax_ov.Title, 'FontSize', 8.5);
@@ -225,20 +235,27 @@ d_r    = double(tbl.d_r0_rad_s);
 rec    = logical(tbl.recovered);
 trec   = double(tbl.T_rec_s);
 reasons = string(tbl.termination_reason);
+if ismember('alpha_r_extrap_ratio', tbl.Properties.VariableNames)
+    extrap = double(tbl.alpha_r_extrap_ratio) > 1e-12;
+else
+    extrap = false(size(rec));
+end
 
 beta_vec = sort(unique(d_beta(:)))';
 r_vec    = sort(unique(d_r(:)))';
 nb = numel(beta_vec);
 nr = numel(r_vec);
 
-rec_mat   = false(nr, nb);
-T_rec_mat = nan(nr, nb);
+rec_mat    = false(nr, nb);
+extrap_mat = false(nr, nb);
+T_rec_mat  = nan(nr, nb);
 
 for k = 1:numel(d_beta)
     ib = find(abs(beta_vec - d_beta(k)) < 1e-9, 1);
     ir = find(abs(r_vec - d_r(k)) < 1e-9, 1);
     if ~isempty(ib) && ~isempty(ir)
         rec_mat(ir, ib) = rec(k);
+        extrap_mat(ir, ib) = extrap(k);
         if rec(k) && isfinite(trec(k))
             T_rec_mat(ir, ib) = trec(k);
         end
@@ -251,9 +268,10 @@ n_beta  = sum(reasons == "beta_exceeded");
 n_er    = sum(reasons == "e_r_exceeded");
 n_vx    = sum(reasons == "vx_too_low");
 
-g.beta_vec  = beta_vec;
-g.r_vec     = r_vec;
-g.rec_mat   = rec_mat;
-g.T_rec_mat = T_rec_mat;
-g.breakdown = [n_rec, n_unset, n_beta, n_er, n_vx];
+g.beta_vec   = beta_vec;
+g.r_vec      = r_vec;
+g.rec_mat    = rec_mat;
+g.extrap_mat = extrap_mat;
+g.T_rec_mat  = T_rec_mat;
+g.breakdown  = [n_rec, n_unset, n_beta, n_er, n_vx];
 end

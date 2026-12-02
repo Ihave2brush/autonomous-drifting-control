@@ -1,6 +1,7 @@
 {
-  "version": "1.3",
-  "freeze_date": "2026-11-29",
+  "version": "1.4",
+  "freeze_date": "2026-12-02",
+  "changelog_v1_4": "ADR-014 (Option A + 500 Hz substep audit): (1) Termination limits (|beta|>70 deg, |e_r|>6.0 m, vx<2.0 m/s, nonfinite) are now enforced at EVERY 500 Hz (2 ms) RK4 integration substep, eliminating inter-sample blind spots; (2) Recovery definition is tightened to strict terminal settling: trajectory must survive all 500 Hz substeps AND remain continuously inside all four tolerances through terminal time t=T_sim for >= 1.5 s (while also reporting first_hold_1_5s_s, in_band_at_end, and last_exit_time_s for full transparency).",
   "changelog_v1_1": "ADR-009: Updated nominal Skidpad drift speed from V*=12.0 m/s to V*=14.9 m/s (r*=0.596 rad/s, a_c=0.905g) at R*=25.0 m, mu_scale=1.0 after S3 bifurcation proof showed steady countersteer drifting on Option B dry 235/45R18 tires (mu_nom_r=1.0908) exists in a_c/(mu_r*g) in [0.805, 0.900]. At V*=14.9 m/s both alpha_f* and alpha_r* remain strictly inside the +/-18.56 deg official MF52 domain. Exp 2 unchanged (V0=12.0 m/s); matched-a_c R_generalization pairs and Exp 6A diagnostic_mu_scales [0.95, 1.05] added.",
   "changelog_v1_2": "ADR-012: Refined nominal Skidpad drift speed from V*=14.9 m/s to V*=15.0 m/s (r*=0.600 rad/s, a_c=9.00 m/s^2 = 0.917g, a_c/(mu_r*g)=0.841) at R*=25.0 m, mu_scale=1.0. Provides nearly 3x wider margin inside the official MF52 +/-18.56 deg domain (alpha_r*=15.62 deg, headroom 2.94 deg vs 1.03 deg at 14.9 m/s), a more centered position in the [0.805, 0.900] bifurcation window, cleaner round IEEE reporting specs, and matched-a_c generalization pairs (R=20 m, V=13.42 m/s) and (R=30 m, V=16.43 m/s).",
   "changelog_v1_3": "ADR-013: Added Exp 6C (exp06c_axle_pothole_drop) for physically self-consistent per-axle localized pothole / expansion-joint friction drop in the 3-DOF bicycle model: (1) staggered front-then-rear drop with exact wheelbase transit delay L/V*=2.85/15.0=0.19 s (front [6.00, 6.20] s, rear [6.19, 6.39] s, -50% grip), and (2) pure rear-axle drop ([6.00, 6.30] s, -50% grip, front nominal) simulating rear drive-axle grip loss. Left/right single-wheel yaw moment asymmetry is explicitly documented as a 4-wheel (7-DOF) future extension.",
@@ -36,7 +37,8 @@
     "beta_max_rad": 1.2217304763960306,
     "e_r_max_m": 6.0,
     "vx_min_m_s": 2.0,
-    "rule": "Terminate episode as failed if |beta| > beta_max_rad OR |e_r| > e_r_max_m OR vx < vx_min_m_s."
+    "check_rate_hz": 500,
+    "rule": "Terminate episode as failed if |beta| > beta_max_rad OR |e_r| > e_r_max_m OR vx < vx_min_m_s OR nonfinite at ANY 500 Hz (2 ms) RK4 integration substep or control sample."
   },
   "recovery_band": {
     "hold_s": 1.5,
@@ -46,7 +48,8 @@
     "e_chi_deg": 3.0,
     "e_chi_rad": 0.05235987755982989,
     "e_yaw_rate_rad_s": 0.08,
-    "rule": "Recovery succeeds if all four tolerances (|e_beta|<=2.0 deg, |e_r|<=0.50 m, |e_chi|<=3.0 deg, |r-r*|<=0.08 rad/s) hold continuously for >= 1.5 s without any termination violation; T_rec is the entry time of that continuous window relative to perturbation start."
+    "require_terminal_in_band": true,
+    "rule": "Strict terminal settling (Option A): Recovery succeeds iff the run survives all 500 Hz substeps without termination violation AND remains continuously inside all four tolerances (|e_beta|<=2.0 deg, |e_r|<=0.50 m, |e_chi|<=3.0 deg, |r-r*|<=0.08 rad/s) through terminal time t = T_sim for >= 1.5 s. T_rec_s is the entry time of that terminal settled window relative to perturbation start; first_hold_1_5s_s, in_band_at_end, and last_exit_time_s are also logged for full transparency."
   },
   "experiments": {
     "exp02_plant": {

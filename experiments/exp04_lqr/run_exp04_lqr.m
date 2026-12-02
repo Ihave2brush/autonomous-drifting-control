@@ -44,6 +44,9 @@ fprintf('LQR-5D DARE res=%.2e, max|eig(Ad5-Bd5*K5)|=%.5f\n', ...
     cfg5.dare_info.riccati_residual_rel, cfg5.dare_info.max_abs_cl_eig);
 
 all_lqr5_times_ms = [];
+full_lqr5_times_ms = [];
+lqr5_named_early_terms = 0;
+lqr5_roa_early_terms = 0;
 all_lqr3_times_ms = [];
 
 % =========================================================================
@@ -182,6 +185,12 @@ for ir = 1:n_dr
         end
 
         n_c = max(sim_g.n_ctrl_exec, 1);
+        if sim_g.n_ctrl_exec > 0
+            full_lqr5_times_ms = [full_lqr5_times_ms; sim_g.step_compute_ms(1:sim_g.n_ctrl_exec)]; %#ok<AGROW>
+        end
+        if sim_g.terminated_early
+            lqr5_roa_early_terms = lqr5_roa_early_terms + 1;
+        end
         any_sat = sim_g.sat_delta_amp(1:n_c) | sim_g.sat_delta_rate(1:n_c) | ...
                   sim_g.sat_Fx_amp(1:n_c)    | sim_g.sat_Fx_rate(1:n_c);
 
@@ -200,13 +209,14 @@ end
 
 roa_pct = 100.0 * n_rec / n_tot;
 [roa_area, roa_domain_area] = compute_roa_area_trapz(db_grid, dr_grid, [roa_rows.recovered]);
+n_in_dom_rec = sum(([roa_rows.recovered] > 0.5) & ([roa_rows.alpha_r_extrap_ratio] <= 1e-12));
 
 % Save exp05a_roa_grid.csv (exact column list for plot_roa_2d.m & audit)
 roa_csv_path = fullfile(out_dir, 'exp05a_roa_grid.csv');
 write_roa_csv(roa_csv_path, roa_rows);
 
 roa_summary = struct();
-roa_summary.schema_version = '1.0';
+roa_summary.schema_version = '1.1';
 roa_summary.controller_id = 'LQR-5D';
 roa_summary.experiment_id = 'exp05a';
 roa_summary.solver_backend = 'base_matlab';
@@ -214,6 +224,8 @@ roa_summary.grid_dims = [n_db, n_dr];
 roa_summary.d_beta0_deg_grid = db_grid;
 roa_summary.d_r0_rad_s_grid = dr_grid;
 roa_summary.roa_success_count = n_rec;
+roa_summary.roa_in_domain_success_count = double(n_in_dom_rec);
+roa_summary.roa_extrap_success_count = double(n_rec - n_in_dom_rec);
 roa_summary.roa_survived_count = n_surv;
 roa_summary.roa_total_points = n_tot;
 roa_summary.roa_success_rate_pct = roa_pct;
@@ -223,8 +235,8 @@ roa_summary.failure_mode_breakdown = fail_counts;
 roa_summary.grid_csv = 'exp05a_roa_grid.csv';
 write_json_file(fullfile(out_dir, 'exp05a_roa_summary.json'), roa_summary);
 
-fprintf('  LQR-5D 2D RoA: %d / %d recovered (%.2f%%), survived=%d/%d, Area=%.2f/%.1f deg*rad/s\n', ...
-    n_rec, n_tot, roa_pct, n_surv, n_tot, roa_area, roa_domain_area);
+fprintf('  LQR-5D 2D RoA: %d / %d recovered (in-domain=%d, extrap=%d, %.2f%%), survived=%d/%d, Area=%.2f/%.1f deg*rad/s\n', ...
+    n_rec, n_tot, n_in_dom_rec, n_rec - n_in_dom_rec, roa_pct, n_surv, n_tot, roa_area, roa_domain_area);
 fprintf('  Failures: beta_exceeded=%d, e_r_exceeded=%d, vx_too_low=%d, not_settled=%d\n', ...
     fail_counts.beta_exceeded, fail_counts.e_r_exceeded, fail_counts.vx_too_low, fail_counts.not_settled);
 
@@ -381,6 +393,31 @@ summary.dare = struct( ...
     'lqr_3d_max_abs_cl_eig', cfg3.dare_info.max_abs_cl_eig, ...
     'lqr_5d_residual_rel', cfg5.dare_info.riccati_residual_rel, ...
     'lqr_5d_max_abs_cl_eig', cfg5.dare_info.max_abs_cl_eig);
+
+% Count early terminations in named 17-case LQR-5D suite (#4)
+named_lqr5_cells = [exp4a_lqr5(:); exp4b_lqr5(:); exp5b_lqr5(:); exp6a_lqr5(:); {m_6b}; exp6c_lqr5(:)];
+lqr5_named_early_terms = sum(cellfun(@(m) double(m.recovery_and_survival.terminated_early), named_lqr5_cells));
+all_186_lqr5_ms = [all_lqr5_times_ms; full_lqr5_times_ms];
+
+summary.named_suite_compute_time = struct( ...
+    'case_count', double(numel(named_lqr5_cells)), ...
+    'early_terminations', double(lqr5_named_early_terms), ...
+    'total_ctrl_steps', double(numel(all_lqr5_times_ms)), ...
+    'step_time_mean_ms', mean(all_lqr5_times_ms), ...
+    'step_time_median_ms', median(all_lqr5_times_ms), ...
+    'step_time_p95_ms', base_percentile(all_lqr5_times_ms, 95.0), ...
+    'step_time_max_ms', max(all_lqr5_times_ms), ...
+    'overrun_ratio_gt_Ts', mean(double(all_lqr5_times_ms > 1000.0 * Ts_ctrl)));
+
+summary.full_benchmark_compute_time = struct( ...
+    'case_count', double(numel(named_lqr5_cells) + n_tot), ...
+    'early_terminations', double(lqr5_named_early_terms + lqr5_roa_early_terms), ...
+    'total_ctrl_steps', double(numel(all_186_lqr5_ms)), ...
+    'step_time_mean_ms', mean(all_186_lqr5_ms), ...
+    'step_time_median_ms', median(all_186_lqr5_ms), ...
+    'step_time_p95_ms', base_percentile(all_186_lqr5_ms, 95.0), ...
+    'step_time_max_ms', max(all_186_lqr5_ms), ...
+    'overrun_ratio_gt_Ts', mean(double(all_186_lqr5_ms > 1000.0 * Ts_ctrl)));
 
 summary.compute_time_aggregate_ms = struct( ...
     'lqr_5d_num_steps', numel(all_lqr5_times_ms), ...

@@ -1,10 +1,10 @@
 # 全新完整任務計畫：自主穩態圓周甩尾控制與多策略比較
 
 > **文件編號**：DOC-01（Master Task Plan）  
-> **版本／更新日期**：v1.1（2026-11-30，P0–P6、Exp 8 跨半徑泛化、§4.7 官方 Toolbox 交叉審計、互動展示網站與 10 頁英文 IEEEtran PDF 全數結案）  
+> **版本／更新日期**：v1.2（2026-12-02，ADR-020 完成 Protocol v1.4 / Schema v1.1 與 25 項外部審查修正，含無約束 LMPC 消融、2×2 RL 重訓、真實 `quadprog` 審計與乾淨 clone 65/65 測試；**註：英文 IEEE PDF `paper/main.pdf` 暫標為待辦，待下輪同步最新數據重編**）  
 > **配套文件**：[03_Methodology_and_Decisions](03_Methodology_and_Decisions.md)（設計決策與工具選型）、[04_Verification_and_Experiment_Log](04_Verification_and_Experiment_Log.md)（檢核與實驗結果紀錄）<br>
 > **原始提案基準**：[期中 Proposal](https://docs.google.com/document/d/105x4QwPlom8lIR9vvY2FoRgpiQHwlPHifSbhc5qGNUY/edit)、[提案簡報](https://docs.google.com/presentation/d/1PaFHqtHJpo1MB81JVLEVwuG0R9qcJrlj/edit)  
-> **最終交付形式**：IEEE 雙欄格式英文論文（`paper/main.pdf`，`IEEEtran` 0 Warning / 0 Overfull）＋ 互動式實測軌跡網站（`web/`）＋ 可重現 MATLAB/Simulink/PyTorch 程式碼與 63/63 測試套件
+> **最終交付形式**：繁體中文完整研究報告（[06_Chinese_Full_Report](06_Chinese_Full_Report.md)）＋ 互動式實測軌跡網站（`web/`）＋ 純 JSON 可重現 MATLAB/Simulink/PyTorch 程式碼與 65/65 MATLAB＋5/5 PPO 測試套件（英文雙欄 `paper/main.pdf` 待下輪同步重編）
 
 ---
 
@@ -21,14 +21,14 @@
 
 ---
 
-## 二、專案結案現況總覽（2026-11-30 更新）
+## 二、專案結案與最新升級現況總覽（2026-12-02 更新，ADR-020）
 
-- **全主線 P0–P6 與補強實驗全數完成（位於 `/data/autonomous-drifting/`）**：
-  - **P0–P2（S1–S3）**：Option B 前後輪精確靜載荷 MF52 擬合（零載荷外推）、3-DOF + 5D 極座標 Plant、Simulink 8D 等價（`2.49e-13`）、PyTorch RTX 5090 `float64` 等價（`2.31e-13`, `332k env-steps/s`）、鞍結分岔 $a_c/(\mu_r g)\in[0.805, 0.900]$ 鎖定 $V^{\ast}=15.0\text{ m/s}$ 。
-  - **P3–P5（Exp 4A–7）**：LQR-3D/5D、LTI Linear MPC、Adaptive RTI-SQP NMPC、以及三組 PPO 消融（`RL-Base` / `RL-DR` / `RL-DR-Hist` × 3 seeds，161 點獨立驗證選模）全數完成同場評測，全套 8 組 MATLAB 測試 **63/63 PASS**（自動相容官方 Toolbox）。
-  - **Exp 8（跨半徑泛化）**： $R^{\ast}\in\lbrace 20, 30\rbrace \text{ m}$ 實測完畢，`Linear MPC` / `NMPC` / **Zero-Shot `RL-DR-Hist`** 全數達成 `20/20` 通關（`LQR-5D` `16/20`）。
-  - **§4.7（官方 MathWorks Toolbox 交叉審計）**：完成 `fsolve`、`dlqr`、`quadprog`（含 NMPC 內層 QP 替換零差）與 `nlmpc` 實測對照；LQR 與 Linear MPC 達 169 點 RoA 零差異（`27/27`, `59/59`）且自寫求解器快 `1.8×`–`120×`，並如實揭露官方 `nlmpc` 於 Exp 4A 反例（`MaxIter=40`）未恢復（`max |e_r|=6.23 m`）。
-  - **P6 與展示交付**：完成全英文 `IEEEtran` 雙欄論文（`paper/main.pdf`，含 `Fig. 1–6`、`Table I–IV`，0 Warning / 0 Overfull）、獨立互動式網頁重播站（`web/`）與乾淨的 Obsidian 專用預覽工作區（`obsidian_workspace/`）。
+- **全主線 P0–P5、補強實驗與 25 項外部審查修正已完成（位於 `/data/autonomous-drifting/`）**：
+  - **P0–P2（S1–S3）**：Option B 前後輪精確靜載荷 MF52 純側偏擬合（零載荷外推）、3-DOF + 5D 極座標 Plant、Simulink 8D 等價（`2.49e-13`）、PyTorch RTX 5090 `float64` 等價（`2.31e-13`, `332k env-steps/s`）、數值平衡存在視窗 $a_c/(\mu_r g)\in[0.805, 0.900]$ 鎖定 $V^{\ast}=15.0\text{ m/s}$ 。
+  - **P3–P5（Exp 4A–7，Protocol v1.4 / Schema v1.1）**：LQR-3D/5D、LTI Linear MPC（含無約束 169 點消融證實 `27 → 59` 全 `+32` 點源自顯式約束）、Adaptive RTI-SQP NMPC（含嚴格收斂／MaxIter／重試分離遙測）、以及修復 PPO 逾時截斷覆寫缺陷後重訓之**完整 2×2 消融**（`RL-Base / RL-Hist / RL-DR / RL-DR-Hist` × 3 seeds，161 點獨立驗證選模）全數重跑完成；8 組 MATLAB 測試於**純 JSON 乾淨 clone 環境下 `65/65 PASS`**，Python 端 `test_ppo_truncation_bootstrap.py` `5/5 PASS`。
+  - **Exp 8（跨半徑泛化）**： $R^{\ast}\in\lbrace 20, 30\rbrace \text{ m}$ （給定目標平衡參考 $(x_5^{\ast}, u^{\ast})$ ）實測完畢，`Linear MPC` 與 `NMPC` 達 `20/20`，凍結權重 `RL-DR-Hist` 達 `18/20` 嚴格終點整定（`20/20` 存活，`R=20 m` `10/10`、`R=30 m` `8/10`），`LQR-5D` `16/20`（`18/20` 存活）。
+  - **§4.7（官方 MathWorks Toolbox 真實後端審計）**：修復 `nmpc_controller.m` 內層後端覆寫與 `skip_lmpc_roa` 硬寫問題後完成實測；LQR（`27/27`）與 Linear MPC（`59/59`, `roa_recomputed: true`）達 169 點零差且快 `19.1×`–`140×`；NMPC 內層真切換 `quadprog` 差 `1.74 mm`（RMSE）／`8.19 mm`（軌跡）且自寫快 `4.45×`；官方 `nlmpc` 於 Exp 4B 恢復較慢（`8.02 s`）且於 Exp 4A 反例越界（`max |e_r|=6.006 m`）。
+  - **P6 與展示交付**：完成繁體中文完整研究報告（[06_Chinese_Full_Report.md](06_Chinese_Full_Report.md)）、自動生成 `Fig. 4–6` 與 `Table II–IV`（LaTeX）、互動式靜態網頁（`web/`）與 Obsidian 知識庫；**待辦：本機英文 `IEEEtran` 雙欄論文（`paper/main.tex` / `paper/main.pdf`，目前仍為 ADR-019 舊版）待下輪同步 Protocol v1.4 數據後重編**。
 - **前導 RL 技術驗證（WheeledLab MuSHR）**：僅作為 `L1` 前導設計教訓參考，嚴格不混入主線 3-DOF 乘用車對照表。
 
 ---

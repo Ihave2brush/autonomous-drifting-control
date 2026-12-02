@@ -316,6 +316,29 @@ for i = 1:numel(cases_4b)
 end
 end
 
+% -------------------------------------------------------------------------
+% 7. Inner QP Backend Selection Preserved (#1 Regression Guard)
+% -------------------------------------------------------------------------
+function testInnerQPBackendSelectionPreserved(testCase)
+eq_d = testCase.TestData.eq_spec.nominal.drift;
+x5_star = double(eq_d.x5_star(:));
+u_star  = double(eq_d.u_star(:));
+x_probe = x5_star + [0.2; -0.3; 0.05; 0.5; 0.01];
+
+[fn_b, st_b, cfg_b] = nmpc_controller(struct('solver_backend', 'base_matlab'));
+verifyEqual(testCase, cfg_b.qp_solver_backend, 'base_matlab');
+[~, ~, info_b] = fn_b(x_probe, u_star, 0.0, st_b);
+verifyEqual(testCase, info_b.qp_solver_backend, 'base_matlab');
+
+if exist('quadprog', 'file') == 2 || exist('quadprog', 'file') == 6
+    [fn_q, st_q, cfg_q] = nmpc_controller(struct('solver_backend', 'base_matlab', ...
+        'qp_opts', struct('solver_backend', 'mathworks_toolbox')));
+    verifyEqual(testCase, cfg_q.qp_solver_backend, 'mathworks_toolbox');
+    [~, ~, info_q] = fn_q(x_probe, u_star, 0.0, st_q);
+    verifyEqual(testCase, info_q.qp_solver_backend, 'mathworks_toolbox');
+end
+end
+
 function dx = eval_rhs5_ref(x, u, p, R_star)
 dx3 = vehicle_dynamics(x(1:3), u, p, 1.0);
 derr = polar_error_kinematics(x(4:5), x(1:3), dx3, R_star);

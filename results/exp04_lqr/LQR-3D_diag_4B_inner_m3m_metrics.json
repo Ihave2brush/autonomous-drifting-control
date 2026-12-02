@@ -1,21 +1,27 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "controller_id": "LQR-3D-diag",
   "experiment_id": "exp04b",
   "case_id": "4B_inner_m3m",
   "vehicle_params_version": "1.0",
-  "test_protocol_version": "1.3",
+  "test_protocol_version": "1.4",
   "solver_backend": "base_matlab",
   "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
   "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
-  "generated_utc": "2026-11-29T01:49:11Z",
+  "generated_utc": "2026-12-02T13:27:52Z",
   "seed": null,
   "path_tracking": {
     "e_r_rmse_m": 2.0857541771381962,
     "e_r_ss_max_abs_m": 2.9999922384177595,
     "e_chi_rmse_deg": 4.9446566231341027,
     "e_r_max_abs_m": 3,
-    "e_chi_max_abs_deg": 6.8920948563141575
+    "e_chi_max_abs_deg": 6.8920948563141575,
+    "ss_window_complete": true,
+    "ss_window_actual_s": [
+      5,
+      20
+    ],
+    "ss_sample_count": 751
   },
   "attitude_and_speed_tracking": {
     "beta_rmse_deg": 0,
@@ -29,7 +35,12 @@
     "survived": true,
     "recovered": false,
     "T_rec_s": null,
+    "first_hold_1_5s_s": null,
+    "in_band_at_end": false,
+    "last_exit_time_s": null,
+    "final_in_band_duration_s": 0,
     "terminated_early": false,
+    "substep_terminated": false,
     "termination_reason": "none",
     "termination_status": "completed",
     "termination_time_s": null
@@ -39,7 +50,8 @@
     "roa_success_count": null,
     "roa_total_points": null,
     "roa_success_rate_pct": null,
-    "roa_area_deg_rad_s": null
+    "roa_area_deg_rad_s": null,
+    "roa_domain_area_deg_rad_s": null
   },
   "control_effort_and_smoothness": {
     "delta_rms_deg": 6.6016363385720744,
@@ -56,6 +68,11 @@
     "Fx_r_sat_ratio": 0,
     "delta_rate_sat_ratio": 0,
     "Fx_r_rate_sat_ratio": 0,
+    "solver_usable_steps": 1000,
+    "solver_strict_converged_steps": 1000,
+    "solver_feasible_maxiter_steps": 0,
+    "solver_sqp_retry_steps": 0,
+    "solver_sqp_kept_prior_steps": 0,
     "solver_infeasible_steps": 0,
     "solver_fallback_steps": 0,
     "solver_success_rate_pct": 100
@@ -69,10 +86,10 @@
     "alpha_r_max_abs_deg": 15.61814653473319
   },
   "compute_time": {
-    "step_time_mean_ms": 0.0016530000000000013,
+    "step_time_mean_ms": 0.0016280000000000012,
     "step_time_median_ms": 0.001,
     "step_time_p95_ms": 0.003,
-    "step_time_max_ms": 0.016,
+    "step_time_max_ms": 0.020999999999999998,
     "overrun_ratio_gt_Ts": 0
   },
   "rl_training_cost": {

@@ -1,35 +1,41 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "controller_id": "Linear-MPC",
   "solver_backend": "base_matlab",
   "vehicle_params_version": "1.0",
-  "test_protocol_version": "1.3",
+  "test_protocol_version": "1.4",
   "equilibrium_spec_version": "1.0",
   "tier1_weights_version": "1.0",
   "N_p": 25,
   "Ts_ctrl_s": 0.02,
   "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
   "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
-  "generated_utc": "2026-11-29T01:52:35Z",
+  "generated_utc": "2026-12-02T13:32:24Z",
   "exp04a": [
     {
-      "schema_version": "1.0",
+      "schema_version": "1.1",
       "controller_id": "Linear-MPC",
       "experiment_id": "exp04a",
       "case_id": "4A_p3deg_p05m",
       "vehicle_params_version": "1.0",
-      "test_protocol_version": "1.3",
+      "test_protocol_version": "1.4",
       "solver_backend": "base_matlab",
       "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
       "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
-      "generated_utc": "2026-11-29T01:50:31Z",
-      "seed": [],
+      "generated_utc": "2026-12-02T13:29:13Z",
+      "seed": null,
       "path_tracking": {
         "e_r_rmse_m": 0.0041609572141701164,
         "e_r_ss_max_abs_m": 0.023338663459360594,
         "e_chi_rmse_deg": 0.0191824869341233,
         "e_r_max_abs_m": 0.50060893384197247,
-        "e_chi_max_abs_deg": 0.90302757977049963
+        "e_chi_max_abs_deg": 0.90302757977049963,
+        "ss_window_complete": true,
+        "ss_window_actual_s": [
+          5,
+          20
+        ],
+        "ss_sample_count": 751
       },
       "attitude_and_speed_tracking": {
         "beta_rmse_deg": 0.00088547745786122308,
@@ -43,33 +49,44 @@
         "survived": true,
         "recovered": true,
         "T_rec_s": 0.5,
+        "first_hold_1_5s_s": 0.5,
+        "in_band_at_end": true,
+        "last_exit_time_s": null,
+        "final_in_band_duration_s": 19.5,
         "terminated_early": false,
+        "substep_terminated": false,
         "termination_reason": "none",
         "termination_status": "completed",
-        "termination_time_s": []
+        "termination_time_s": null
       },
       "roa_summary": {
         "applicable": false,
-        "roa_success_count": [],
-        "roa_total_points": [],
-        "roa_success_rate_pct": [],
-        "roa_area_deg_rad_s": []
+        "roa_success_count": null,
+        "roa_total_points": null,
+        "roa_success_rate_pct": null,
+        "roa_area_deg_rad_s": null,
+        "roa_domain_area_deg_rad_s": null
       },
       "control_effort_and_smoothness": {
         "delta_rms_deg": 6.5280097885440167,
         "delta_peak_abs_deg": 6.687801825479192,
-        "delta_rate_rms_deg_s": 6.8122918440744673,
-        "delta_rate_peak_abs_deg_s": 89.999999999998565,
+        "delta_rate_rms_deg_s": 7.3797637393533542,
+        "delta_rate_peak_abs_deg_s": 89.999999999999858,
         "Fx_r_rms_N": 2481.6742795295181,
         "Fx_r_peak_N": 3321.8835247716543,
-        "Fx_r_rate_rms_N_s": 821.32862193558549,
-        "Fx_r_rate_peak_abs_N_s": 14999.999851559118
+        "Fx_r_rate_rms_N_s": 948.1065997583637,
+        "Fx_r_rate_peak_abs_N_s": 14999.999999998954
       },
       "saturation_and_feasibility": {
         "delta_sat_ratio": 0,
         "Fx_r_sat_ratio": 0,
         "delta_rate_sat_ratio": 0.005,
         "Fx_r_rate_sat_ratio": 0.002,
+        "solver_usable_steps": 1000,
+        "solver_strict_converged_steps": 1000,
+        "solver_feasible_maxiter_steps": 0,
+        "solver_sqp_retry_steps": 0,
+        "solver_sqp_kept_prior_steps": 0,
         "solver_infeasible_steps": 0,
         "solver_fallback_steps": 0,
         "solver_success_rate_pct": 100
@@ -83,40 +100,46 @@
         "alpha_r_max_abs_deg": 15.619922763812012
       },
       "compute_time": {
-        "step_time_mean_ms": 0.042350999999999937,
-        "step_time_median_ms": 0.026,
-        "step_time_p95_ms": 0.035049999999999949,
-        "step_time_max_ms": 2.677,
+        "step_time_mean_ms": 0.04165399999999983,
+        "step_time_median_ms": 0.028,
+        "step_time_p95_ms": 0.033049999999999954,
+        "step_time_max_ms": 2.713,
         "overrun_ratio_gt_Ts": 0
       },
       "rl_training_cost": {
         "applicable": false,
-        "num_envs": [],
-        "total_env_steps": [],
-        "wall_time_s": [],
-        "gpu_device": [],
-        "num_seeds": [],
-        "ablation_tag": []
+        "num_envs": null,
+        "total_env_steps": null,
+        "wall_time_s": null,
+        "gpu_device": null,
+        "num_seeds": null,
+        "ablation_tag": null
       }
     },
     {
-      "schema_version": "1.0",
+      "schema_version": "1.1",
       "controller_id": "Linear-MPC",
       "experiment_id": "exp04a",
       "case_id": "4A_m3deg_m05m",
       "vehicle_params_version": "1.0",
-      "test_protocol_version": "1.3",
+      "test_protocol_version": "1.4",
       "solver_backend": "base_matlab",
       "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
       "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
-      "generated_utc": "2026-11-29T01:50:32Z",
-      "seed": [],
+      "generated_utc": "2026-12-02T13:29:14Z",
+      "seed": null,
       "path_tracking": {
         "e_r_rmse_m": 0.0038188580456446912,
         "e_r_ss_max_abs_m": 0.021780411232637898,
         "e_chi_rmse_deg": 0.018295104057113782,
         "e_r_max_abs_m": 0.50009823241080753,
-        "e_chi_max_abs_deg": 1.0407153555493076
+        "e_chi_max_abs_deg": 1.0407153555493076,
+        "ss_window_complete": true,
+        "ss_window_actual_s": [
+          5,
+          20
+        ],
+        "ss_sample_count": 751
       },
       "attitude_and_speed_tracking": {
         "beta_rmse_deg": 0.00088752402955953147,
@@ -130,26 +153,32 @@
         "survived": true,
         "recovered": true,
         "T_rec_s": 0.34,
+        "first_hold_1_5s_s": 0.34,
+        "in_band_at_end": true,
+        "last_exit_time_s": null,
+        "final_in_band_duration_s": 19.66,
         "terminated_early": false,
+        "substep_terminated": false,
         "termination_reason": "none",
         "termination_status": "completed",
-        "termination_time_s": []
+        "termination_time_s": null
       },
       "roa_summary": {
         "applicable": false,
-        "roa_success_count": [],
-        "roa_total_points": [],
-        "roa_success_rate_pct": [],
-        "roa_area_deg_rad_s": []
+        "roa_success_count": null,
+        "roa_total_points": null,
+        "roa_success_rate_pct": null,
+        "roa_area_deg_rad_s": null,
+        "roa_domain_area_deg_rad_s": null
       },
       "control_effort_and_smoothness": {
         "delta_rms_deg": 6.678743451861,
         "delta_peak_abs_deg": 13.801636338571928,
-        "delta_rate_rms_deg_s": 6.5772525589837736,
+        "delta_rate_rms_deg_s": 7.1635878561955986,
         "delta_rate_peak_abs_deg_s": 89.999999999999943,
         "Fx_r_rms_N": 2489.2217675939778,
         "Fx_r_peak_N": 2959.4004650728266,
-        "Fx_r_rate_rms_N_s": 963.13964105143566,
+        "Fx_r_rate_rms_N_s": 1073.1776787628505,
         "Fx_r_rate_peak_abs_N_s": 14999.99999999618
       },
       "saturation_and_feasibility": {
@@ -157,6 +186,11 @@
         "Fx_r_sat_ratio": 0,
         "delta_rate_sat_ratio": 0.006,
         "Fx_r_rate_sat_ratio": 0.004,
+        "solver_usable_steps": 1000,
+        "solver_strict_converged_steps": 1000,
+        "solver_feasible_maxiter_steps": 0,
+        "solver_sqp_retry_steps": 0,
+        "solver_sqp_kept_prior_steps": 0,
         "solver_infeasible_steps": 0,
         "solver_fallback_steps": 0,
         "solver_success_rate_pct": 100
@@ -170,40 +204,46 @@
         "alpha_r_max_abs_deg": 18.601665215894137
       },
       "compute_time": {
-        "step_time_mean_ms": 0.031607000000000031,
-        "step_time_median_ms": 0.025,
-        "step_time_p95_ms": 0.034,
-        "step_time_max_ms": 1.4120000000000001,
+        "step_time_mean_ms": 0.032879999999999986,
+        "step_time_median_ms": 0.026,
+        "step_time_p95_ms": 0.033049999999999954,
+        "step_time_max_ms": 1.346,
         "overrun_ratio_gt_Ts": 0
       },
       "rl_training_cost": {
         "applicable": false,
-        "num_envs": [],
-        "total_env_steps": [],
-        "wall_time_s": [],
-        "gpu_device": [],
-        "num_seeds": [],
-        "ablation_tag": []
+        "num_envs": null,
+        "total_env_steps": null,
+        "wall_time_s": null,
+        "gpu_device": null,
+        "num_seeds": null,
+        "ablation_tag": null
       }
     },
     {
-      "schema_version": "1.0",
+      "schema_version": "1.1",
       "controller_id": "Linear-MPC",
       "experiment_id": "exp04a",
       "case_id": "4A_p3deg_m05m",
       "vehicle_params_version": "1.0",
-      "test_protocol_version": "1.3",
+      "test_protocol_version": "1.4",
       "solver_backend": "base_matlab",
       "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
       "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
-      "generated_utc": "2026-11-29T01:50:32Z",
-      "seed": [],
+      "generated_utc": "2026-12-02T13:29:14Z",
+      "seed": null,
       "path_tracking": {
         "e_r_rmse_m": 0.0036912519243161093,
         "e_r_ss_max_abs_m": 0.022760971815337955,
         "e_chi_rmse_deg": 0.022606720679892122,
         "e_r_max_abs_m": 0.50240687794678107,
-        "e_chi_max_abs_deg": 1.1963437287070831
+        "e_chi_max_abs_deg": 1.1963437287070831,
+        "ss_window_complete": true,
+        "ss_window_actual_s": [
+          5,
+          20
+        ],
+        "ss_sample_count": 751
       },
       "attitude_and_speed_tracking": {
         "beta_rmse_deg": 0.0012117535221088627,
@@ -217,26 +257,32 @@
         "survived": true,
         "recovered": true,
         "T_rec_s": 0.38,
+        "first_hold_1_5s_s": 0.38,
+        "in_band_at_end": true,
+        "last_exit_time_s": null,
+        "final_in_band_duration_s": 19.62,
         "terminated_early": false,
+        "substep_terminated": false,
         "termination_reason": "none",
         "termination_status": "completed",
-        "termination_time_s": []
+        "termination_time_s": null
       },
       "roa_summary": {
         "applicable": false,
-        "roa_success_count": [],
-        "roa_total_points": [],
-        "roa_success_rate_pct": [],
-        "roa_area_deg_rad_s": []
+        "roa_success_count": null,
+        "roa_total_points": null,
+        "roa_success_rate_pct": null,
+        "roa_area_deg_rad_s": null,
+        "roa_domain_area_deg_rad_s": null
       },
       "control_effort_and_smoothness": {
         "delta_rms_deg": 6.5257716958945373,
         "delta_peak_abs_deg": 6.6171948471171351,
-        "delta_rate_rms_deg_s": 6.8701363955908787,
+        "delta_rate_rms_deg_s": 7.4331403403896816,
         "delta_rate_peak_abs_deg_s": 90.000000000000014,
         "Fx_r_rms_N": 2488.9667951054953,
         "Fx_r_peak_N": 4765.2561449610621,
-        "Fx_r_rate_rms_N_s": 1742.6519853353611,
+        "Fx_r_rate_rms_N_s": 1805.2144210733757,
         "Fx_r_rate_peak_abs_N_s": 15000
       },
       "saturation_and_feasibility": {
@@ -244,6 +290,11 @@
         "Fx_r_sat_ratio": 0,
         "delta_rate_sat_ratio": 0.004,
         "Fx_r_rate_sat_ratio": 0.009,
+        "solver_usable_steps": 1000,
+        "solver_strict_converged_steps": 1000,
+        "solver_feasible_maxiter_steps": 0,
+        "solver_sqp_retry_steps": 0,
+        "solver_sqp_kept_prior_steps": 0,
         "solver_infeasible_steps": 0,
         "solver_fallback_steps": 0,
         "solver_success_rate_pct": 100
@@ -257,40 +308,46 @@
         "alpha_r_max_abs_deg": 15.647888551990304
       },
       "compute_time": {
-        "step_time_mean_ms": 0.031858999999999908,
+        "step_time_mean_ms": 0.033285999999999878,
         "step_time_median_ms": 0.024,
-        "step_time_p95_ms": 0.028049999999999953,
-        "step_time_max_ms": 0.771,
+        "step_time_p95_ms": 0.026,
+        "step_time_max_ms": 0.94,
         "overrun_ratio_gt_Ts": 0
       },
       "rl_training_cost": {
         "applicable": false,
-        "num_envs": [],
-        "total_env_steps": [],
-        "wall_time_s": [],
-        "gpu_device": [],
-        "num_seeds": [],
-        "ablation_tag": []
+        "num_envs": null,
+        "total_env_steps": null,
+        "wall_time_s": null,
+        "gpu_device": null,
+        "num_seeds": null,
+        "ablation_tag": null
       }
     },
     {
-      "schema_version": "1.0",
+      "schema_version": "1.1",
       "controller_id": "Linear-MPC",
       "experiment_id": "exp04a",
       "case_id": "4A_m3deg_p05m",
       "vehicle_params_version": "1.0",
-      "test_protocol_version": "1.3",
+      "test_protocol_version": "1.4",
       "solver_backend": "base_matlab",
       "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
       "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
-      "generated_utc": "2026-11-29T01:50:33Z",
-      "seed": [],
+      "generated_utc": "2026-12-02T13:29:15Z",
+      "seed": null,
       "path_tracking": {
         "e_r_rmse_m": 0.0046943370460623335,
         "e_r_ss_max_abs_m": 0.027737910077965618,
         "e_chi_rmse_deg": 0.024638229750309919,
         "e_r_max_abs_m": 0.52703712302857963,
-        "e_chi_max_abs_deg": 1.0890247311765051
+        "e_chi_max_abs_deg": 1.0890247311765051,
+        "ss_window_complete": true,
+        "ss_window_actual_s": [
+          5,
+          20
+        ],
+        "ss_sample_count": 751
       },
       "attitude_and_speed_tracking": {
         "beta_rmse_deg": 0.0012047913187616739,
@@ -304,26 +361,32 @@
         "survived": true,
         "recovered": true,
         "T_rec_s": 0.6,
+        "first_hold_1_5s_s": 0.6,
+        "in_band_at_end": true,
+        "last_exit_time_s": null,
+        "final_in_band_duration_s": 19.4,
         "terminated_early": false,
+        "substep_terminated": false,
         "termination_reason": "none",
         "termination_status": "completed",
-        "termination_time_s": []
+        "termination_time_s": null
       },
       "roa_summary": {
         "applicable": false,
-        "roa_success_count": [],
-        "roa_total_points": [],
-        "roa_success_rate_pct": [],
-        "roa_area_deg_rad_s": []
+        "roa_success_count": null,
+        "roa_total_points": null,
+        "roa_success_rate_pct": null,
+        "roa_area_deg_rad_s": null,
+        "roa_domain_area_deg_rad_s": null
       },
       "control_effort_and_smoothness": {
         "delta_rms_deg": 6.6954947841527872,
         "delta_peak_abs_deg": 13.801636338572049,
-        "delta_rate_rms_deg_s": 6.5618314347377531,
-        "delta_rate_peak_abs_deg_s": 89.999999999999943,
+        "delta_rate_rms_deg_s": 7.14944572300081,
+        "delta_rate_peak_abs_deg_s": 90.000000000000071,
         "Fx_r_rms_N": 2495.5246672462822,
         "Fx_r_peak_N": 3187.8782858264722,
-        "Fx_r_rate_rms_N_s": 1511.0877958849896,
+        "Fx_r_rate_rms_N_s": 1583.067572956279,
         "Fx_r_rate_peak_abs_N_s": 15000
       },
       "saturation_and_feasibility": {
@@ -331,6 +394,11 @@
         "Fx_r_sat_ratio": 0,
         "delta_rate_sat_ratio": 0.006,
         "Fx_r_rate_sat_ratio": 0.006,
+        "solver_usable_steps": 1000,
+        "solver_strict_converged_steps": 1000,
+        "solver_feasible_maxiter_steps": 0,
+        "solver_sqp_retry_steps": 0,
+        "solver_sqp_kept_prior_steps": 0,
         "solver_infeasible_steps": 0,
         "solver_fallback_steps": 0,
         "solver_success_rate_pct": 100
@@ -344,42 +412,48 @@
         "alpha_r_max_abs_deg": 18.601665215894116
       },
       "compute_time": {
-        "step_time_mean_ms": 0.029586999999999974,
+        "step_time_mean_ms": 0.029883999999999956,
         "step_time_median_ms": 0.024,
-        "step_time_p95_ms": 0.032049999999999954,
-        "step_time_max_ms": 1.082,
+        "step_time_p95_ms": 0.026,
+        "step_time_max_ms": 1.314,
         "overrun_ratio_gt_Ts": 0
       },
       "rl_training_cost": {
         "applicable": false,
-        "num_envs": [],
-        "total_env_steps": [],
-        "wall_time_s": [],
-        "gpu_device": [],
-        "num_seeds": [],
-        "ablation_tag": []
+        "num_envs": null,
+        "total_env_steps": null,
+        "wall_time_s": null,
+        "gpu_device": null,
+        "num_seeds": null,
+        "ablation_tag": null
       }
     }
   ],
   "exp04b": [
     {
-      "schema_version": "1.0",
+      "schema_version": "1.1",
       "controller_id": "Linear-MPC",
       "experiment_id": "exp04b",
       "case_id": "4B_outer_p3m",
       "vehicle_params_version": "1.0",
-      "test_protocol_version": "1.3",
+      "test_protocol_version": "1.4",
       "solver_backend": "base_matlab",
       "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
       "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
-      "generated_utc": "2026-11-29T01:50:33Z",
-      "seed": [],
+      "generated_utc": "2026-12-02T13:29:15Z",
+      "seed": null,
       "path_tracking": {
         "e_r_rmse_m": 0.028162599296860019,
         "e_r_ss_max_abs_m": 0.16270553638093693,
         "e_chi_rmse_deg": 0.13956392575354337,
         "e_r_max_abs_m": 3,
-        "e_chi_max_abs_deg": 5.3047370062379544
+        "e_chi_max_abs_deg": 5.3047370062379544,
+        "ss_window_complete": true,
+        "ss_window_actual_s": [
+          5,
+          20
+        ],
+        "ss_sample_count": 751
       },
       "attitude_and_speed_tracking": {
         "beta_rmse_deg": 0.00597676061353212,
@@ -393,26 +467,32 @@
         "survived": true,
         "recovered": true,
         "T_rec_s": 2.74,
+        "first_hold_1_5s_s": 2.74,
+        "in_band_at_end": true,
+        "last_exit_time_s": null,
+        "final_in_band_duration_s": 17.259999999999998,
         "terminated_early": false,
+        "substep_terminated": false,
         "termination_reason": "none",
         "termination_status": "completed",
-        "termination_time_s": []
+        "termination_time_s": null
       },
       "roa_summary": {
         "applicable": false,
-        "roa_success_count": [],
-        "roa_total_points": [],
-        "roa_success_rate_pct": [],
-        "roa_area_deg_rad_s": []
+        "roa_success_count": null,
+        "roa_total_points": null,
+        "roa_success_rate_pct": null,
+        "roa_area_deg_rad_s": null,
+        "roa_domain_area_deg_rad_s": null
       },
       "control_effort_and_smoothness": {
         "delta_rms_deg": 6.6774466597821851,
         "delta_peak_abs_deg": 7.5686664869401659,
-        "delta_rate_rms_deg_s": 0.71442193862699932,
-        "delta_rate_peak_abs_deg_s": 16.262078329538276,
+        "delta_rate_rms_deg_s": 1.8781452263757572,
+        "delta_rate_peak_abs_deg_s": 54.932150728629559,
         "Fx_r_rms_N": 2544.170349992809,
         "Fx_r_peak_N": 4466.4084662050554,
-        "Fx_r_rate_rms_N_s": 2053.0761112188375,
+        "Fx_r_rate_rms_N_s": 2106.1591575517268,
         "Fx_r_rate_peak_abs_N_s": 14999.999999999996
       },
       "saturation_and_feasibility": {
@@ -420,6 +500,11 @@
         "Fx_r_sat_ratio": 0.014,
         "delta_rate_sat_ratio": 0,
         "Fx_r_rate_sat_ratio": 0.008,
+        "solver_usable_steps": 1000,
+        "solver_strict_converged_steps": 1000,
+        "solver_feasible_maxiter_steps": 0,
+        "solver_sqp_retry_steps": 0,
+        "solver_sqp_kept_prior_steps": 0,
         "solver_infeasible_steps": 0,
         "solver_fallback_steps": 0,
         "solver_success_rate_pct": 100
@@ -433,40 +518,46 @@
         "alpha_r_max_abs_deg": 16.118714406635537
       },
       "compute_time": {
-        "step_time_mean_ms": 0.042607999999999847,
+        "step_time_mean_ms": 0.048403999999999683,
         "step_time_median_ms": 0.024,
-        "step_time_p95_ms": 0.049,
-        "step_time_max_ms": 0.768,
+        "step_time_p95_ms": 0.032,
+        "step_time_max_ms": 0.993,
         "overrun_ratio_gt_Ts": 0
       },
       "rl_training_cost": {
         "applicable": false,
-        "num_envs": [],
-        "total_env_steps": [],
-        "wall_time_s": [],
-        "gpu_device": [],
-        "num_seeds": [],
-        "ablation_tag": []
+        "num_envs": null,
+        "total_env_steps": null,
+        "wall_time_s": null,
+        "gpu_device": null,
+        "num_seeds": null,
+        "ablation_tag": null
       }
     },
     {
-      "schema_version": "1.0",
+      "schema_version": "1.1",
       "controller_id": "Linear-MPC",
       "experiment_id": "exp04b",
       "case_id": "4B_inner_m3m",
       "vehicle_params_version": "1.0",
-      "test_protocol_version": "1.3",
+      "test_protocol_version": "1.4",
       "solver_backend": "base_matlab",
       "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
       "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
-      "generated_utc": "2026-11-29T01:50:34Z",
-      "seed": [],
+      "generated_utc": "2026-12-02T13:29:16Z",
+      "seed": null,
       "path_tracking": {
         "e_r_rmse_m": 0.024803799667134939,
         "e_r_ss_max_abs_m": 0.14988163493033796,
         "e_chi_rmse_deg": 0.13901815448509589,
         "e_r_max_abs_m": 3,
-        "e_chi_max_abs_deg": 6.8418464435318027
+        "e_chi_max_abs_deg": 6.8418464435318027,
+        "ss_window_complete": true,
+        "ss_window_actual_s": [
+          5,
+          20
+        ],
+        "ss_sample_count": 751
       },
       "attitude_and_speed_tracking": {
         "beta_rmse_deg": 0.0075548696705994584,
@@ -480,26 +571,32 @@
         "survived": true,
         "recovered": true,
         "T_rec_s": 2.38,
+        "first_hold_1_5s_s": 2.38,
+        "in_band_at_end": true,
+        "last_exit_time_s": null,
+        "final_in_band_duration_s": 17.62,
         "terminated_early": false,
+        "substep_terminated": false,
         "termination_reason": "none",
         "termination_status": "completed",
-        "termination_time_s": []
+        "termination_time_s": null
       },
       "roa_summary": {
         "applicable": false,
-        "roa_success_count": [],
-        "roa_total_points": [],
-        "roa_success_rate_pct": [],
-        "roa_area_deg_rad_s": []
+        "roa_success_count": null,
+        "roa_total_points": null,
+        "roa_success_rate_pct": null,
+        "roa_area_deg_rad_s": null,
+        "roa_domain_area_deg_rad_s": null
       },
       "control_effort_and_smoothness": {
         "delta_rms_deg": 6.6108030287853916,
         "delta_peak_abs_deg": 8.290569726298795,
-        "delta_rate_rms_deg_s": 2.0745621904874332,
-        "delta_rate_peak_abs_deg_s": 57.481425218702853,
+        "delta_rate_rms_deg_s": 2.9724969167105448,
+        "delta_rate_peak_abs_deg_s": 67.35156602437597,
         "Fx_r_rms_N": 2574.3805674356786,
         "Fx_r_peak_N": 6115.9861380261773,
-        "Fx_r_rate_rms_N_s": 2792.3519255519773,
+        "Fx_r_rate_rms_N_s": 2830.9772247154665,
         "Fx_r_rate_peak_abs_N_s": 14999.999999999975
       },
       "saturation_and_feasibility": {
@@ -507,6 +604,11 @@
         "Fx_r_sat_ratio": 0.041,
         "delta_rate_sat_ratio": 0,
         "Fx_r_rate_sat_ratio": 0.032,
+        "solver_usable_steps": 1000,
+        "solver_strict_converged_steps": 1000,
+        "solver_feasible_maxiter_steps": 0,
+        "solver_sqp_retry_steps": 0,
+        "solver_sqp_kept_prior_steps": 0,
         "solver_infeasible_steps": 0,
         "solver_fallback_steps": 0,
         "solver_success_rate_pct": 100
@@ -520,37 +622,40 @@
         "alpha_r_max_abs_deg": 16.159718302879654
       },
       "compute_time": {
-        "step_time_mean_ms": 0.071802999999999756,
-        "step_time_median_ms": 0.024,
-        "step_time_p95_ms": 0.62919999999999987,
-        "step_time_max_ms": 0.784,
+        "step_time_mean_ms": 0.085096,
+        "step_time_median_ms": 0.025,
+        "step_time_p95_ms": 0.81909999999999983,
+        "step_time_max_ms": 1.0959999999999999,
         "overrun_ratio_gt_Ts": 0
       },
       "rl_training_cost": {
         "applicable": false,
-        "num_envs": [],
-        "total_env_steps": [],
-        "wall_time_s": [],
-        "gpu_device": [],
-        "num_seeds": [],
-        "ablation_tag": []
+        "num_envs": null,
+        "total_env_steps": null,
+        "wall_time_s": null,
+        "gpu_device": null,
+        "num_seeds": null,
+        "ablation_tag": null
       }
     }
   ],
   "exp05a": {
-    "schema_version": "1.0",
+    "schema_version": "1.1",
     "controller_id": "Linear-MPC",
     "experiment_id": "exp05a",
     "applicable": true,
     "roa_success_count": 59,
+    "roa_in_domain_success_count": 31,
+    "roa_extrap_success_count": 28,
     "roa_survived_count": 135,
     "roa_total_points": 169,
     "roa_success_rate_pct": 34.9112426035503,
     "roa_area_deg_rad_s": 50.25,
+    "roa_domain_area_deg_rad_s": 144,
     "T_rec_mean_s": 2.4538983050847456,
     "T_rec_median_s": 1.62,
     "T_rec_max_s": 6.16,
-    "wall_time_s": 113.874212,
+    "wall_time_s": 117.567545,
     "failure_mode_breakdown": {
       "none_recovered": 59,
       "none_survived_unsettled": 76,
@@ -560,28 +665,45 @@
       "nonfinite": 0,
       "solver_failure": 0
     },
-    "grid_csv": "exp05a_roa_grid.csv",
-    "roa_domain_area_deg_rad_s": 144
+    "grid_csv": "exp05a_roa_grid.csv"
+  },
+  "exp05a_unconstrained_ablation": {
+    "description": "Identical N_p=25, Q_5, R, P_5 condensed Linear MPC with horizon constraints disabled (relying only on post-hoc physical actuator saturation, matching LQR-5D).",
+    "roa_success_count": 27,
+    "roa_in_domain_success_count": 21,
+    "roa_survived_count": 130,
+    "roa_total_points": 169,
+    "roa_success_rate_pct": 15.976331360946746,
+    "roa_area_deg_rad_s": 22.75,
+    "constrained_gain_points": 32,
+    "constrained_gain_area_deg_rad_s": 27.5,
+    "grid_csv": "exp05a_roa_grid_unconstrained.csv"
   },
   "exp05b": [
     {
-      "schema_version": "1.0",
+      "schema_version": "1.1",
       "controller_id": "Linear-MPC",
       "experiment_id": "exp05b",
       "case_id": "B1_spin_aggravate",
       "vehicle_params_version": "1.0",
-      "test_protocol_version": "1.3",
+      "test_protocol_version": "1.4",
       "solver_backend": "base_matlab",
       "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
       "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
-      "generated_utc": "2026-11-29T01:50:35Z",
-      "seed": [],
+      "generated_utc": "2026-12-02T13:29:17Z",
+      "seed": null,
       "path_tracking": {
         "e_r_rmse_m": 1.86174313779129,
         "e_r_ss_max_abs_m": 4.8425435609064307,
         "e_chi_rmse_deg": 5.103901331146778,
         "e_r_max_abs_m": 4.8425435609064307,
-        "e_chi_max_abs_deg": 17.426386165863377
+        "e_chi_max_abs_deg": 17.426386165863377,
+        "ss_window_complete": true,
+        "ss_window_actual_s": [
+          5,
+          20
+        ],
+        "ss_sample_count": 751
       },
       "attitude_and_speed_tracking": {
         "beta_rmse_deg": 5.8677393166327425,
@@ -595,26 +717,32 @@
         "survived": true,
         "recovered": true,
         "T_rec_s": 5.2000000000000011,
+        "first_hold_1_5s_s": 5.2000000000000011,
+        "in_band_at_end": true,
+        "last_exit_time_s": null,
+        "final_in_band_duration_s": 9.7999999999999989,
         "terminated_early": false,
+        "substep_terminated": false,
         "termination_reason": "none",
         "termination_status": "completed",
-        "termination_time_s": []
+        "termination_time_s": null
       },
       "roa_summary": {
         "applicable": false,
-        "roa_success_count": [],
-        "roa_total_points": [],
-        "roa_success_rate_pct": [],
-        "roa_area_deg_rad_s": []
+        "roa_success_count": null,
+        "roa_total_points": null,
+        "roa_success_rate_pct": null,
+        "roa_area_deg_rad_s": null,
+        "roa_domain_area_deg_rad_s": null
       },
       "control_effort_and_smoothness": {
         "delta_rms_deg": 9.673987834180565,
         "delta_peak_abs_deg": 34.999999999999837,
-        "delta_rate_rms_deg_s": 20.202929104758507,
+        "delta_rate_rms_deg_s": 20.192825113576518,
         "delta_rate_peak_abs_deg_s": 90.0000000000019,
         "Fx_r_rms_N": 2813.1242630518914,
         "Fx_r_peak_N": 6299.9999999085894,
-        "Fx_r_rate_rms_N_s": 2885.438450081323,
+        "Fx_r_rate_rms_N_s": 2883.9953699960233,
         "Fx_r_rate_peak_abs_N_s": 15000.000000000296
       },
       "saturation_and_feasibility": {
@@ -622,6 +750,11 @@
         "Fx_r_sat_ratio": 0.047,
         "delta_rate_sat_ratio": 0.031,
         "Fx_r_rate_sat_ratio": 0.032,
+        "solver_usable_steps": 1000,
+        "solver_strict_converged_steps": 1000,
+        "solver_feasible_maxiter_steps": 0,
+        "solver_sqp_retry_steps": 0,
+        "solver_sqp_kept_prior_steps": 0,
         "solver_infeasible_steps": 0,
         "solver_fallback_steps": 0,
         "solver_success_rate_pct": 100
@@ -635,40 +768,46 @@
         "alpha_r_max_abs_deg": 38.251024248018986
       },
       "compute_time": {
-        "step_time_mean_ms": 0.10530399999999998,
-        "step_time_median_ms": 0.024,
-        "step_time_p95_ms": 0.65005,
-        "step_time_max_ms": 1.021,
+        "step_time_mean_ms": 0.11291300000000005,
+        "step_time_median_ms": 0.025,
+        "step_time_p95_ms": 0.74919999999999987,
+        "step_time_max_ms": 1.268,
         "overrun_ratio_gt_Ts": 0
       },
       "rl_training_cost": {
         "applicable": false,
-        "num_envs": [],
-        "total_env_steps": [],
-        "wall_time_s": [],
-        "gpu_device": [],
-        "num_seeds": [],
-        "ablation_tag": []
+        "num_envs": null,
+        "total_env_steps": null,
+        "wall_time_s": null,
+        "gpu_device": null,
+        "num_seeds": null,
+        "ablation_tag": null
       }
     },
     {
-      "schema_version": "1.0",
+      "schema_version": "1.1",
       "controller_id": "Linear-MPC",
       "experiment_id": "exp05b",
       "case_id": "B2_drift_knockout",
       "vehicle_params_version": "1.0",
-      "test_protocol_version": "1.3",
+      "test_protocol_version": "1.4",
       "solver_backend": "base_matlab",
       "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
       "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
-      "generated_utc": "2026-11-29T01:50:35Z",
-      "seed": [],
+      "generated_utc": "2026-12-02T13:29:17Z",
+      "seed": null,
       "path_tracking": {
         "e_r_rmse_m": 0.76868729910219413,
         "e_r_ss_max_abs_m": 2.01898920501353,
         "e_chi_rmse_deg": 2.870588950671892,
         "e_r_max_abs_m": 2.01898920501353,
-        "e_chi_max_abs_deg": 11.999999999997117
+        "e_chi_max_abs_deg": 11.999999999997117,
+        "ss_window_complete": true,
+        "ss_window_actual_s": [
+          5,
+          20
+        ],
+        "ss_sample_count": 751
       },
       "attitude_and_speed_tracking": {
         "beta_rmse_deg": 2.4266752070449824,
@@ -682,26 +821,32 @@
         "survived": true,
         "recovered": true,
         "T_rec_s": 5.42,
+        "first_hold_1_5s_s": 5.42,
+        "in_band_at_end": true,
+        "last_exit_time_s": null,
+        "final_in_band_duration_s": 9.58,
         "terminated_early": false,
+        "substep_terminated": false,
         "termination_reason": "none",
         "termination_status": "completed",
-        "termination_time_s": []
+        "termination_time_s": null
       },
       "roa_summary": {
         "applicable": false,
-        "roa_success_count": [],
-        "roa_total_points": [],
-        "roa_success_rate_pct": [],
-        "roa_area_deg_rad_s": []
+        "roa_success_count": null,
+        "roa_total_points": null,
+        "roa_success_rate_pct": null,
+        "roa_area_deg_rad_s": null,
+        "roa_domain_area_deg_rad_s": null
       },
       "control_effort_and_smoothness": {
         "delta_rms_deg": 6.8603114649910095,
         "delta_peak_abs_deg": 20.398363660782351,
-        "delta_rate_rms_deg_s": 15.293773691073222,
+        "delta_rate_rms_deg_s": 15.286124891549514,
         "delta_rate_peak_abs_deg_s": 90.000000000001819,
         "Fx_r_rms_N": 2729.1306055932332,
         "Fx_r_peak_N": 8499.9999999999782,
-        "Fx_r_rate_rms_N_s": 3683.9798047423842,
+        "Fx_r_rate_rms_N_s": 3682.1373541121447,
         "Fx_r_rate_peak_abs_N_s": 15000.00000000032
       },
       "saturation_and_feasibility": {
@@ -709,6 +854,11 @@
         "Fx_r_sat_ratio": 0.106,
         "delta_rate_sat_ratio": 0.023,
         "Fx_r_rate_sat_ratio": 0.048,
+        "solver_usable_steps": 1000,
+        "solver_strict_converged_steps": 1000,
+        "solver_feasible_maxiter_steps": 0,
+        "solver_sqp_retry_steps": 0,
+        "solver_sqp_kept_prior_steps": 0,
         "solver_infeasible_steps": 0,
         "solver_fallback_steps": 0,
         "solver_success_rate_pct": 100
@@ -722,42 +872,48 @@
         "alpha_r_max_abs_deg": 16.328883920857898
       },
       "compute_time": {
-        "step_time_mean_ms": 0.10946100000000002,
+        "step_time_mean_ms": 0.11418100000000012,
         "step_time_median_ms": 0.025,
-        "step_time_p95_ms": 0.57705000000000006,
-        "step_time_max_ms": 1.237,
+        "step_time_p95_ms": 0.55564999999999942,
+        "step_time_max_ms": 2.665,
         "overrun_ratio_gt_Ts": 0
       },
       "rl_training_cost": {
         "applicable": false,
-        "num_envs": [],
-        "total_env_steps": [],
-        "wall_time_s": [],
-        "gpu_device": [],
-        "num_seeds": [],
-        "ablation_tag": []
+        "num_envs": null,
+        "total_env_steps": null,
+        "wall_time_s": null,
+        "gpu_device": null,
+        "num_seeds": null,
+        "ablation_tag": null
       }
     }
   ],
   "exp06a": [
     {
-      "schema_version": "1.0",
+      "schema_version": "1.1",
       "controller_id": "Linear-MPC",
       "experiment_id": "exp06a",
       "case_id": "6A_mu_070",
       "vehicle_params_version": "1.0",
-      "test_protocol_version": "1.3",
+      "test_protocol_version": "1.4",
       "solver_backend": "base_matlab",
       "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
       "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
-      "generated_utc": "2026-11-29T01:50:36Z",
-      "seed": [],
+      "generated_utc": "2026-12-02T13:29:18Z",
+      "seed": null,
       "path_tracking": {
         "e_r_rmse_m": 3.5629682491423749,
         "e_r_ss_max_abs_m": 5.1280865947617551,
         "e_chi_rmse_deg": 1.2136525848301731,
         "e_r_max_abs_m": 5.7091739032306981,
-        "e_chi_max_abs_deg": 10.641689844753687
+        "e_chi_max_abs_deg": 10.641689844753687,
+        "ss_window_complete": true,
+        "ss_window_actual_s": [
+          5,
+          20
+        ],
+        "ss_sample_count": 751
       },
       "attitude_and_speed_tracking": {
         "beta_rmse_deg": 4.3033408096153734,
@@ -770,27 +926,33 @@
       "recovery_and_survival": {
         "survived": true,
         "recovered": false,
-        "T_rec_s": [],
+        "T_rec_s": null,
+        "first_hold_1_5s_s": null,
+        "in_band_at_end": false,
+        "last_exit_time_s": 0.2,
+        "final_in_band_duration_s": 0,
         "terminated_early": false,
+        "substep_terminated": false,
         "termination_reason": "none",
         "termination_status": "completed",
-        "termination_time_s": []
+        "termination_time_s": null
       },
       "roa_summary": {
         "applicable": false,
-        "roa_success_count": [],
-        "roa_total_points": [],
-        "roa_success_rate_pct": [],
-        "roa_area_deg_rad_s": []
+        "roa_success_count": null,
+        "roa_total_points": null,
+        "roa_success_rate_pct": null,
+        "roa_area_deg_rad_s": null,
+        "roa_domain_area_deg_rad_s": null
       },
       "control_effort_and_smoothness": {
         "delta_rms_deg": 11.554437186889967,
         "delta_peak_abs_deg": 13.162776032568134,
-        "delta_rate_rms_deg_s": 2.0496720403426,
+        "delta_rate_rms_deg_s": 2.0486469479852389,
         "delta_rate_peak_abs_deg_s": 49.727089766219557,
         "Fx_r_rms_N": 2075.8779511087077,
         "Fx_r_peak_N": 3666.5657246082828,
-        "Fx_r_rate_rms_N_s": 1685.3070964345161,
+        "Fx_r_rate_rms_N_s": 1684.4642321175143,
         "Fx_r_rate_peak_abs_N_s": 14999.999999920108
       },
       "saturation_and_feasibility": {
@@ -798,6 +960,11 @@
         "Fx_r_sat_ratio": 0.133,
         "delta_rate_sat_ratio": 0,
         "Fx_r_rate_sat_ratio": 0.008,
+        "solver_usable_steps": 1000,
+        "solver_strict_converged_steps": 1000,
+        "solver_feasible_maxiter_steps": 0,
+        "solver_sqp_retry_steps": 0,
+        "solver_sqp_kept_prior_steps": 0,
         "solver_infeasible_steps": 0,
         "solver_fallback_steps": 0,
         "solver_success_rate_pct": 100
@@ -811,42 +978,48 @@
         "alpha_r_max_abs_deg": 21.168268780741439
       },
       "compute_time": {
-        "step_time_mean_ms": 0.59843699999999955,
-        "step_time_median_ms": 0.579,
-        "step_time_p95_ms": 0.68900000000000006,
-        "step_time_max_ms": 0.893,
+        "step_time_mean_ms": 0.60927999999999993,
+        "step_time_median_ms": 0.589,
+        "step_time_p95_ms": 0.71100000000000008,
+        "step_time_max_ms": 0.867,
         "overrun_ratio_gt_Ts": 0
       },
       "rl_training_cost": {
         "applicable": false,
-        "num_envs": [],
-        "total_env_steps": [],
-        "wall_time_s": [],
-        "gpu_device": [],
-        "num_seeds": [],
-        "ablation_tag": []
+        "num_envs": null,
+        "total_env_steps": null,
+        "wall_time_s": null,
+        "gpu_device": null,
+        "num_seeds": null,
+        "ablation_tag": null
       },
       "mu_scale": 0.7,
       "is_primary": true
     },
     {
-      "schema_version": "1.0",
+      "schema_version": "1.1",
       "controller_id": "Linear-MPC",
       "experiment_id": "exp06a",
       "case_id": "6A_mu_085",
       "vehicle_params_version": "1.0",
-      "test_protocol_version": "1.3",
+      "test_protocol_version": "1.4",
       "solver_backend": "base_matlab",
       "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
       "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
-      "generated_utc": "2026-11-29T01:50:37Z",
-      "seed": [],
+      "generated_utc": "2026-12-02T13:29:19Z",
+      "seed": null,
       "path_tracking": {
         "e_r_rmse_m": 1.5010862703941106,
         "e_r_ss_max_abs_m": 1.5870273077555246,
         "e_chi_rmse_deg": 0.074616785943684663,
         "e_r_max_abs_m": 1.6443008353139577,
-        "e_chi_max_abs_deg": 3.47055071627069
+        "e_chi_max_abs_deg": 3.47055071627069,
+        "ss_window_complete": true,
+        "ss_window_actual_s": [
+          5,
+          20
+        ],
+        "ss_sample_count": 751
       },
       "attitude_and_speed_tracking": {
         "beta_rmse_deg": 1.8524092968547274,
@@ -859,27 +1032,33 @@
       "recovery_and_survival": {
         "survived": true,
         "recovered": false,
-        "T_rec_s": [],
+        "T_rec_s": null,
+        "first_hold_1_5s_s": null,
+        "in_band_at_end": false,
+        "last_exit_time_s": 0.66,
+        "final_in_band_duration_s": 0,
         "terminated_early": false,
+        "substep_terminated": false,
         "termination_reason": "none",
         "termination_status": "completed",
-        "termination_time_s": []
+        "termination_time_s": null
       },
       "roa_summary": {
         "applicable": false,
-        "roa_success_count": [],
-        "roa_total_points": [],
-        "roa_success_rate_pct": [],
-        "roa_area_deg_rad_s": []
+        "roa_success_count": null,
+        "roa_total_points": null,
+        "roa_success_rate_pct": null,
+        "roa_area_deg_rad_s": null,
+        "roa_domain_area_deg_rad_s": null
       },
       "control_effort_and_smoothness": {
         "delta_rms_deg": 8.6805392082815782,
         "delta_peak_abs_deg": 8.7839858208581134,
-        "delta_rate_rms_deg_s": 0.91401331985634637,
+        "delta_rate_rms_deg_s": 0.91355619888759165,
         "delta_rate_peak_abs_deg_s": 23.98263457318852,
         "Fx_r_rms_N": 2235.4642644668165,
         "Fx_r_peak_N": 2637.7211203134179,
-        "Fx_r_rate_rms_N_s": 1027.9225148040725,
+        "Fx_r_rate_rms_N_s": 1027.4084249920709,
         "Fx_r_rate_peak_abs_N_s": 11940.24134456813
       },
       "saturation_and_feasibility": {
@@ -887,6 +1066,11 @@
         "Fx_r_sat_ratio": 0,
         "delta_rate_sat_ratio": 0,
         "Fx_r_rate_sat_ratio": 0,
+        "solver_usable_steps": 1000,
+        "solver_strict_converged_steps": 1000,
+        "solver_feasible_maxiter_steps": 0,
+        "solver_sqp_retry_steps": 0,
+        "solver_sqp_kept_prior_steps": 0,
         "solver_infeasible_steps": 0,
         "solver_fallback_steps": 0,
         "solver_success_rate_pct": 100
@@ -900,42 +1084,48 @@
         "alpha_r_max_abs_deg": 17.495088032871127
       },
       "compute_time": {
-        "step_time_mean_ms": 0.046978999999999889,
-        "step_time_median_ms": 0.025,
-        "step_time_p95_ms": 0.050049999999999956,
-        "step_time_max_ms": 0.829,
+        "step_time_mean_ms": 0.052535999999999909,
+        "step_time_median_ms": 0.030000000000000002,
+        "step_time_p95_ms": 0.059,
+        "step_time_max_ms": 0.864,
         "overrun_ratio_gt_Ts": 0
       },
       "rl_training_cost": {
         "applicable": false,
-        "num_envs": [],
-        "total_env_steps": [],
-        "wall_time_s": [],
-        "gpu_device": [],
-        "num_seeds": [],
-        "ablation_tag": []
+        "num_envs": null,
+        "total_env_steps": null,
+        "wall_time_s": null,
+        "gpu_device": null,
+        "num_seeds": null,
+        "ablation_tag": null
       },
       "mu_scale": 0.85,
       "is_primary": true
     },
     {
-      "schema_version": "1.0",
+      "schema_version": "1.1",
       "controller_id": "Linear-MPC",
       "experiment_id": "exp06a",
       "case_id": "6A_mu_095",
       "vehicle_params_version": "1.0",
-      "test_protocol_version": "1.3",
+      "test_protocol_version": "1.4",
       "solver_backend": "base_matlab",
       "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
       "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
-      "generated_utc": "2026-11-29T01:50:37Z",
-      "seed": [],
+      "generated_utc": "2026-12-02T13:29:19Z",
+      "seed": null,
       "path_tracking": {
         "e_r_rmse_m": 0.47741600958992769,
         "e_r_ss_max_abs_m": 0.49926323587174509,
         "e_chi_rmse_deg": 0.02029078233389723,
         "e_r_max_abs_m": 0.52067699818698077,
-        "e_chi_max_abs_deg": 1.0062134810119636
+        "e_chi_max_abs_deg": 1.0062134810119636,
+        "ss_window_complete": true,
+        "ss_window_actual_s": [
+          5,
+          20
+        ],
+        "ss_sample_count": 751
       },
       "attitude_and_speed_tracking": {
         "beta_rmse_deg": 0.57722517413473451,
@@ -948,27 +1138,33 @@
       "recovery_and_survival": {
         "survived": true,
         "recovered": true,
-        "T_rec_s": 0,
+        "T_rec_s": 4.98,
+        "first_hold_1_5s_s": 0,
+        "in_band_at_end": true,
+        "last_exit_time_s": 2.92,
+        "final_in_band_duration_s": 15.02,
         "terminated_early": false,
+        "substep_terminated": false,
         "termination_reason": "none",
         "termination_status": "completed",
-        "termination_time_s": []
+        "termination_time_s": null
       },
       "roa_summary": {
         "applicable": false,
-        "roa_success_count": [],
-        "roa_total_points": [],
-        "roa_success_rate_pct": [],
-        "roa_area_deg_rad_s": []
+        "roa_success_count": null,
+        "roa_total_points": null,
+        "roa_success_rate_pct": null,
+        "roa_area_deg_rad_s": null,
+        "roa_domain_area_deg_rad_s": null
       },
       "control_effort_and_smoothness": {
         "delta_rms_deg": 7.2469716007843719,
         "delta_peak_abs_deg": 7.2772409298904916,
-        "delta_rate_rms_deg_s": 0.29126043327808104,
+        "delta_rate_rms_deg_s": 0.29111476663567265,
         "delta_rate_peak_abs_deg_s": 7.9885087475892291,
         "Fx_r_rms_N": 2390.4219509945469,
         "Fx_r_peak_N": 2529.7232060436231,
-        "Fx_r_rate_rms_N_s": 317.26363511798968,
+        "Fx_r_rate_rms_N_s": 317.1049636226349,
         "Fx_r_rate_peak_abs_N_s": 3962.782330861296
       },
       "saturation_and_feasibility": {
@@ -976,6 +1172,11 @@
         "Fx_r_sat_ratio": 0,
         "delta_rate_sat_ratio": 0,
         "Fx_r_rate_sat_ratio": 0,
+        "solver_usable_steps": 1000,
+        "solver_strict_converged_steps": 1000,
+        "solver_feasible_maxiter_steps": 0,
+        "solver_sqp_retry_steps": 0,
+        "solver_sqp_kept_prior_steps": 0,
         "solver_infeasible_steps": 0,
         "solver_fallback_steps": 0,
         "solver_success_rate_pct": 100
@@ -989,42 +1190,48 @@
         "alpha_r_max_abs_deg": 16.159516019105343
       },
       "compute_time": {
-        "step_time_mean_ms": 0.029292999999999951,
-        "step_time_median_ms": 0.028,
-        "step_time_p95_ms": 0.034,
-        "step_time_max_ms": 0.059,
+        "step_time_mean_ms": 0.032015999999999982,
+        "step_time_median_ms": 0.030000000000000002,
+        "step_time_p95_ms": 0.041099999999999907,
+        "step_time_max_ms": 0.071000000000000008,
         "overrun_ratio_gt_Ts": 0
       },
       "rl_training_cost": {
         "applicable": false,
-        "num_envs": [],
-        "total_env_steps": [],
-        "wall_time_s": [],
-        "gpu_device": [],
-        "num_seeds": [],
-        "ablation_tag": []
+        "num_envs": null,
+        "total_env_steps": null,
+        "wall_time_s": null,
+        "gpu_device": null,
+        "num_seeds": null,
+        "ablation_tag": null
       },
       "mu_scale": 0.95,
       "is_primary": false
     },
     {
-      "schema_version": "1.0",
+      "schema_version": "1.1",
       "controller_id": "Linear-MPC",
       "experiment_id": "exp06a",
       "case_id": "6A_mu_100",
       "vehicle_params_version": "1.0",
-      "test_protocol_version": "1.3",
+      "test_protocol_version": "1.4",
       "solver_backend": "base_matlab",
       "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
       "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
-      "generated_utc": "2026-11-29T01:50:38Z",
-      "seed": [],
+      "generated_utc": "2026-12-02T13:29:20Z",
+      "seed": null,
       "path_tracking": {
         "e_r_rmse_m": 1.0419897168107242E-15,
         "e_r_ss_max_abs_m": 1.0904610547868476E-15,
         "e_chi_rmse_deg": 2.0911438687280468E-16,
         "e_r_max_abs_m": 1.0904610547868476E-15,
-        "e_chi_max_abs_deg": 5.0888874903416308E-16
+        "e_chi_max_abs_deg": 5.0888874903416308E-16,
+        "ss_window_complete": true,
+        "ss_window_actual_s": [
+          5,
+          20
+        ],
+        "ss_sample_count": 751
       },
       "attitude_and_speed_tracking": {
         "beta_rmse_deg": 0,
@@ -1038,26 +1245,32 @@
         "survived": true,
         "recovered": true,
         "T_rec_s": 0,
+        "first_hold_1_5s_s": 0,
+        "in_band_at_end": true,
+        "last_exit_time_s": null,
+        "final_in_band_duration_s": 20,
         "terminated_early": false,
+        "substep_terminated": false,
         "termination_reason": "none",
         "termination_status": "completed",
-        "termination_time_s": []
+        "termination_time_s": null
       },
       "roa_summary": {
         "applicable": false,
-        "roa_success_count": [],
-        "roa_total_points": [],
-        "roa_success_rate_pct": [],
-        "roa_area_deg_rad_s": []
+        "roa_success_count": null,
+        "roa_total_points": null,
+        "roa_success_rate_pct": null,
+        "roa_area_deg_rad_s": null,
+        "roa_domain_area_deg_rad_s": null
       },
       "control_effort_and_smoothness": {
         "delta_rms_deg": 6.6016363385720744,
         "delta_peak_abs_deg": 6.6016363385720656,
-        "delta_rate_rms_deg_s": 4.4431142112734137E-15,
+        "delta_rate_rms_deg_s": 4.4408920985006317E-15,
         "delta_rate_peak_abs_deg_s": 4.4408920985007208E-14,
         "Fx_r_rms_N": 2480.6870535530661,
         "Fx_r_peak_N": 2480.6870535530634,
-        "Fx_r_rate_rms_N_s": 1.9032965395957487E-12,
+        "Fx_r_rate_rms_N_s": 1.902344653294853E-12,
         "Fx_r_rate_peak_abs_N_s": 2.2737367544323691E-11
       },
       "saturation_and_feasibility": {
@@ -1065,6 +1278,11 @@
         "Fx_r_sat_ratio": 0,
         "delta_rate_sat_ratio": 0,
         "Fx_r_rate_sat_ratio": 0,
+        "solver_usable_steps": 1000,
+        "solver_strict_converged_steps": 1000,
+        "solver_feasible_maxiter_steps": 0,
+        "solver_sqp_retry_steps": 0,
+        "solver_sqp_kept_prior_steps": 0,
         "solver_infeasible_steps": 0,
         "solver_fallback_steps": 0,
         "solver_success_rate_pct": 100
@@ -1078,42 +1296,48 @@
         "alpha_r_max_abs_deg": 15.61814653473319
       },
       "compute_time": {
-        "step_time_mean_ms": 0.029123999999999938,
-        "step_time_median_ms": 0.028,
-        "step_time_p95_ms": 0.033,
-        "step_time_max_ms": 0.074,
+        "step_time_mean_ms": 0.025970000000000014,
+        "step_time_median_ms": 0.025,
+        "step_time_p95_ms": 0.031,
+        "step_time_max_ms": 0.066,
         "overrun_ratio_gt_Ts": 0
       },
       "rl_training_cost": {
         "applicable": false,
-        "num_envs": [],
-        "total_env_steps": [],
-        "wall_time_s": [],
-        "gpu_device": [],
-        "num_seeds": [],
-        "ablation_tag": []
+        "num_envs": null,
+        "total_env_steps": null,
+        "wall_time_s": null,
+        "gpu_device": null,
+        "num_seeds": null,
+        "ablation_tag": null
       },
       "mu_scale": 1,
       "is_primary": true
     },
     {
-      "schema_version": "1.0",
+      "schema_version": "1.1",
       "controller_id": "Linear-MPC",
       "experiment_id": "exp06a",
       "case_id": "6A_mu_105",
       "vehicle_params_version": "1.0",
-      "test_protocol_version": "1.3",
+      "test_protocol_version": "1.4",
       "solver_backend": "base_matlab",
       "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
       "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
-      "generated_utc": "2026-11-29T01:50:38Z",
-      "seed": [],
+      "generated_utc": "2026-12-02T13:29:20Z",
+      "seed": null,
       "path_tracking": {
         "e_r_rmse_m": 0.4570899219767956,
         "e_r_ss_max_abs_m": 0.47290951196325032,
         "e_chi_rmse_deg": 0.01658030989522501,
         "e_r_max_abs_m": 0.49941625475306889,
-        "e_chi_max_abs_deg": 0.92835585415400612
+        "e_chi_max_abs_deg": 0.92835585415400612,
+        "ss_window_complete": true,
+        "ss_window_actual_s": [
+          5,
+          20
+        ],
+        "ss_sample_count": 751
       },
       "attitude_and_speed_tracking": {
         "beta_rmse_deg": 0.5442920836646542,
@@ -1127,26 +1351,32 @@
         "survived": true,
         "recovered": true,
         "T_rec_s": 0,
+        "first_hold_1_5s_s": 0,
+        "in_band_at_end": true,
+        "last_exit_time_s": null,
+        "final_in_band_duration_s": 20,
         "terminated_early": false,
+        "substep_terminated": false,
         "termination_reason": "none",
         "termination_status": "completed",
-        "termination_time_s": []
+        "termination_time_s": null
       },
       "roa_summary": {
         "applicable": false,
-        "roa_success_count": [],
-        "roa_total_points": [],
-        "roa_success_rate_pct": [],
-        "roa_area_deg_rad_s": []
+        "roa_success_count": null,
+        "roa_total_points": null,
+        "roa_success_rate_pct": null,
+        "roa_area_deg_rad_s": null,
+        "roa_domain_area_deg_rad_s": null
       },
       "control_effort_and_smoothness": {
         "delta_rms_deg": 5.992505801021192,
         "delta_peak_abs_deg": 6.6016363385720629,
-        "delta_rate_rms_deg_s": 0.28569978220909487,
+        "delta_rate_rms_deg_s": 0.28555689658765016,
         "delta_rate_peak_abs_deg_s": 8.000695805891711,
         "Fx_r_rms_N": 2574.9749782914264,
         "Fx_r_peak_N": 3145.1047445213758,
-        "Fx_r_rate_rms_N_s": 305.4051946455628,
+        "Fx_r_rate_rms_N_s": 305.25245385349092,
         "Fx_r_rate_peak_abs_N_s": 3949.7021995805426
       },
       "saturation_and_feasibility": {
@@ -1154,6 +1384,11 @@
         "Fx_r_sat_ratio": 0,
         "delta_rate_sat_ratio": 0,
         "Fx_r_rate_sat_ratio": 0,
+        "solver_usable_steps": 1000,
+        "solver_strict_converged_steps": 1000,
+        "solver_feasible_maxiter_steps": 0,
+        "solver_sqp_retry_steps": 0,
+        "solver_sqp_kept_prior_steps": 0,
         "solver_infeasible_steps": 0,
         "solver_fallback_steps": 0,
         "solver_success_rate_pct": 100
@@ -1167,42 +1402,48 @@
         "alpha_r_max_abs_deg": 15.61814653473319
       },
       "compute_time": {
-        "step_time_mean_ms": 0.027677999999999994,
-        "step_time_median_ms": 0.027,
+        "step_time_mean_ms": 0.026374999999999992,
+        "step_time_median_ms": 0.026,
         "step_time_p95_ms": 0.030000000000000002,
-        "step_time_max_ms": 0.062,
+        "step_time_max_ms": 0.068,
         "overrun_ratio_gt_Ts": 0
       },
       "rl_training_cost": {
         "applicable": false,
-        "num_envs": [],
-        "total_env_steps": [],
-        "wall_time_s": [],
-        "gpu_device": [],
-        "num_seeds": [],
-        "ablation_tag": []
+        "num_envs": null,
+        "total_env_steps": null,
+        "wall_time_s": null,
+        "gpu_device": null,
+        "num_seeds": null,
+        "ablation_tag": null
       },
       "mu_scale": 1.05,
       "is_primary": false
     },
     {
-      "schema_version": "1.0",
+      "schema_version": "1.1",
       "controller_id": "Linear-MPC",
       "experiment_id": "exp06a",
       "case_id": "6A_mu_115",
       "vehicle_params_version": "1.0",
-      "test_protocol_version": "1.3",
+      "test_protocol_version": "1.4",
       "solver_backend": "base_matlab",
       "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
       "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
-      "generated_utc": "2026-11-29T01:50:39Z",
-      "seed": [],
+      "generated_utc": "2026-12-02T13:29:21Z",
+      "seed": null,
       "path_tracking": {
         "e_r_rmse_m": 1.3168638846511336,
         "e_r_ss_max_abs_m": 1.347337034839265,
         "e_chi_rmse_deg": 0.038910198722431011,
         "e_r_max_abs_m": 1.4433373750998766,
-        "e_chi_max_abs_deg": 2.63226050075032
+        "e_chi_max_abs_deg": 2.63226050075032,
+        "ss_window_complete": true,
+        "ss_window_actual_s": [
+          5,
+          20
+        ],
+        "ss_sample_count": 751
       },
       "attitude_and_speed_tracking": {
         "beta_rmse_deg": 1.5504734142370939,
@@ -1215,27 +1456,33 @@
       "recovery_and_survival": {
         "survived": true,
         "recovered": false,
-        "T_rec_s": [],
+        "T_rec_s": null,
+        "first_hold_1_5s_s": null,
+        "in_band_at_end": false,
+        "last_exit_time_s": 1.02,
+        "final_in_band_duration_s": 0,
         "terminated_early": false,
+        "substep_terminated": false,
         "termination_reason": "none",
         "termination_status": "completed",
-        "termination_time_s": []
+        "termination_time_s": null
       },
       "roa_summary": {
         "applicable": false,
-        "roa_success_count": [],
-        "roa_total_points": [],
-        "roa_success_rate_pct": [],
-        "roa_area_deg_rad_s": []
+        "roa_success_count": null,
+        "roa_total_points": null,
+        "roa_success_rate_pct": null,
+        "roa_area_deg_rad_s": null,
+        "roa_domain_area_deg_rad_s": null
       },
       "control_effort_and_smoothness": {
         "delta_rms_deg": 4.8622920132426151,
         "delta_peak_abs_deg": 6.6016363385720629,
-        "delta_rate_rms_deg_s": 0.84865616968590862,
+        "delta_rate_rms_deg_s": 0.8482317354659703,
         "delta_rate_peak_abs_deg_s": 24.077675211807748,
         "Fx_r_rms_N": 2770.2907147398628,
         "Fx_r_peak_N": 4370.2076529977548,
-        "Fx_r_rate_rms_N_s": 895.7795790140824,
+        "Fx_r_rate_rms_N_s": 895.33157719610665,
         "Fx_r_rate_peak_abs_N_s": 11818.952252591998
       },
       "saturation_and_feasibility": {
@@ -1243,6 +1490,11 @@
         "Fx_r_sat_ratio": 0,
         "delta_rate_sat_ratio": 0,
         "Fx_r_rate_sat_ratio": 0,
+        "solver_usable_steps": 1000,
+        "solver_strict_converged_steps": 1000,
+        "solver_feasible_maxiter_steps": 0,
+        "solver_sqp_retry_steps": 0,
+        "solver_sqp_kept_prior_steps": 0,
         "solver_infeasible_steps": 0,
         "solver_fallback_steps": 0,
         "solver_success_rate_pct": 100
@@ -1256,43 +1508,49 @@
         "alpha_r_max_abs_deg": 15.61814653473319
       },
       "compute_time": {
-        "step_time_mean_ms": 0.026435999999999987,
-        "step_time_median_ms": 0.026,
-        "step_time_p95_ms": 0.029,
-        "step_time_max_ms": 0.064,
+        "step_time_mean_ms": 0.026042000000000017,
+        "step_time_median_ms": 0.025,
+        "step_time_p95_ms": 0.030000000000000002,
+        "step_time_max_ms": 0.063,
         "overrun_ratio_gt_Ts": 0
       },
       "rl_training_cost": {
         "applicable": false,
-        "num_envs": [],
-        "total_env_steps": [],
-        "wall_time_s": [],
-        "gpu_device": [],
-        "num_seeds": [],
-        "ablation_tag": []
+        "num_envs": null,
+        "total_env_steps": null,
+        "wall_time_s": null,
+        "gpu_device": null,
+        "num_seeds": null,
+        "ablation_tag": null
       },
       "mu_scale": 1.15,
       "is_primary": true
     }
   ],
   "exp06b": {
-    "schema_version": "1.0",
+    "schema_version": "1.1",
     "controller_id": "Linear-MPC",
     "experiment_id": "exp06b",
     "case_id": "6B_mu_drop_070",
     "vehicle_params_version": "1.0",
-    "test_protocol_version": "1.3",
+    "test_protocol_version": "1.4",
     "solver_backend": "base_matlab",
     "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
     "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
-    "generated_utc": "2026-11-29T01:50:40Z",
-    "seed": [],
+    "generated_utc": "2026-12-02T13:29:22Z",
+    "seed": null,
     "path_tracking": {
       "e_r_rmse_m": 1.2289050968260857,
       "e_r_ss_max_abs_m": 3.3704562027727092,
       "e_chi_rmse_deg": 3.40382949718174,
       "e_r_max_abs_m": 3.3704562027727092,
-      "e_chi_max_abs_deg": 10.548558145137216
+      "e_chi_max_abs_deg": 10.548558145137216,
+      "ss_window_complete": true,
+      "ss_window_actual_s": [
+        5,
+        20
+      ],
+      "ss_sample_count": 751
     },
     "attitude_and_speed_tracking": {
       "beta_rmse_deg": 1.2649894754075377,
@@ -1306,26 +1564,32 @@
       "survived": true,
       "recovered": true,
       "T_rec_s": 5.0600000000000005,
+      "first_hold_1_5s_s": 5.0600000000000005,
+      "in_band_at_end": true,
+      "last_exit_time_s": 6.2,
+      "final_in_band_duration_s": 8.94,
       "terminated_early": false,
+      "substep_terminated": false,
       "termination_reason": "none",
       "termination_status": "completed",
-      "termination_time_s": []
+      "termination_time_s": null
     },
     "roa_summary": {
       "applicable": false,
-      "roa_success_count": [],
-      "roa_total_points": [],
-      "roa_success_rate_pct": [],
-      "roa_area_deg_rad_s": []
+      "roa_success_count": null,
+      "roa_total_points": null,
+      "roa_success_rate_pct": null,
+      "roa_area_deg_rad_s": null,
+      "roa_domain_area_deg_rad_s": null
     },
     "control_effort_and_smoothness": {
       "delta_rms_deg": 7.1640048613412883,
       "delta_peak_abs_deg": 11.349564065377628,
-      "delta_rate_rms_deg_s": 3.2319822858847189,
+      "delta_rate_rms_deg_s": 3.2303658905418655,
       "delta_rate_peak_abs_deg_s": 53.125660264156878,
       "Fx_r_rms_N": 2682.5766529459825,
       "Fx_r_peak_N": 5747.5599522862358,
-      "Fx_r_rate_rms_N_s": 2467.8848140604246,
+      "Fx_r_rate_rms_N_s": 2466.6505630134529,
       "Fx_r_rate_peak_abs_N_s": 14999.999999993317
     },
     "saturation_and_feasibility": {
@@ -1333,6 +1597,11 @@
       "Fx_r_sat_ratio": 0.088,
       "delta_rate_sat_ratio": 0,
       "Fx_r_rate_sat_ratio": 0.024,
+      "solver_usable_steps": 1000,
+      "solver_strict_converged_steps": 1000,
+      "solver_feasible_maxiter_steps": 0,
+      "solver_sqp_retry_steps": 0,
+      "solver_sqp_kept_prior_steps": 0,
       "solver_infeasible_steps": 0,
       "solver_fallback_steps": 0,
       "solver_success_rate_pct": 100
@@ -1346,41 +1615,47 @@
       "alpha_r_max_abs_deg": 19.602913071191328
     },
     "compute_time": {
-      "step_time_mean_ms": 0.094035000000000035,
-      "step_time_median_ms": 0.024,
-      "step_time_p95_ms": 0.647,
-      "step_time_max_ms": 0.805,
+      "step_time_mean_ms": 0.096983999999999668,
+      "step_time_median_ms": 0.026,
+      "step_time_p95_ms": 0.656,
+      "step_time_max_ms": 1.358,
       "overrun_ratio_gt_Ts": 0
     },
     "rl_training_cost": {
       "applicable": false,
-      "num_envs": [],
-      "total_env_steps": [],
-      "wall_time_s": [],
-      "gpu_device": [],
-      "num_seeds": [],
-      "ablation_tag": []
+      "num_envs": null,
+      "total_env_steps": null,
+      "wall_time_s": null,
+      "gpu_device": null,
+      "num_seeds": null,
+      "ablation_tag": null
     }
   },
   "exp06c": [
     {
-      "schema_version": "1.0",
+      "schema_version": "1.1",
       "controller_id": "Linear-MPC",
       "experiment_id": "exp06c",
       "case_id": "6C_staggered_pothole",
       "vehicle_params_version": "1.0",
-      "test_protocol_version": "1.3",
+      "test_protocol_version": "1.4",
       "solver_backend": "base_matlab",
       "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
       "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
-      "generated_utc": "2026-11-29T01:50:40Z",
-      "seed": [],
+      "generated_utc": "2026-12-02T13:29:22Z",
+      "seed": null,
       "path_tracking": {
         "e_r_rmse_m": 0.27652479212275854,
         "e_r_ss_max_abs_m": 0.81905703197926993,
         "e_chi_rmse_deg": 0.94353552386694262,
         "e_r_max_abs_m": 0.81905703197926993,
-        "e_chi_max_abs_deg": 4.2149390830143938
+        "e_chi_max_abs_deg": 4.2149390830143938,
+        "ss_window_complete": true,
+        "ss_window_actual_s": [
+          5,
+          20
+        ],
+        "ss_sample_count": 751
       },
       "attitude_and_speed_tracking": {
         "beta_rmse_deg": 0.19289579971460974,
@@ -1394,26 +1669,32 @@
         "survived": true,
         "recovered": true,
         "T_rec_s": 2.6799999999999997,
+        "first_hold_1_5s_s": 2.6799999999999997,
+        "in_band_at_end": true,
+        "last_exit_time_s": 6.36,
+        "final_in_band_duration_s": 11.32,
         "terminated_early": false,
+        "substep_terminated": false,
         "termination_reason": "none",
         "termination_status": "completed",
-        "termination_time_s": []
+        "termination_time_s": null
       },
       "roa_summary": {
         "applicable": false,
-        "roa_success_count": [],
-        "roa_total_points": [],
-        "roa_success_rate_pct": [],
-        "roa_area_deg_rad_s": []
+        "roa_success_count": null,
+        "roa_total_points": null,
+        "roa_success_rate_pct": null,
+        "roa_area_deg_rad_s": null,
+        "roa_domain_area_deg_rad_s": null
       },
       "control_effort_and_smoothness": {
         "delta_rms_deg": 6.60446941204785,
         "delta_peak_abs_deg": 10.976562292378786,
-        "delta_rate_rms_deg_s": 10.337449084713008,
+        "delta_rate_rms_deg_s": 10.33227906734302,
         "delta_rate_peak_abs_deg_s": 89.999999999996845,
         "Fx_r_rms_N": 2533.5147377805429,
         "Fx_r_peak_N": 3726.8676145095014,
-        "Fx_r_rate_rms_N_s": 2163.5262762163643,
+        "Fx_r_rate_rms_N_s": 2162.4442425021666,
         "Fx_r_rate_peak_abs_N_s": 14999.999999999609
       },
       "saturation_and_feasibility": {
@@ -1421,6 +1702,11 @@
         "Fx_r_sat_ratio": 0.022,
         "delta_rate_sat_ratio": 0.008,
         "Fx_r_rate_sat_ratio": 0.012,
+        "solver_usable_steps": 1000,
+        "solver_strict_converged_steps": 1000,
+        "solver_feasible_maxiter_steps": 0,
+        "solver_sqp_retry_steps": 0,
+        "solver_sqp_kept_prior_steps": 0,
         "solver_infeasible_steps": 0,
         "solver_fallback_steps": 0,
         "solver_success_rate_pct": 100
@@ -1434,40 +1720,46 @@
         "alpha_r_max_abs_deg": 16.968673050429729
       },
       "compute_time": {
-        "step_time_mean_ms": 0.052966999999999764,
-        "step_time_median_ms": 0.025,
-        "step_time_p95_ms": 0.052,
-        "step_time_max_ms": 0.93199999999999994,
+        "step_time_mean_ms": 0.055375999999999904,
+        "step_time_median_ms": 0.027,
+        "step_time_p95_ms": 0.056,
+        "step_time_max_ms": 0.876,
         "overrun_ratio_gt_Ts": 0
       },
       "rl_training_cost": {
         "applicable": false,
-        "num_envs": [],
-        "total_env_steps": [],
-        "wall_time_s": [],
-        "gpu_device": [],
-        "num_seeds": [],
-        "ablation_tag": []
+        "num_envs": null,
+        "total_env_steps": null,
+        "wall_time_s": null,
+        "gpu_device": null,
+        "num_seeds": null,
+        "ablation_tag": null
       }
     },
     {
-      "schema_version": "1.0",
+      "schema_version": "1.1",
       "controller_id": "Linear-MPC",
       "experiment_id": "exp06c",
       "case_id": "6C_rear_axle_drop",
       "vehicle_params_version": "1.0",
-      "test_protocol_version": "1.3",
+      "test_protocol_version": "1.4",
       "solver_backend": "base_matlab",
       "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
       "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
-      "generated_utc": "2026-11-29T01:50:41Z",
-      "seed": [],
+      "generated_utc": "2026-12-02T13:29:23Z",
+      "seed": null,
       "path_tracking": {
         "e_r_rmse_m": 0.39574444244924473,
         "e_r_ss_max_abs_m": 1.1587948125892071,
         "e_chi_rmse_deg": 1.3694021124221973,
         "e_r_max_abs_m": 1.1587948125892071,
-        "e_chi_max_abs_deg": 6.2357642949051071
+        "e_chi_max_abs_deg": 6.2357642949051071,
+        "ss_window_complete": true,
+        "ss_window_actual_s": [
+          5,
+          20
+        ],
+        "ss_sample_count": 751
       },
       "attitude_and_speed_tracking": {
         "beta_rmse_deg": 0.64843873960070741,
@@ -1481,26 +1773,32 @@
         "survived": true,
         "recovered": true,
         "T_rec_s": 3,
+        "first_hold_1_5s_s": 3,
+        "in_band_at_end": true,
+        "last_exit_time_s": 6.1000000000000005,
+        "final_in_band_duration_s": 11,
         "terminated_early": false,
+        "substep_terminated": false,
         "termination_reason": "none",
         "termination_status": "completed",
-        "termination_time_s": []
+        "termination_time_s": null
       },
       "roa_summary": {
         "applicable": false,
-        "roa_success_count": [],
-        "roa_total_points": [],
-        "roa_success_rate_pct": [],
-        "roa_area_deg_rad_s": []
+        "roa_success_count": null,
+        "roa_total_points": null,
+        "roa_success_rate_pct": null,
+        "roa_area_deg_rad_s": null,
+        "roa_domain_area_deg_rad_s": null
       },
       "control_effort_and_smoothness": {
         "delta_rms_deg": 6.7918836547219072,
         "delta_peak_abs_deg": 14.152422778365629,
-        "delta_rate_rms_deg_s": 6.48662802534834,
+        "delta_rate_rms_deg_s": 6.4833839001014946,
         "delta_rate_peak_abs_deg_s": 89.999999999984283,
         "Fx_r_rms_N": 2550.1450197287786,
         "Fx_r_peak_N": 4131.3823837516038,
-        "Fx_r_rate_rms_N_s": 1977.2631340131982,
+        "Fx_r_rate_rms_N_s": 1976.2742551646436,
         "Fx_r_rate_peak_abs_N_s": 15000.000000000309
       },
       "saturation_and_feasibility": {
@@ -1508,6 +1806,11 @@
         "Fx_r_sat_ratio": 0.035,
         "delta_rate_sat_ratio": 0.004,
         "Fx_r_rate_sat_ratio": 0.008,
+        "solver_usable_steps": 1000,
+        "solver_strict_converged_steps": 1000,
+        "solver_feasible_maxiter_steps": 0,
+        "solver_sqp_retry_steps": 0,
+        "solver_sqp_kept_prior_steps": 0,
         "solver_infeasible_steps": 0,
         "solver_fallback_steps": 0,
         "solver_success_rate_pct": 100
@@ -1521,36 +1824,52 @@
         "alpha_r_max_abs_deg": 19.369325191511095
       },
       "compute_time": {
-        "step_time_mean_ms": 0.058137999999999766,
-        "step_time_median_ms": 0.025,
-        "step_time_p95_ms": 0.06009999999999991,
-        "step_time_max_ms": 0.866,
+        "step_time_mean_ms": 0.058907999999999953,
+        "step_time_median_ms": 0.026,
+        "step_time_p95_ms": 0.058299999999999727,
+        "step_time_max_ms": 0.839,
         "overrun_ratio_gt_Ts": 0
       },
       "rl_training_cost": {
         "applicable": false,
-        "num_envs": [],
-        "total_env_steps": [],
-        "wall_time_s": [],
-        "gpu_device": [],
-        "num_seeds": [],
-        "ablation_tag": []
+        "num_envs": null,
+        "total_env_steps": null,
+        "wall_time_s": null,
+        "gpu_device": null,
+        "num_seeds": null,
+        "ablation_tag": null
       }
     }
   ],
+  "named_suite_compute_time": {
+    "case_count": 17,
+    "early_terminations": 0,
+    "total_ctrl_steps": 17000,
+    "step_time_mean_ms": 0.087163823529409074,
+    "step_time_median_ms": 0.026,
+    "step_time_p95_ms": 0.611,
+    "step_time_max_ms": 2.713,
+    "overrun_ratio_gt_Ts": 0
+  },
   "aggregate_compute_and_qp": {
+    "case_count": 186,
+    "early_terminations": 34,
     "total_ctrl_steps": 154163,
-    "step_time_mean_ms": 0.32147896058068409,
-    "step_time_median_ms": 0.513,
-    "step_time_p95_ms": 0.678,
-    "step_time_max_ms": 4.202,
+    "step_time_mean_ms": 0.33935980098986163,
+    "step_time_median_ms": 0.533,
+    "step_time_p95_ms": 0.717,
+    "step_time_max_ms": 4.311,
     "overrun_ratio_gt_Ts": 0,
     "qp_iters_mean": 39.202214539156607,
     "qp_iters_median": 71,
     "qp_iters_p95": 73,
     "qp_iters_max": 90,
+    "solver_usable_steps": 154163,
+    "solver_strict_converged_steps": 154159,
+    "solver_feasible_maxiter_steps": 4,
     "solver_infeasible_steps": 0,
     "solver_fallback_steps": 0,
+    "solver_strict_converged_rate_pct": 99.997405343694666,
     "solver_success_rate_pct": 100
   }
 }

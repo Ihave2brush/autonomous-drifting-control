@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.1",
+  "controller_id": "RL-Hist",
+  "experiment_id": "exp05a",
+  "applicable": true,
+  "roa_success_count": 124,
+  "roa_in_domain_success_count": 44,
+  "roa_extrap_success_count": 80,
+  "roa_survived_count": 124,
+  "roa_total_points": 169,
+  "roa_success_rate_pct": 73.372781065088759,
+  "roa_area_deg_rad_s": 111,
+  "roa_domain_area_deg_rad_s": 144,
+  "T_rec_mean_s": 5.43758064516129,
+  "T_rec_median_s": 5.49,
+  "T_rec_max_s": 10.96,
+  "wall_time_s": 57.987527,
+  "failure_mode_breakdown": {
+    "none_recovered": 124,
+    "none_survived_unsettled": 0,
+    "beta_exceeded": 20,
+    "e_r_exceeded": 25,
+    "vx_too_low": 0,
+    "nonfinite": 0,
+    "solver_failure": 0
+  },
+  "grid_csv": "exp05a_roa_grid_RL-Hist.csv"
+}

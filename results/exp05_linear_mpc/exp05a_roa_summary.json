@@ -1,17 +1,20 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "controller_id": "Linear-MPC",
   "experiment_id": "exp05a",
   "applicable": true,
   "roa_success_count": 59,
+  "roa_in_domain_success_count": 31,
+  "roa_extrap_success_count": 28,
   "roa_survived_count": 135,
   "roa_total_points": 169,
   "roa_success_rate_pct": 34.9112426035503,
   "roa_area_deg_rad_s": 50.25,
+  "roa_domain_area_deg_rad_s": 144,
   "T_rec_mean_s": 2.4538983050847456,
   "T_rec_median_s": 1.62,
   "T_rec_max_s": 6.16,
-  "wall_time_s": 113.874212,
+  "wall_time_s": 117.567545,
   "failure_mode_breakdown": {
     "none_recovered": 59,
     "none_survived_unsettled": 76,
@@ -21,6 +24,5 @@
     "nonfinite": 0,
     "solver_failure": 0
   },
-  "grid_csv": "exp05a_roa_grid.csv",
-  "roa_domain_area_deg_rad_s": 144
+  "grid_csv": "exp05a_roa_grid.csv"
 }

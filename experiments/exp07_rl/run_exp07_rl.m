@@ -43,7 +43,7 @@ Ts_ctrl   = double(proto.simulation.Ts_ctrl);
 if isfield(opts, 'ablations') && ~isempty(opts.ablations)
     ablations = opts.ablations;
 else
-    ablations = {'RL-Base', 'RL-DR', 'RL-DR-Hist'};
+    ablations = {'RL-Base', 'RL-Hist', 'RL-DR', 'RL-DR-Hist'};
 end
 
 % Load 3-seed training summary if present
@@ -94,12 +94,24 @@ end
 
 function ab_entry = run_one_ablation( ...
     ab, out_dir, params, proto, eq_d, x5_star, u_star, V_star, R_star, beta_star, r_star, T_sim, Ts_ctrl)
-    mat_path = fullfile(out_dir, 'policies', sprintf('%s_policy.mat', ab));
-    [ctrl_fn, ctrl_state0, cfg] = rl_policy_controller(mat_path);
+    % Fresh-clone reproducibility (#5): prefer tracked _policy.json (self-contained
+    % float64 weights + 50 reference vectors); fall back to .mat only if .json absent.
+    json_path = fullfile(out_dir, 'policies', sprintf('%s_policy.json', ab));
+    mat_path  = fullfile(out_dir, 'policies', sprintf('%s_policy.mat', ab));
+    if exist(json_path, 'file') == 2
+        policy_path = json_path;
+        raw_ref = jsondecode(fileread(json_path)).reference_vectors;
+    elseif exist(mat_path, 'file') == 2
+        policy_path = mat_path;
+        raw_ref = load(mat_path);
+    else
+        error('run_exp07_rl:MissingPolicy', ...
+            'Neither JSON nor MAT policy found for %s under %s', ab, fullfile(out_dir, 'policies'));
+    end
+    [ctrl_fn, ctrl_state0, cfg] = rl_policy_controller(policy_path);
 
     % Verify PyTorch <-> MATLAB inference parity right inside the benchmark runner
-    raw_mat = load(mat_path);
-    parity_res = compute_policy_parity(ctrl_fn, ctrl_state0, raw_mat);
+    parity_res = compute_policy_parity(ctrl_fn, ctrl_state0, raw_ref);
 
     % JIT warmup outside timed experiments
     cs_w = ctrl_state0;
@@ -108,12 +120,17 @@ function ab_entry = run_one_ablation( ...
     end
 
     fprintf('\n========================================================================\n');
-    fprintf('  Experiment 7 / Tier 3: %s (K_hist=%d, obs=%dD, seed=%d, parity=%.2e)\n', ...
-        ab, cfg.K_hist, cfg.obs_dim, cfg.seed, parity_res.max_u_err_f64);
+    fprintf('  Experiment 7 / Tier 3: %s (K_hist=%d, obs=%dD, seed=%d, f64 delta=%.2e rad, Fx=%.2e N)\n', ...
+        ab, cfg.K_hist, cfg.obs_dim, cfg.seed, parity_res.max_delta_err_f64_rad, parity_res.max_Fx_r_err_f64_N);
     fprintf('========================================================================\n');
 
+    named_step_ms = [];
+    named_ctrl_steps = 0;
+    named_case_count = 0;
+    named_early_terms = 0;
     all_step_ms = [];
     total_ctrl_steps = 0;
+    full_early_terms = 0;
 
     % Helper to run one closed-loop episode, evaluate, save, and accumulate timing
     function [m_out, sim_out] = run_and_log(exp_id, case_id, x0_5d, sim_opts, save_flag, t_ref_override)
@@ -141,7 +158,14 @@ function ab_entry = run_one_ablation( ...
         end
 
         nc = sim_out.n_ctrl_exec;
+        named_case_count = named_case_count + 1;
+        if sim_out.terminated_early
+            named_early_terms = named_early_terms + 1;
+            full_early_terms = full_early_terms + 1;
+        end
         if nc > 0
+            named_step_ms = [named_step_ms; sim_out.step_compute_ms(1:nc)]; %#ok<AGROW>
+            named_ctrl_steps = named_ctrl_steps + nc;
             all_step_ms = [all_step_ms; sim_out.step_compute_ms(1:nc)]; %#ok<AGROW>
             total_ctrl_steps = total_ctrl_steps + nc;
         end
@@ -307,6 +331,9 @@ function ab_entry = run_one_ablation( ...
                 't_ref_s', 0.0));
 
             nc = sim_pt.n_ctrl_exec;
+            if sim_pt.terminated_early
+                full_early_terms = full_early_terms + 1;
+            end
             if nc > 0
                 any_sat = sim_pt.sat_delta_amp(1:nc) | sim_pt.sat_delta_rate(1:nc) | ...
                           sim_pt.sat_Fx_amp(1:nc) | sim_pt.sat_Fx_rate(1:nc);
@@ -339,7 +366,9 @@ function ab_entry = run_one_ablation( ...
 
     rec_mask = [roa_rows.recovered];
     comp_mask = [roa_rows.completed];
+    in_dom_rec_mask = rec_mask & ([roa_rows.alpha_r_extrap_ratio] <= 1e-12);
     n_rec = sum(rec_mask);
+    n_in_dom_rec = sum(in_dom_rec_mask);
     n_comp = sum(comp_mask);
     rec_rate_pct = 100.0 * n_rec / n_total;
     [roa_area, roa_domain_area] = compute_roa_area_trapz(beta_grid, r_grid, rec_mask);
@@ -364,11 +393,13 @@ function ab_entry = run_one_ablation( ...
     end
 
     roa_summary = struct( ...
-        'schema_version', '1.0', ...
+        'schema_version', '1.1', ...
         'controller_id', ab, ...
         'experiment_id', 'exp05a', ...
         'applicable', true, ...
         'roa_success_count', double(n_rec), ...
+        'roa_in_domain_success_count', double(n_in_dom_rec), ...
+        'roa_extrap_success_count', double(n_rec - n_in_dom_rec), ...
         'roa_survived_count', double(n_comp), ...
         'roa_total_points', double(n_total), ...
         'roa_success_rate_pct', rec_rate_pct, ...
@@ -386,14 +417,26 @@ function ab_entry = run_one_ablation( ...
         write_json(fullfile(out_dir, 'exp05a_roa_summary.json'), roa_summary);
     end
 
-    fprintf('  [%s] Exp 5A RoA: %d/%d recovered (%.2f%%), survived=%d/%d, area=%.2f/%.1f deg*rad/s (wall=%.1f s)\n', ...
-        ab, n_rec, n_total, rec_rate_pct, n_comp, n_total, roa_area, roa_domain_area, roa_wall_s);
+    fprintf('  [%s] Exp 5A RoA: %d/%d recovered (in-domain=%d, extrap=%d, %.2f%%), survived=%d/%d, area=%.2f/%.1f deg*rad/s (wall=%.1f s)\n', ...
+        ab, n_rec, n_total, n_in_dom_rec, n_rec - n_in_dom_rec, rec_rate_pct, n_comp, n_total, roa_area, roa_domain_area, roa_wall_s);
     fprintf('  Failure breakdown: beta=%d, e_r=%d, vx=%d, unsettled=%d, solver/nonfinite=%d\n', ...
         fail_breakdown.beta_exceeded, fail_breakdown.e_r_exceeded, ...
         fail_breakdown.vx_too_low, fail_breakdown.none_survived_unsettled, ...
         fail_breakdown.nonfinite + fail_breakdown.solver_failure);
 
+    timing_named = struct( ...
+        'case_count', double(named_case_count), ...
+        'early_terminations', double(named_early_terms), ...
+        'total_ctrl_steps', double(named_ctrl_steps), ...
+        'step_time_mean_ms', mean(named_step_ms), ...
+        'step_time_median_ms', median(named_step_ms), ...
+        'step_time_p95_ms', base_percentile(named_step_ms, 95.0), ...
+        'step_time_max_ms', max(named_step_ms), ...
+        'overrun_ratio_gt_Ts', mean(double(named_step_ms > 1000.0 * Ts_ctrl)));
+
     timing_agg = struct( ...
+        'case_count', double(named_case_count + n_total), ...
+        'early_terminations', double(full_early_terms), ...
         'total_ctrl_steps', double(total_ctrl_steps), ...
         'step_time_mean_ms', mean(all_step_ms), ...
         'step_time_median_ms', median(all_step_ms), ...
@@ -401,9 +444,9 @@ function ab_entry = run_one_ablation( ...
         'step_time_max_ms', max(all_step_ms), ...
         'overrun_ratio_gt_Ts', mean(double(all_step_ms > 1000.0 * Ts_ctrl)));
 
-    fprintf('  [%s] CPU step time (%d steps): mean=%.4f ms, median=%.4f ms, p95=%.4f ms, max=%.4f ms\n', ...
-        ab, total_ctrl_steps, timing_agg.step_time_mean_ms, timing_agg.step_time_median_ms, ...
-        timing_agg.step_time_p95_ms, timing_agg.step_time_max_ms);
+    fprintf('  [%s] CPU step time | Named (%d cases, %d steps): mean=%.4f ms, p95=%.4f ms | Full (%d cases, %d steps): mean=%.4f ms, p95=%.4f ms\n', ...
+        ab, named_case_count, named_ctrl_steps, timing_named.step_time_mean_ms, timing_named.step_time_p95_ms, ...
+        named_case_count + n_total, total_ctrl_steps, timing_agg.step_time_mean_ms, timing_agg.step_time_p95_ms);
 
     ab_entry = struct();
     ab_entry.controller_id = ab;
@@ -421,36 +464,56 @@ function ab_entry = run_one_ablation( ...
     ab_entry.exp06a = [res_6a{:}];
     ab_entry.exp06b = res_6b;
     ab_entry.exp06c = [res_6c{:}];
+    ab_entry.named_suite_compute_time = timing_named;
     ab_entry.aggregate_compute_time = timing_agg;
 end
 
-function parity = compute_policy_parity(ctrl_fn, cs0, raw_mat)
-ref_x5     = double(raw_mat.ref_x5);
-ref_u_prev = double(raw_mat.ref_u_prev);
-ref_reset  = double(raw_mat.ref_reset(:));
-ref_obs    = double(raw_mat.ref_obs_flat);
-ref_u_f64  = double(raw_mat.ref_u_cmd_f64);
-ref_u_f32  = double(raw_mat.ref_u_cmd_f32);
+function parity = compute_policy_parity(ctrl_fn, cs0, raw_ref)
+ref_x5     = double(raw_ref.ref_x5);
+ref_u_prev = double(raw_ref.ref_u_prev);
+ref_reset  = double(raw_ref.ref_reset(:));
+ref_obs    = double(raw_ref.ref_obs_flat);
+ref_u_f64  = double(raw_ref.ref_u_cmd_f64);
+ref_u_f32  = double(raw_ref.ref_u_cmd_f32);
 n_ref = size(ref_x5, 1);
 
 cs = cs0;
 max_obs_err = 0.0;
 max_u_err_f64 = 0.0;
+max_delta_err_f64_rad = 0.0;
+max_Fx_err_f64_N = 0.0;
 max_u_err_f32 = 0.0;
+max_delta_err_f32_rad = 0.0;
+max_Fx_err_f32_N = 0.0;
 for i = 1:n_ref
     if ref_reset(i) > 0.5
         cs = cs0;
     end
     [u_m, cs, ~] = ctrl_fn(ref_x5(i, :).', ref_u_prev(i, :).', (i - 1) * 0.02, cs);
+    u_m = u_m(:);
+    du_f64 = abs(u_m - ref_u_f64(i, :).');
+    du_f32 = abs(u_m - ref_u_f32(i, :).');
     max_obs_err = max(max_obs_err, max(abs(cs.obs_buf(:) - ref_obs(i, :).')));
-    max_u_err_f64 = max(max_u_err_f64, max(abs(u_m(:) - ref_u_f64(i, :).')));
-    max_u_err_f32 = max(max_u_err_f32, max(abs(u_m(:) - ref_u_f32(i, :).')));
+    max_u_err_f64 = max(max_u_err_f64, max(du_f64));
+    max_delta_err_f64_rad = max(max_delta_err_f64_rad, du_f64(1));
+    max_Fx_err_f64_N = max(max_Fx_err_f64_N, du_f64(2));
+    max_u_err_f32 = max(max_u_err_f32, max(du_f32));
+    max_delta_err_f32_rad = max(max_delta_err_f32_rad, du_f32(1));
+    max_Fx_err_f32_N = max(max_Fx_err_f32_N, du_f32(2));
 end
 parity = struct( ...
     'num_vectors', double(n_ref), ...
+    'rollout_dtype', 'float32_actor_on_float64_physics', ...
+    'export_dtype', 'float64', ...
     'max_obs_err_f64', max_obs_err, ...
     'max_u_err_f64', max_u_err_f64, ...
+    'max_delta_err_f64_rad', max_delta_err_f64_rad, ...
+    'max_delta_err_f64_deg', rad2deg(max_delta_err_f64_rad), ...
+    'max_Fx_r_err_f64_N', max_Fx_err_f64_N, ...
     'max_u_err_f32', max_u_err_f32, ...
+    'max_delta_err_f32_rad', max_delta_err_f32_rad, ...
+    'max_delta_err_f32_deg', rad2deg(max_delta_err_f32_rad), ...
+    'max_Fx_r_err_f32_N', max_Fx_err_f32_N, ...
     'passed_tol_1e6', logical(max_u_err_f64 < 1e-6));
 end
 

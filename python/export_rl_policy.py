@@ -358,10 +358,11 @@ def export_checkpoint(
     with json_path.open("w", encoding="utf-8") as f:
         json.dump(json_payload, f, indent=2)
 
-    max_f32_f64_diff = float(np.max(np.abs(refs["ref_u_cmd_f64"] - refs["ref_u_cmd_f32"])))
+    max_f32_f64_delta = float(np.max(np.abs(refs["ref_u_cmd_f64"][:, 0] - refs["ref_u_cmd_f32"][:, 0])))
+    max_f32_f64_fx = float(np.max(np.abs(refs["ref_u_cmd_f64"][:, 1] - refs["ref_u_cmd_f32"][:, 1])))
     print(
         f"Exported {ablation} (seed={meta['seed']}, K={K_hist}, obs_dim={obs_dim}) -> "
-        f"{mat_path.name} & {json_path.name} | max|f64-f32 u_cmd|={max_f32_f64_diff:.3e}",
+        f"{mat_path.name} & {json_path.name} | max|f64-f32|: delta={max_f32_f64_delta:.3e} rad, Fx_r={max_f32_f64_fx:.3e} N",
         flush=True,
     )
     return mat_path, json_path
@@ -374,7 +375,7 @@ def main() -> None:
         "--ablation",
         type=str,
         default="all",
-        choices=["RL-Base", "RL-DR", "RL-DR-Hist", "all"],
+        choices=["RL-Base", "RL-Hist", "RL-DR", "RL-DR-Hist", "all"],
     )
     args = parser.parse_args()
 
@@ -386,7 +387,7 @@ def main() -> None:
     with sum_path.open("r", encoding="utf-8") as f:
         summary = json.load(f)
 
-    ablations = ["RL-Base", "RL-DR", "RL-DR-Hist"] if args.ablation == "all" else [args.ablation]
+    ablations = ["RL-Base", "RL-Hist", "RL-DR", "RL-DR-Hist"] if args.ablation == "all" else [args.ablation]
     for ab in ablations:
         if ab not in summary["ablations"]:
             raise KeyError(f"Ablation '{ab}' not found in {sum_path}")

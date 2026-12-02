@@ -4,8 +4,9 @@ Trains three strictly controlled RL ablations across multiple random seeds on
 the frozen Option B 3-DOF nonlinear bicycle + 5D polar plant (float64 physics,
 float32 observations, zero world coordinates X/Y/psi):
   1. RL-Base    : fixed mu_scale = 1.0, K_hist = 1 (9D obs)
-  2. RL-DR      : full friction Domain Randomization (Exp 6A/6B/6C), K_hist = 1 (9D obs)
-  3. RL-DR-Hist : identical Domain Randomization + K_hist = 6 frame stack (54D obs)
+  2. RL-Hist    : fixed mu_scale = 1.0, K_hist = 6 frame stack (54D obs)
+  3. RL-DR      : full friction Domain Randomization (Exp 6A/6B/6C), K_hist = 1 (9D obs)
+  4. RL-DR-Hist : identical Domain Randomization + K_hist = 6 frame stack (54D obs)
 
 Anti-pitfall engineering (addressing DOC-03 §3.2 WheeledLab lessons):
   - Strictly rotation-invariant observations derived only from (x5, u_prev)
@@ -47,6 +48,7 @@ DEFAULT_EQ_SPEC_PATH = REPO_ROOT / "config" / "equilibrium_spec.json"
 
 ABLATION_CONFIGS: Dict[str, Dict[str, Any]] = {
     "RL-Base": {"use_dr": False, "K_hist": 1},
+    "RL-Hist": {"use_dr": False, "K_hist": 6},
     "RL-DR": {"use_dr": True, "K_hist": 1},
     "RL-DR-Hist": {"use_dr": True, "K_hist": 6},
 }
@@ -606,7 +608,9 @@ class RLDriftVecEnv:
         self.mu_cur[:, 1] = mu_r
 
         # 3) Integrate 5D nonlinear polar dynamics via 10 x 500 Hz RK4 substeps in float64
+        #    and check termination bounds at EVERY 500 Hz substep (no inter-sample blind spot).
         x = self.x5
+        sub_terminated = torch.zeros((self.num_envs,), device=self.device, dtype=torch.bool)
         for _ in range(ref.substeps):
             x = self.plant.rk4_step(
                 x,
@@ -616,6 +620,14 @@ class RLDriftVecEnv:
                 R_star=ref.R_star,
                 mode="5d",
             )
+            beta_sub = torch.atan2(x[:, 1], x[:, 0])
+            sub_viol = (
+                (~torch.all(torch.isfinite(x), dim=-1))
+                | (torch.abs(beta_sub) > ref.beta_max_rad)
+                | (torch.abs(x[:, 3]) > ref.e_r_max_m)
+                | (x[:, 0] < ref.vx_min_m_s)
+            )
+            sub_terminated = sub_terminated | sub_viol
         x[:, 4] = wrap_angle(x[:, 4])
         self.x5 = x
         self.u_prev = u_app
@@ -634,7 +646,7 @@ class RLDriftVecEnv:
             fire_imp, wrap_angle(self.x5[:, 4] + self.imp_dbeta), self.x5[:, 4]
         )
 
-        # 5) Check protocol termination limits
+        # 5) Check protocol termination limits (500 Hz substeps + post-impulse end-of-step state)
         vx = self.x5[:, 0]
         vy = self.x5[:, 1]
         r = self.x5[:, 2]
@@ -647,7 +659,7 @@ class RLDriftVecEnv:
         term_beta = torch.abs(beta) > ref.beta_max_rad
         term_er = torch.abs(e_r) > ref.e_r_max_m
         term_vx = vx < ref.vx_min_m_s
-        terminated = nonfinite | term_beta | term_er | term_vx
+        terminated = sub_terminated | nonfinite | term_beta | term_er | term_vx
         truncated = (~terminated) & (self.step_count >= self.max_ep_steps)
 
         # 6) Circle-gated multi-scale equilibrium Gaussian reward + smoothness + anti-spin
@@ -748,15 +760,16 @@ class RLDriftVecEnv:
         # 7) Update history ring buffer BEFORE resetting done envs (for truncation bootstrap!)
         o_next = build_obs_frame_torch(self.x5, self.u_prev, ref, out_dtype=torch.float32)
         if self.K_hist == 1:
-            next_obs_pre_reset = o_next
+            next_obs_pre_reset = o_next.clone()
         else:
             next_obs_pre_reset = torch.cat(
                 (o_next, self.obs_buf[:, : -self.frame_dim]), dim=-1
             )
-        next_priv_pre_reset = self.get_privileged_obs()
+        next_priv_pre_reset = self.get_privileged_obs().clone()
 
-        # Store pre-reset obs/priv directly (no host sync!)
-        self.obs_buf = next_obs_pre_reset
+        # Clone into self.obs_buf BEFORE _reset_envs mutates self.obs_buf[done_ids] in-place,
+        # so next_obs_pre_reset strictly preserves the final pre-reset observation for bootstrap!
+        self.obs_buf = next_obs_pre_reset.clone()
         done = terminated | truncated
         done_ids = torch.nonzero(done, as_tuple=False).squeeze(-1)
         if done_ids.numel() > 0:
@@ -886,6 +899,15 @@ def _run_batched_case_eval(
                 dim=-1,
             )
             x_next = plant.rk4_step(x, u_prev, dt=ref.dt_sim, mu_scale=mu_sub, R_star=ref.R_star, mode="5d")
+            # Enforce termination bounds at every 500 Hz substep (matching MATLAB run_closed_loop_sim)
+            beta_sub = torch.atan2(x_next[:, 1], x_next[:, 0])
+            viol_sub = (
+                (~torch.all(torch.isfinite(x_next), dim=-1))
+                | (torch.abs(beta_sub) > ref.beta_max_rad)
+                | (x_next[:, 0] < ref.vx_min_m_s)
+                | (torch.abs(x_next[:, 3]) > ref.e_r_max_m)
+            )
+            alive = alive & (~viol_sub)
             x = torch.where(alive.unsqueeze(-1), x_next, x)
 
     alive_np = alive.cpu().numpy()
@@ -904,16 +926,17 @@ def _run_batched_case_eval(
             er_ss_rmse[i] = float(np.sqrt(np.mean(er_np[ss_start_idx:, i] ** 2)))
             t0_idx = meta_list[i]["t_ref_step"]
             ib = in_band_np[t0_idx:, i]
-            run = 0
-            for j in range(len(ib)):
-                if ib[j]:
-                    run += 1
-                    if run >= hold_steps + 1:
-                        rec_flags[i] = True
-                        t_rec_arr[i] = (j - hold_steps) * ref.Ts_ctrl
-                        break
-                else:
-                    run = 0
+            # Strict terminal settling (Option A, protocol v1.4):
+            # Must survive all 500 Hz substeps AND remain continuously inside the
+            # 4-state tolerance band for >= 1.5 s through terminal time t = T_sim.
+            if len(ib) > 0 and bool(ib[-1]):
+                j = len(ib) - 1
+                while j > 0 and bool(ib[j - 1]):
+                    j -= 1
+                final_run_len = len(ib) - j
+                if final_run_len >= hold_steps + 1:
+                    rec_flags[i] = True
+                    t_rec_arr[i] = j * ref.Ts_ctrl
 
     return alive_np, rec_flags, t_rec_arr, beta_ss_rmse, er_ss_rmse
 
@@ -1841,7 +1864,7 @@ def main() -> None:
         "--ablation",
         type=str,
         default="all",
-        choices=["RL-Base", "RL-DR", "RL-DR-Hist", "all"],
+        choices=["RL-Base", "RL-Hist", "RL-DR", "RL-DR-Hist", "all"],
         help="Which ablation to train (default: all).",
     )
     parser.add_argument(
@@ -1863,7 +1886,7 @@ def main() -> None:
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    ablations = ["RL-Base", "RL-DR", "RL-DR-Hist"] if args.ablation == "all" else [args.ablation]
+    ablations = ["RL-Base", "RL-Hist", "RL-DR", "RL-DR-Hist"] if args.ablation == "all" else [args.ablation]
 
     for ab in ablations:
         for seed in args.seeds:
@@ -1879,7 +1902,7 @@ def main() -> None:
                 device_str=args.device,
             )
 
-    aggregate_training_summary(out_dir, ["RL-Base", "RL-DR", "RL-DR-Hist"], sorted(set(args.seeds)))
+    aggregate_training_summary(out_dir, ["RL-Base", "RL-Hist", "RL-DR", "RL-DR-Hist"], sorted(set(args.seeds)))
 
 
 if __name__ == "__main__":

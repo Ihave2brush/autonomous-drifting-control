@@ -1,10 +1,35 @@
 # Research Progress
 
+## 2026-12-02 第二輪 25 項外部審查全面修正（ADR-020，Protocol v1.4 / Schema v1.1）
+
+針對 GitHub 版本 `05a66b6` 之 25 項外部綜合審查逐一修復程式碼、升級評測協議並重跑全部實驗（Exp 4–9）、圖表與網頁，並同步更新 `README.md` 與 `obsidian_workspace/` 全套中文文件（**註：依使用者指示，本輪暫不更新／重編本機英文 IEEE 雙欄論文 `paper/main.tex` 與 `paper/main.pdf`，已於下方明確標注為待辦**）：
+
+- **四項程式與重現性缺陷修復（#1, #2, #5, #12）**：
+  - `#1` 修復 `controllers/nmpc_controller.m` 無條件覆寫 `qp_opts.solver_backend` 為 `'base_matlab'` 的缺陷，並於 `run_exp09_toolbox_audit.m` 執行期斷言雙後端名稱；真實切換官方 `quadprog` 後 Exp 4 六案全數恢復，最大穩態 $e_r$ RMSE 差 `0.00174 m`、軌跡差 `0.00819 m`、暫態輸入差 `5.089° / 678.7 N`，且自寫 `solve_qp_base`（`1.611 ms`）較官方 `quadprog`（`7.171 ms`）快 **`4.45×`**。
+  - `#2` 修復 `python/train_rl_ppo.py` 逾時截斷時 `next_obs_pre_reset` 與重設緩衝區共用張量遭 `_reset_envs` 原地覆寫的缺陷，新增 `tests/test_ppo_truncation_bootstrap.py`（Docker PyTorch **5/5 PASS**），並於 RTX 5090 全套重訓 4 組消融 × 3 種子。
+  - `#5` `controllers/rl_policy_controller.m`、`experiments/exp07_rl/run_exp07_rl.m` 與 `tests/test_rl_policy.m` 改為優先讀取倉庫已追蹤之 `_policy.json`；實測將 `results/exp07_rl/policies/*.mat` 全部移走之乾淨 clone 狀態下，全套 8 組 MATLAB 測試 **`65 / 65 PASS`**。
+  - `#12` 修復 `run_exp09_toolbox_audit.m` 當 `skip_lmpc_roa=true` 時硬寫 `59, 59, 0` 的問題，改誠實輸出 `roa_recomputed` 旗標（完整實測 `roa_recomputed: true`, `59 vs 59`, `0` 差）。
+- **Protocol v1.4 / Schema v1.1 指標與遙測升級（#3, #4, #6–#11）**：
+  - `#3` 平滑度補算初始控制指令 $u_0 \to u_1$ ：Exp 4B (`+3 m`) 中 Linear MPC 升至 `1.88°/s`、`RL-DR-Hist` 以 **`1.73°/s` / `1.30 kN/s`** 躍升全場轉向與推力雙通道最平順（5B-B1 亦為 `12.32°/s` / `2.72 kN/s` 雙冠）。
+  - `#4` CPU 耗時分列「共同 17 案命名集」與「186 案全套」並附步數與早退數（17 案：`LQR 0.0016`、`RL 0.0070`、`LMPC 0.0872`、`NMPC 2.300 ms`；186 案：`LQR 0.0015`、`RL 0.0071`、`LMPC 0.339`、`NMPC 2.016 ms`, Max `21.14 ms`）。
+  - `#6`（使用者拍板選項 A）恢復判準收緊為**全程通過 500 Hz 子步邊界且至 $t=20\text{ s}$ 終點連續維持 $\ge 1.5\text{ s}$ 於四維路徑–姿態恢復帶**，並加記 `first_hold_1_5s_s`、`in_band_at_end`、`last_exit_time_s`、`final_in_band_duration_s`（`NMPC_6A_mu_095` 正確翻轉為未恢復）。
+  - `#7` 明確命名「路徑–姿態恢復帶（不含車速 $V$ ）」並於主表、圖六與報告並列 Exp 6A $V$ RMSE（揭示固定 $R^{\ast}=25\text{ m}$ 下 $V_{\mathrm{phys}}(\mu)\approx 15\sqrt{\mu}$ 物理定律：`RL-DR-Hist` 於 $\mu=0.85$ 達 `0.329 m` / `V=1.30 m/s`、於 $\mu=1.15$ 達 `0.074 m` / `V=1.16 m/s`，5/6 恢復）。
+  - `#8–#11` 補齊 `ss_window_complete` 旗標、MATLAB 與 PyTorch 雙平台 **500 Hz RK4 子步終止**（於 `t=3.190 s` 攔截 `NMPC_6A_mu_070`）、30 欄時序 CSV 匯出 `mu_scale_f/r`，以及分離的求解器收斂遙測（LMPC 嚴格收斂 `99.997%` / `4` MaxIter；NMPC 嚴格收斂 `99.994%` / `20` MaxIter / `2` 重試 / `0` 無解與備援）。
+- **追加因果消融、宣稱精準化與文獻補齊（#13–#25）**：
+  - `#17` 新增**無約束 Linear MPC 169 點消融**：精確得 `27/169`（面積 `22.75/144`）與 LQR-5D 100% 相同，因果證明有約束版 `59/169` 全 `+32` 點源自顯式約束。
+  - `#18` 補齊完整 **2×2 RL 消融**（新增 `RL-Hist`，固定 $\mu, K=6$ ）：`RL-Base` `47.3±33.5%`、`RL-Hist` `75.3±1.7%`（證明純歷史即可消滅崩潰，但 6A `0.85/1.15` 均不收斂且域內僅 `44` 點）、`RL-DR` `0.6±0.8%`、`RL-DR-Hist` `75.7±1.7%`（選中 `127/169`, 域內 `74` 點, Exp 6A `5/6` 恢復）。
+  - `#13–#16, #19–#25` 全面收緊宣稱邊界（2D 有限時間恢復域、圖五／表二分列域內與外插恢復點、數值反打平衡存在視窗、3D 雙曲條件與 $V>0, \rho>0$ 條件、Exp 8 給定平衡參考下 `RL-DR-Hist` `18/20` 嚴格整定／`20/20` 存活、不外推未測 ECU 延遲、分精度分通道報告 `f64`/`f32` 對齊誤差、補入 `[18] Mehrotra (1992)`）。
+- **待辦事項（尚未執行，明確標注）**：
+  - **`[ ]` 英文 IEEE 雙欄論文原稿與編譯 PDF（`paper/main.tex`、`paper/main.pdf`、`obsidian_workspace/paper/main.pdf`）**：依使用者指示本輪先跳過，本機現存檔案仍為 ADR-019 舊版；待下輪直接引入本輪已自動生成之 `results/ieee_tables/table{2,3,4}_*.tex` 與 `results/ieee_figures/fig{4,5,6}_*.pdf` 同步更新內文並以 TeX Live 容器重編 PDF。
+- 詳見日誌：[2026-12-02_round2_25item_rigor_overhaul.md](logs/2026-12-02_round2_25item_rigor_overhaul.md)。
+
+---
+
 ## 2026-12-02 外部審查 5 項嚴謹性修正與 RL 獨立驗證集重訓（ADR-019）
 
 針對外部技術審查指出之 5 項問題逐一核實並完成全套修正與實驗重跑，同步更新中文報告、網頁、LaTeX 表格與本機英文論文（`paper/` 仍保留本機不推上 GitHub）：
 
-- **問題一（輪胎摩擦圓可微性敘述）**：修正 `models/vehicle_tire_axle.m` 註解與中英文報告，精確描述 `max` 下界為全域連續（$C^0$）分段平滑函數（切換點 $0.99875\,q_r$ 左右導數 $-19.975$ 與 $0$），並註明在名義乾地致動器區間 $[0, 8{,}500\text{ N}]$ 內嚴格為 $C^\infty$。
+- **問題一（輪胎摩擦圓可微性敘述）**：修正 `models/vehicle_tire_axle.m` 註解與中英文報告，精確描述 `max` 下界為全域連續（ $C^0$ ）分段平滑函數（切換點 $0.99875\,q_r$ 左右導數 $-19.975$ 與 $0$ ），並註明在名義乾地致動器區間 $[0, 8{,}500\text{ N}]$ 內嚴格為 $C^\infty$ 。
 - **問題二（Exp 5A RoA 面積指標 `146 > 144`）**：新增邊界加權二維梯形面積函式 `eval/compute_roa_area_trapz.m`（滿域嚴格 $60\times 2.4=144.0\text{ deg}\cdot\text{rad/s}$），更新 4 支實驗腳本、`config/eval_schema.json`、`eval/evaluate_run.m`、`tests/test_eval_harness.m` 與 `plotting/generate_ieee_tables.m`；四控制器梯形面積修正為 LQR `22.75`、Linear MPC `50.25`、NMPC `126.50`、RL-DR-Hist `115.00`（恢復點數 `27 / 59 / 146 / 130 / 169` 不變）。
 - **問題三（§4.7 工具箱審計反例揭露）**：補列官方 `nlmpc`（`fmincon`, `MaxIter=40`）於 Exp 4A 案例 `4A_p3deg_p05m` 未恢復反例（最大 $|e_r|=6.23\text{ m}$、單步 `1,005 ms`），補充 NMPC 內層 QP 替換官方 `quadprog` 零軌跡差驗證，並將「169 點 RoA 零差異」明確限縮於 LQR（`dlqr`）與 Linear MPC（`quadprog`）。
 - **問題四（RL 嚴格獨立驗證集重訓，方案 C）**：於 `python/train_rl_ppo.py` 實作與 Exp 4A–6C 及 Exp 8 零重疊之 **161 點離網格獨立驗證集**（含 `12×12` 錯位網格中心與互斥摩擦／脈衝／坑洞參數，程式斷言驗證零交集），在 Docker（`pytorch/pytorch:2.7.1-cuda12.8-cudnn9-runtime` + RTX 5090）重訓全部 3 組消融 × 3 種子並匯出；重跑 MATLAB `test_rl_policy`（5/5 PASS）、`run_exp07_rl`、`run_exp08_radius_gen`（`RL-DR-Hist` Zero-Shot 仍 `20/20`）及全套 `Fig. 4–6` / `Table II–IV` / `web/`。`RL-DR-Hist` 3 種子單盲 Exp 5A RoA 達 **`75.5 ± 1.2%`**（末輪未選模 `75.1 ± 1.7%`；驗證選中 seed 2 達 `130/169`），`RL-DR` 驗證選中 seed 0 僅 `36/169` 且末輪跌至 `18.5 ± 12.8%`。

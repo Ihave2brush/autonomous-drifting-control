@@ -1,7 +1,7 @@
 {
-  "version": "1.0",
-  "freeze_date": "2026-11-29",
-  "description": "Unified data output and 9-metric evaluation schema shared across all controllers (LQR, Linear MPC, NMPC, RL) and experiments.",
+  "version": "1.1",
+  "freeze_date": "2026-12-02",
+  "description": "Unified data output and 9-metric evaluation schema shared across all controllers (LQR, Linear MPC, NMPC, RL) and experiments (Protocol v1.4: 30-col CSV with per-axle mu_scale_f/r, Option A strict terminal settling, 500 Hz substep checks, step-1 rate RMS, steady-state completeness, and solver convergence breakdown).",
   "timeseries_csv": {
     "encoding": "utf-8",
     "delimiter": ",",
@@ -29,11 +29,13 @@
       {"name": "alpha_r_rad", "unit": "rad", "type": "float", "description": "Rear tire slip angle"},
       {"name": "Fy_f_N", "unit": "N", "type": "float", "description": "Front axle lateral force in tire frame"},
       {"name": "Fy_r_N", "unit": "N", "type": "float", "description": "Rear axle lateral force in tire frame"},
-      {"name": "Fy_r_cap_N", "unit": "N", "type": "float", "description": "Smooth rear friction circle lateral capacity"},
-      {"name": "mu_scale", "unit": "1", "type": "float", "description": "Instantaneous road friction multiplier relative to nominal"},
+      {"name": "Fy_r_cap_N", "unit": "N", "type": "float", "description": "Floor-regularized rear friction circle lateral capacity"},
+      {"name": "mu_scale", "unit": "1", "type": "float", "description": "Effective minimum road friction multiplier min(mu_scale_f, mu_scale_r)"},
+      {"name": "mu_scale_f", "unit": "1", "type": "float", "description": "Instantaneous front-axle road friction multiplier relative to nominal"},
+      {"name": "mu_scale_r", "unit": "1", "type": "float", "description": "Instantaneous rear-axle road friction multiplier relative to nominal"},
       {"name": "alpha_f_out_of_domain", "unit": "bool", "type": "int", "description": "1 if |alpha_f| > 0.3239 rad (18.56 deg), else 0"},
       {"name": "alpha_r_out_of_domain", "unit": "bool", "type": "int", "description": "1 if |alpha_r| > 0.3239 rad (18.56 deg), else 0"},
-      {"name": "solver_status", "unit": "code", "type": "int", "description": "0=ok, 1=max_iter_feasible, -1=infeasible_fallback"},
+      {"name": "solver_status", "unit": "code", "type": "int", "description": "0=strict_converged, 1=usable_maxiter_or_prior_iter, -1=infeasible_fallback"},
       {"name": "step_compute_ms", "unit": "ms", "type": "float", "description": "Controller wall-clock compute time for this step"}
     ]
   },
@@ -57,7 +59,10 @@
         "e_r_max_abs_m": "float (peak |e_r| over full run [m])",
         "e_r_ss_max_abs_m": "float (peak |e_r| over steady-state window [m])",
         "e_chi_rmse_deg": "float (steady-state window RMSE of course angle error [deg])",
-        "e_chi_max_abs_deg": "float (peak |e_chi| over full run [deg])"
+        "e_chi_max_abs_deg": "float (peak |e_chi| over full run [deg])",
+        "ss_window_complete": "bool (true iff survived AND full [5.0, 20.0] s steady-state window completed)",
+        "ss_window_actual_s": "float[2] (actual [t_start, t_end] of steady-state RMSE samples)",
+        "ss_sample_count": "int (number of 50 Hz samples in actual steady-state window)"
       },
       "2_attitude_and_speed_tracking": {
         "beta_rmse_deg": "float (steady-state window RMSE of beta - beta* [deg])",
@@ -68,11 +73,17 @@
         "V_max_abs_err_m_s": "float (peak |V - V*| over full run [m/s])"
       },
       "3_recovery_and_survival": {
-        "survived": "bool (true if no termination limit violated)",
-        "recovered": "bool (true if survived AND entered recovery_band for >= hold_s continuously)",
-        "T_rec_s": "float or null (recovery settling time [s]; null if not recovered)",
+        "survived": "bool (true iff no termination limit violated at any 500 Hz substep or 50 Hz sample)",
+        "recovered": "bool (Option A strict terminal settling: true iff survived AND continuous terminal in-band hold through t=T_sim >= 1.5 s)",
+        "T_rec_s": "float or null (entry time of terminal >=1.5 s settled window relative to t_ref [s]; null if not recovered)",
+        "first_hold_1_5s_s": "float or null (earliest >=1.5 s continuous in-band window entry time relative to t_ref [s], regardless of later exit)",
+        "in_band_at_end": "bool (true iff all 4 path-attitude tolerances hold at terminal t=T_sim)",
+        "last_exit_time_s": "float or null (last timestamp of inside->outside transition after t_ref [s]; null if never exited after entering)",
+        "final_in_band_duration_s": "float (duration of final contiguous in-band stretch ending at t=T_sim [s]; 0 if out of band at end)",
         "terminated_early": "bool",
-        "termination_reason": "string (none | beta_exceeded | e_r_exceeded | vx_too_low | nonfinite)",
+        "substep_terminated": "bool (true if termination triggered on an inter-sample 500 Hz substep)",
+        "termination_reason": "string (none | beta_exceeded | e_r_exceeded | vx_too_low | nonfinite | solver_failure)",
+        "termination_status": "string (completed | spinout_beta | off_track_er | stall_vx | nonfinite | solver_failure)",
         "termination_time_s": "float or null"
       },
       "4_roa_summary": {
@@ -98,6 +109,11 @@
         "Fx_r_sat_ratio": "float (fraction of steps at rear drive magnitude limit [0,1])",
         "delta_rate_sat_ratio": "float (fraction of steps at steering rate limit [0,1])",
         "Fx_r_rate_sat_ratio": "float (fraction of steps at rear force rate limit [0,1])",
+        "solver_usable_steps": "int (control steps producing a usable solver output, status >= 0)",
+        "solver_strict_converged_steps": "int (control steps where inner QP reached strict convergence tolerances, status == 0)",
+        "solver_feasible_maxiter_steps": "int (control steps where inner QP stopped at max_iter with feasible iterate, status == 1)",
+        "solver_sqp_retry_steps": "int (NMPC control steps triggering LM-regularized SQP retry)",
+        "solver_sqp_kept_prior_steps": "int (NMPC control steps keeping an earlier feasible SQP iterate after a later QP failed)",
         "solver_infeasible_steps": "int",
         "solver_fallback_steps": "int",
         "solver_success_rate_pct": "float"

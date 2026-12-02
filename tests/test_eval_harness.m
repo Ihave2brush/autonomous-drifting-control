@@ -226,14 +226,30 @@ verifyTrue(testCase, m_a.recovery_and_survival.survived);
 verifyTrue(testCase, m_a.recovery_and_survival.recovered);
 verifyEqual(testCase, m_a.recovery_and_survival.T_rec_s, 4.20, 'AbsTol', 1e-9);
 
-% Case B: Exact 1.50 s hold [2.00, 3.50] MUST be accepted
+% Case B1 (Option A strict settling): holds [2.00, 3.50] then exits at 3.52 s
+% -> first_hold_1_5s_s == 2.00, in_band_at_end == false, last_exit_time_s == 3.52,
+% -> recovered MUST be false!
 sim_b = make_synthetic_sim(20.0, 0.02, ref);
 sim_b.e_r(:) = 1.0;
 mask_exact = (sim_b.t >= 2.00 - 1e-9) & (sim_b.t <= 3.50 + 1e-9);
 sim_b.e_r(mask_exact) = 0.2;
 m_b = evaluate_run(sim_b, ref, p, proto);
-verifyTrue(testCase, m_b.recovery_and_survival.recovered);
-verifyEqual(testCase, m_b.recovery_and_survival.T_rec_s, 2.00, 'AbsTol', 1e-9);
+verifyTrue(testCase, m_b.recovery_and_survival.survived);
+verifyFalse(testCase, m_b.recovery_and_survival.recovered);
+verifyTrue(testCase, isnan(m_b.recovery_and_survival.T_rec_s));
+verifyEqual(testCase, m_b.recovery_and_survival.first_hold_1_5s_s, 2.00, 'AbsTol', 1e-9);
+verifyFalse(testCase, m_b.recovery_and_survival.in_band_at_end);
+verifyEqual(testCase, m_b.recovery_and_survival.last_exit_time_s, 3.52, 'AbsTol', 1e-9);
+
+% Case B2: Exact 1.50 s terminal hold [18.50, 20.00] MUST be accepted
+sim_b2 = make_synthetic_sim(20.0, 0.02, ref);
+sim_b2.e_r(:) = 1.0;
+sim_b2.e_r(sim_b2.t >= 18.50 - 1e-9) = 0.2;
+m_b2 = evaluate_run(sim_b2, ref, p, proto);
+verifyTrue(testCase, m_b2.recovery_and_survival.recovered);
+verifyTrue(testCase, m_b2.recovery_and_survival.in_band_at_end);
+verifyEqual(testCase, m_b2.recovery_and_survival.T_rec_s, 18.50, 'AbsTol', 1e-9);
+verifyEqual(testCase, m_b2.recovery_and_survival.final_in_band_duration_s, 1.50, 'AbsTol', 1e-9);
 
 % Case C: Single channel outside tolerance (|r - r*| = 0.085 > 0.08) blocks recovery
 sim_c = make_synthetic_sim(20.0, 0.02, ref);
@@ -434,13 +450,13 @@ verifyEqual(testCase, decoded.saturation_and_feasibility.solver_infeasible_steps
 verifyEqual(testCase, decoded.saturation_and_feasibility.solver_fallback_steps, 1);
 verifyEqual(testCase, decoded.compute_time.overrun_ratio_gt_Ts, 1 / 1000, 'AbsTol', 1e-12);
 
-% Verify CSV header matches ALL 28 columns of eval_schema.json in exact order
+% Verify CSV header matches ALL 30 columns of eval_schema.json (v1.1) in exact order
 fid = fopen(paths.csv_path, 'r');
 header_line = fgetl(fid);
 fclose(fid);
 csv_cols = strsplit(strtrim(header_line), ',');
 expected_cols = arrayfun(@(c) char(c.name), schema.timeseries_csv.columns, 'UniformOutput', false)';
-verifyEqual(testCase, numel(csv_cols), 28);
+verifyEqual(testCase, numel(csv_cols), 30);
 verifyEqual(testCase, csv_cols, expected_cols);
 
 % Verify all numeric CSV values are finite
@@ -492,6 +508,46 @@ verifyEqual(testCase, compute_roa_area_trapz(bg, rg, M_cor), 0.25, 'AbsTol', 1e-
 % Verify vector input matches matrix input
 v_edg = reshape(M_edg.', [], 1);
 verifyEqual(testCase, compute_roa_area_trapz(bg, rg, v_edg), 0.50, 'AbsTol', 1e-12);
+end
+
+% -------------------------------------------------------------------------
+% 10. Step-1 Rate RMS (#3) & Incomplete SS Window Flag (#8) & 500 Hz Substep (#9)
+% -------------------------------------------------------------------------
+function testStepOneRateAndIncompleteSSAndSubstep(testCase)
+p = testCase.TestData.params;
+proto = testCase.TestData.protocol;
+V_s = double(proto.skidpad.V_star);
+R_s = double(proto.skidpad.R_star);
+ref = struct('beta_star', deg2rad(-12.42), 'r_star', V_s / R_s, 'V_star', V_s, 'R_star', R_s);
+
+% (#3) Step-1 jump from u_init to constant u_1 MUST be reflected in rate RMS
+sim_r = make_synthetic_sim(2.0, 0.02, ref);
+sim_r.u_init = [deg2rad(-10.0); 4000.0];
+sim_r.delta_applied_rad(:) = deg2rad(-11.8); % -1.8 deg jump in 0.02 s => 90 deg/s on step 1, 0 thereafter
+sim_r.Fx_r_applied_N(:) = 4300.0;            % +300 N jump in 0.02 s => 15000 N/s on step 1, 0 thereafter
+m_r = evaluate_run(sim_r, ref, p, proto);
+verifyEqual(testCase, m_r.control_effort_and_smoothness.delta_rate_peak_abs_deg_s, 90.0, 'AbsTol', 1e-9);
+verifyEqual(testCase, m_r.control_effort_and_smoothness.delta_rate_rms_deg_s, 90.0 / sqrt(100), 'AbsTol', 1e-9);
+verifyEqual(testCase, m_r.control_effort_and_smoothness.Fx_r_rate_peak_abs_N_s, 15000.0, 'AbsTol', 1e-6);
+verifyEqual(testCase, m_r.control_effort_and_smoothness.Fx_r_rate_rms_N_s, 15000.0 / sqrt(100), 'AbsTol', 1e-6);
+
+% (#8) Early termination at t=11.0 s marks ss_window_complete == false
+sim_inc = make_synthetic_sim(11.0, 0.02, ref);
+sim_inc.terminated_early = true;
+sim_inc.termination_reason = 'e_r_exceeded';
+sim_inc.termination_time_s = 11.0;
+m_inc = evaluate_run(sim_inc, ref, p, proto);
+verifyFalse(testCase, m_inc.path_tracking.ss_window_complete);
+verifyEqual(testCase, m_inc.path_tracking.ss_window_actual_s, [5.0, 11.0], 'AbsTol', 1e-9);
+
+% (#9) 500 Hz substep termination triggers immediately inside RK4 substep
+ctrl_zero = @(x5, u_p, t, cs) deal([0.0; 1500.0], cs, struct('status', 0));
+x0_edge = [14.0; 0.0; 0.0; 5.99; -0.5]; % crosses e_r > 6.0 m on substep 1 (t=0.002 s < 0.02 s)
+sim_sub = run_closed_loop_sim(x0_edge, ctrl_zero, struct(), p, struct('T_sim', 1.0, 'u_init', [0; 1500]));
+verifyTrue(testCase, sim_sub.terminated_early);
+verifyTrue(testCase, sim_sub.substep_terminated);
+verifyLessThan(testCase, sim_sub.termination_time_s, 0.02);
+verifyEqual(testCase, sim_sub.termination_reason, 'e_r_exceeded');
 end
 
 % =========================================================================

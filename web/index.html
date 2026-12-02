@@ -34,30 +34,30 @@
           <span class="pill">D-segment 中型後驅房車 (1,750 kg)</span>
           <span class="pill">Option B MF52 235/45R18 輪胎</span>
           <span class="pill">基準工況 R* = 25 m, V* = 15.0 m/s</span>
-          <span class="pill">500 Hz RK4 / 50 Hz ZOH 統一評測</span>
-          <span class="pill pill-pass">63 / 63 自動化測試通過</span>
+          <span class="pill">500 Hz RK4 子步監控 / 50 Hz ZOH（Protocol v1.4）</span>
+          <span class="pill pill-pass">65 / 65 MATLAB ＋ 5 / 5 PPO 測試通過</span>
         </div>
 
         <div class="kpi-grid">
           <div class="kpi-card">
-            <div class="kpi-label">最大 2D 穩定恢復域 (NMPC)</div>
+            <div class="kpi-label">最大 2D 有限時間恢復域 (NMPC)</div>
             <div class="kpi-value" style="color:#009E73;">86.4%</div>
-            <div class="kpi-sub">146 / 169 點恢復 · B2 衝擊僅 1.74 s</div>
+            <div class="kpi-sub">146 / 169 點嚴格終點恢復（87 點域內）· B2 僅 1.74 s</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">零樣本跨半徑 &amp; 低 μ 唯一收斂</div>
-            <div class="kpi-value" style="color:#CC79A7;">20 / 20</div>
-            <div class="kpi-sub">RL-DR-Hist 跨 R=20/30 m · μ=0.85 僅 0.058 m</div>
+            <div class="kpi-label">常數 μ 失配唯一雙向收斂 (RL-DR-Hist)</div>
+            <div class="kpi-value" style="color:#CC79A7;">5 / 6</div>
+            <div class="kpi-sub">μ=0.85 達 0.329 m · μ=1.15 達 0.074 m · 跨半徑 18/20 (20/20 存活)</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">微秒級 CPU 推論速度</div>
-            <div class="kpi-value" style="color:#0072B2;">0.0072 ms</div>
-            <div class="kpi-sub">RL-DR-Hist 比 NMPC (1.91 ms) 快 265 倍</div>
+            <div class="kpi-label">桌面微秒級 CPU 推論速度 (17 案同組)</div>
+            <div class="kpi-value" style="color:#0072B2;">0.0070 ms</div>
+            <div class="kpi-sub">較 NMPC (2.30 ms) 快 329× · 較 LMPC (0.087 ms) 快 12.5×</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">雙平台機器精度對齊</div>
+            <div class="kpi-label">跨平台精度分離驗證</div>
             <div class="kpi-value" style="color:#E69F00;">10⁻¹³</div>
-            <div class="kpi-sub">PyTorch RTX 5090 (2.31e-13) · Simulink (6.66e-16)</div>
+            <div class="kpi-sub">f64: δ 2.8e-17 rad / Fx 9.1e-13 N · Simulink 1.44e-15</div>
           </div>
         </div>
       </div>
@@ -154,8 +154,8 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <h2>2. 互動式 2D 穩定吸引域（RoA）探索器 — Exp 5A（13×13 = 169 點）</h2>
-            <p class="section-desc">將滑鼠移到任一初始擾動格點 (Δβ₀, Δr₀)，即可同步對比四組控制器在該點是否成功恢復、整定時間 T_rec 與確切失效模式。</p>
+            <h2>2. 互動式 2D 有限時間恢復域（Exp 5A，13×13 = 169 點）</h2>
+            <p class="section-desc">嚴格終點整定（Protocol v1.4：全程通過 500 Hz 子步邊界，且至 t = 20 s 終點連續維持 ≥ 1.5 s 於路徑–姿態恢復帶內）。移至任一格點 (Δβ₀, Δr₀) 即時檢視四控制器結果。</p>
           </div>
           <div class="roa-colorbar-wrap">
             <span>快 0 s</span>
@@ -180,7 +180,7 @@
               <canvas class="roa-canvas" data-ctrl="NMPC" width="320" height="290"></canvas>
             </div>
             <div class="roa-panel">
-              <div class="roa-panel-title"><span class="dot" style="background:#CC79A7"></span>RL-DR-Hist：<strong>130 / 169 (76.9%)</strong></div>
+              <div class="roa-panel-title"><span class="dot" style="background:#CC79A7"></span>RL-DR-Hist：<strong>127 / 169 (75.1%)</strong></div>
               <canvas class="roa-canvas" data-ctrl="RL-DR-Hist" width="320" height="290"></canvas>
             </div>
           </div>
@@ -205,7 +205,7 @@
           </div>
           <div class="table-tabs" role="tablist">
             <button class="tab-btn active" data-tab="tab-t2">Table II｜四控制器總表</button>
-            <button class="tab-btn" data-tab="tab-t3">Table III｜RL 三組消融</button>
+            <button class="tab-btn" data-tab="tab-t3">Table III｜RL 2×2 消融</button>
             <button class="tab-btn" data-tab="tab-t4">Table IV｜跨半徑泛化</button>
             <button class="tab-btn" data-tab="tab-t1">Table I｜車體與輪胎規格</button>
           </div>
@@ -217,7 +217,7 @@
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>評估類別</th>
+                  <th>評估類別 (Protocol v1.4)</th>
                   <th>量化指標</th>
                   <th>LQR-5D</th>
                   <th>Linear MPC</th>
@@ -226,20 +226,22 @@
                 </tr>
               </thead>
               <tbody>
-                <tr><td>1. Exp 4A 名義穩態</td><td>最大穩態 e_r / e_β RMSE</td><td>0.0047 m / 0.0012°</td><td>0.0047 m / 0.0012°</td><td class="best">0.0048 m / 0.0012°</td><td>0.2183 m / 0.1283° (4/4)</td></tr>
-                <tr><td>2. Exp 4B 偏圓 ±3 m</td><td>T_rec (+3 m / -3 m)</td><td>2.74 / 3.46 s</td><td>2.74 / <span class="best">2.38 s</span></td><td><span class="best">2.70</span> / 2.40 s</td><td>5.18 / 2.56 s</td></tr>
-                <tr><td>3. Exp 5A 2D RoA</td><td>成功恢復點數 (比率 · 梯形面積 /144)</td><td>27/169 (16.0% · 22.75)</td><td>59/169 (34.9% · 50.25)</td><td class="best">146/169 (86.4% · 126.50)</td><td>130/169 (76.9% · 115.00)</td></tr>
-                <tr><td>4. Exp 5B-B1 自旋衝擊</td><td>T_rec / Max |e_r|</td><td>5.96 s / 5.56 m</td><td>5.20 s / 4.84 m</td><td><span class="best">4.58 s</span> / 4.03 m</td><td>6.56 s / <span class="best">3.30 m</span></td></tr>
-                <tr><td>4. Exp 5B-B2 打散衝擊</td><td>T_rec / Max |e_r|</td><td>8.30 s / 5.98 m</td><td>5.42 s / 2.02 m</td><td class="best">1.74 s / 0.99 m</td><td>8.48 s / 3.41 m</td></tr>
-                <tr><td>5. Exp 6A μ=0.70 (-30%)</td><td>穩態 e_r RMSE</td><td>3.340 m</td><td>3.563 m</td><td class="warn">出界失效 (t=3.2 s)</td><td class="best">1.020 m (存活最低)</td></tr>
-                <tr><td>5. Exp 6A μ=0.85 (-15%)</td><td>穩態 e_r RMSE</td><td>1.501 m</td><td>1.501 m</td><td>1.798 m</td><td class="best">0.058 m (主力四組唯一達標)</td></tr>
-                <tr><td>5. Exp 6A μ=1.15 (+15%)</td><td>穩態 e_r RMSE</td><td>1.317 m</td><td>1.317 m</td><td>1.273 m</td><td class="best">0.960 m</td></tr>
-                <tr><td>6. Exp 6B 濕滑斑塊</td><td>T_rec / Max |e_r|</td><td>5.08 s / 3.39 m</td><td class="best">5.06 s / 3.37 m</td><td>5.24 s / 3.56 m</td><td>7.04 s / 3.40 m</td></tr>
-                <tr><td>6. Exp 6C-2 純後軸降 μ</td><td>T_rec / Max |e_r|</td><td>3.02 s / 1.17 m</td><td>3.00 s / 1.16 m</td><td><span class="best">2.92 s</span> / 1.19 m</td><td>5.04 s / <span class="best">1.02 m</span></td></tr>
-                <tr><td>7. 平滑度 (4B +3 m)</td><td>轉向速率 / 驅動力變化率 RMS</td><td>3.93 °/s / 2.15 kN/s</td><td><span class="best">0.71 °/s</span> / 2.05 kN/s</td><td>31.01 °/s / 3.39 kN/s</td><td>1.07 °/s / <span class="best">1.77 kN/s</span></td></tr>
-                <tr><td>8. 飽和率與求解可行性</td><td>平均 δ / F_x,r 飽和 (17 案) · 無解數</td><td>1.20 / 3.06% · 0</td><td>0.05 / 2.86% · 0</td><td>0.09 / <span class="best">0.08%</span> · 0</td><td><span class="best">0.00%</span> / 3.43% · 0</td></tr>
-                <tr><td>9. 單步 CPU 耗時</td><td>Mean / P95 / Max (Ryzen 9 9950X)</td><td class="best">0.0015 / 0.0020 / 0.19 ms</td><td>0.321 / 0.678 / 4.20 ms</td><td>1.911 / 4.406 / 51.76 ms</td><td>0.0072 / 0.0080 / 0.09 ms</td></tr>
-                <tr><td>9. 離線訓練成本</td><td>RTX 5090 (4,096 平行環境 · 獨立驗證選模)</td><td>無</td><td>無</td><td>無 (離線 Symbolic)</td><td>1,966 萬步 (230.4 s / 種子)</td></tr>
+                <tr><td>1. Exp 4A 名義穩態</td><td>最大穩態 e_r / e_β RMSE</td><td>0.0047 m / 0.0012°</td><td>0.0047 m / 0.0012°</td><td class="best">0.0048 m / 0.0012°</td><td>0.1353 m / 0.0371° (4/4)</td></tr>
+                <tr><td>2. Exp 4B 偏圓 ±3 m</td><td>T_rec (+3 m / -3 m)</td><td>2.74 / 3.46 s</td><td>2.74 / <span class="best">2.38 s</span></td><td><span class="best">2.70</span> / 2.40 s</td><td>6.54 / 6.18 s</td></tr>
+                <tr><td>3. Exp 5A 2D 恢復域</td><td>嚴格終點恢復點數（域內 / 外插 · 面積 /144）</td><td>27/169 (21/6 · 22.75)</td><td>59/169 (31/28 · 50.25)</td><td class="best">146/169 (87/59 · 126.50)</td><td>127/169 (74/53 · 113.50)</td></tr>
+                <tr><td>4. Exp 5B-B1 自旋衝擊</td><td>T_rec / Max |e_r|</td><td>5.96 s / 5.56 m</td><td>5.20 s / 4.84 m</td><td><span class="best">4.58 s</span> / 4.03 m</td><td>10.36 s / <span class="best">3.72 m</span></td></tr>
+                <tr><td>4. Exp 5B-B2 打散衝擊</td><td>T_rec / Max |e_r|</td><td>8.30 s / 5.98 m</td><td>5.42 s / 2.02 m</td><td class="best">1.74 s / 0.99 m</td><td>12.08 s / 2.68 m</td></tr>
+                <tr><td>5. Exp 6A μ=0.70 (-30%)</td><td>穩態 e_r / V RMSE</td><td>3.340 m / 1.74 m/s</td><td>3.563 m / 1.69 m/s</td><td class="warn">出界退出 (t=3.19 s)</td><td class="best">1.050 m / 2.47 m/s (存活最低)</td></tr>
+                <tr><td>5. Exp 6A μ=0.85 (-15%)</td><td>穩態 e_r / V RMSE</td><td>1.501 m / 0.84 m/s</td><td>1.501 m / 0.84 m/s</td><td>1.798 m / 0.76 m/s</td><td class="best">0.329 m / 1.30 m/s (唯一收斂)</td></tr>
+                <tr><td>5. Exp 6A μ=1.15 (+15%)</td><td>穩態 e_r / V RMSE</td><td>1.317 m / 0.74 m/s</td><td>1.317 m / 0.74 m/s</td><td>1.273 m / 0.74 m/s</td><td class="best">0.074 m / 1.16 m/s (唯一收斂)</td></tr>
+                <tr><td>6. Exp 6B 濕滑斑塊</td><td>T_rec / Max |e_r|</td><td>5.08 s / 3.39 m</td><td class="best">5.06 s / 3.37 m</td><td>5.24 s / 3.56 m</td><td>11.02 s / 3.45 m</td></tr>
+                <tr><td>6. Exp 6C-2 純後軸降 μ</td><td>T_rec / Max |e_r|</td><td>3.02 s / 1.17 m</td><td>3.00 s / 1.16 m</td><td><span class="best">2.92 s</span> / 1.19 m</td><td>4.80 s / <span class="best">1.12 m</span></td></tr>
+                <tr><td>7. 平滑度 (4B +3 m, 含 u₀)</td><td>轉向速率 / 驅動力變化率 RMS</td><td>4.85 °/s / 2.20 kN/s</td><td>1.88 °/s / 2.11 kN/s</td><td>31.10 °/s / 3.42 kN/s</td><td class="best">1.73 °/s / 1.30 kN/s</td></tr>
+                <tr><td>7. 平滑度 (5B-B1, 含 u₀)</td><td>轉向速率 / 驅動力變化率 RMS</td><td>24.39 °/s / 3.02 kN/s</td><td>20.19 °/s / 2.88 kN/s</td><td>31.19 °/s / 4.27 kN/s</td><td class="best">12.32 °/s / 2.72 kN/s</td></tr>
+                <tr><td>8. 飽和率與求解狀態</td><td>17 案 δ / F_x,r 飽和 · 嚴格收斂 / MaxIter / 備援</td><td>1.20 / 3.06% · 100% / 0 / 0</td><td>0.05 / 2.86% · 100.00% / 4 / 0</td><td>0.09 / <span class="best">0.08%</span> · 99.99% / 20 / 0</td><td><span class="best">0.04%</span> / 2.85% · 100% / 0 / 0</td></tr>
+                <tr><td>9. 17 案同組 CPU 耗時</td><td>Mean / P95 (Ryzen 9 9950X)</td><td class="best">0.0016 / 0.0020 ms</td><td>0.0872 / 0.6110 ms</td><td>2.300 / 5.988 ms (0% 超時)</td><td>0.0070 / 0.0080 ms</td></tr>
+                <tr><td>9. 186 案全套 CPU 耗時</td><td>Mean / P95 / Max (超時 &gt;20 ms)</td><td class="best">0.0015 / 0.0020 / 0.198 ms</td><td>0.339 / 0.717 / 4.311 ms</td><td>2.016 / 4.622 / 21.14 ms (0.001%)</td><td>0.0071 / 0.0080 / 0.046 ms</td></tr>
+                <tr><td>9. 離線訓練成本</td><td>RTX 5090 (4,096 環境 · 獨立驗證選模)</td><td>無</td><td>無</td><td>無 (離線 Symbolic)</td><td>1,966 萬步 (261.3 ± 10.3 s / 種子)</td></tr>
               </tbody>
             </table>
           </div>
@@ -251,24 +253,26 @@
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>消融指標（RTX 5090 × 3 種子 · 161 點獨立驗證選模）</th>
+                  <th>2×2 消融指標（RTX 5090 × 3 種子 · 161 點獨立驗證選模 · Protocol v1.4）</th>
                   <th>RL-Base（固定 μ, K=1）</th>
-                  <th>RL-DR（隨機 μ, K=1 無歷史）</th>
-                  <th>RL-DR-Hist（隨機 μ, K=6 主戰）</th>
+                  <th>RL-Hist（固定 μ, K=6）</th>
+                  <th>RL-DR（隨機 μ, K=1）</th>
+                  <th>RL-DR-Hist（隨機 μ, K=6）</th>
                 </tr>
               </thead>
               <tbody>
-                <tr><td>觀測維度 / 歷史步數</td><td>9D (K=1)</td><td>9D (K=1)</td><td class="best">54D (K=6 步歷史)</td></tr>
-                <tr><td>單種子訓練時間 (19.66M 步)</td><td>229.6 ± 0.4 s</td><td>230.8 ± 0.6 s</td><td>230.4 ± 0.4 s</td></tr>
-                <tr><td>3 種子獨立驗證 RoA (144 點)</td><td>37.0 ± 27.7%</td><td>37.3 ± 11.3%</td><td class="best">78.9 ± 1.4%</td></tr>
-                <tr><td>3 種子單盲 2D RoA (末輪未選模)</td><td>34.9 ± 26.1% (34.9%)</td><td class="warn">35.7 ± 10.3% (末輪跌至 18.5%)</td><td class="best">75.5 ± 1.2% (末輪 75.1%)</td></tr>
-                <tr><td>驗證選中種子 MATLAB RoA</td><td>71 / 169 (42.0%)</td><td class="warn">36 / 169 (21.3%)</td><td class="best">130 / 169 (76.9%)</td></tr>
-                <tr><td>Exp 4A 最大穩態 e_r / e_β</td><td>0.335 m / 0.06°</td><td class="warn">0.630 m / 0.66°</td><td class="best">0.218 m / 0.13°</td></tr>
-                <tr><td>Exp 5B 中段衝擊恢復</td><td>2 / 2</td><td class="warn">0 / 2</td><td class="best">2 / 2</td></tr>
-                <tr><td>Exp 6A 恢復數 / μ=0.85 e_r</td><td>2/6 (0.489 m)</td><td>3/6 (0.305 m)</td><td class="best">4/6 (0.058 m)</td></tr>
-                <tr><td>Exp 6B 斑塊 / Exp 6C 坑洞</td><td>Pass / 2/2</td><td class="warn">Fail / 2/2</td><td class="best">Pass / 2/2</td></tr>
-                <tr><td>平均 δ / F_x,r 飽和率</td><td>0.08% / 4.73%</td><td>0.21% / 13.30%</td><td class="best">0.00% / 3.43%</td></tr>
-                <tr><td>PyTorch↔MATLAB / Simulink 誤差</td><td>4.5e-13 / —</td><td>9.1e-13 / —</td><td class="best">4.5e-13 / 6.66e-16</td></tr>
+                <tr><td>觀測維度 / 歷史步數</td><td>9D (K=1)</td><td>54D (K=6)</td><td>9D (K=1)</td><td class="best">54D (K=6 步歷史)</td></tr>
+                <tr><td>單種子訓練時間 (19.66M 步)</td><td>240.5 ± 0.5 s</td><td>256.0 ± 5.7 s</td><td>262.2 ± 2.0 s</td><td>261.3 ± 10.3 s</td></tr>
+                <tr><td>3 種子獨立驗證 2D 恢復 (144 點)</td><td>49.5 ± 35.0%</td><td class="best">79.6 ± 2.3%</td><td class="warn">0.5 ± 0.7%</td><td>79.2 ± 1.0%</td></tr>
+                <tr><td>3 種子單盲 Exp 5A (末輪未選模)</td><td>47.3 ± 33.5% (47.3%)</td><td>75.3 ± 1.7% (<span class="best">76.1%</span>)</td><td class="warn">0.6 ± 0.8% (2.2%)</td><td class="best">75.7 ± 1.7% (75.7%)</td></tr>
+                <tr><td>驗證選中種子 MATLAB 5A (域內點數)</td><td>118/169 (31)</td><td>124/169 (44)</td><td class="warn">3/169 (0)</td><td class="best">127/169 (74)</td></tr>
+                <tr><td>Exp 4A 最大穩態 e_r / e_β</td><td>0.122 m / 0.16°</td><td class="best">0.042 m / 0.05°</td><td class="warn">0.739 m / 0.40°</td><td>0.135 m / 0.04°</td></tr>
+                <tr><td>Exp 5B 中段衝擊恢復</td><td>2 / 2</td><td>2 / 2</td><td class="warn">0 / 2</td><td class="best">2 / 2</td></tr>
+                <tr><td>Exp 6A 恢復數 / μ=0.85 e_r (V RMSE)</td><td>2/6 / 1.36 m (0.96)</td><td>3/6 / 0.81 m (1.12)</td><td>2/6 / 1.79 m (0.77)</td><td class="best">5/6 / 0.33 m (1.30)</td></tr>
+                <tr><td>Exp 6B 斑塊 / Exp 6C 坑洞</td><td class="warn">Fail / 2/2</td><td>Pass / 2/2</td><td class="warn">Fail / 0/2</td><td class="best">Pass / 2/2</td></tr>
+                <tr><td>PyTorch↔MATLAB f64 (δ rad / F_x N)</td><td>5.6e-17 / 1.8e-12</td><td>5.6e-17 / 9.1e-13</td><td>2.8e-17 / 9.1e-13</td><td class="best">2.8e-17 / 9.1e-13</td></tr>
+                <tr><td>PyTorch↔MATLAB f32 (δ rad / F_x N)</td><td>7.5e-09 / 3.7e-05</td><td>5.1e-09 / 5.6e-05</td><td>4.6e-09 / 4.5e-05</td><td class="best">5.4e-09 / 3.3e-05</td></tr>
+                <tr><td>Simulink 8D 閉迴路對齊誤差</td><td>—</td><td>—</td><td>—</td><td class="best">1.44e-15</td></tr>
               </tbody>
             </table>
           </div>
@@ -282,7 +286,7 @@
                 <tr>
                   <th>目標半徑 / 車速</th>
                   <th>控制器</th>
-                  <th>總通關 (10 案)</th>
+                  <th>嚴格整定 (存活 / 10)</th>
                   <th>4A 最大 e_r</th>
                   <th>4B +3 / -3 m T_rec</th>
                   <th>5B B1 / B2 T_rec (Max |e_r|)</th>
@@ -291,14 +295,14 @@
                 </tr>
               </thead>
               <tbody>
-                <tr><td rowspan="4"><strong>R* = 20 m</strong><br>V* = 13.42 m/s<br>β* = -11.21°</td><td>LQR-5D</td><td class="warn">8 / 10</td><td>0.0031 m</td><td>2.72 / 2.36 s</td><td class="warn">Fail / Fail (4.70 / 4.20 m)</td><td>4.88 s (3.09 m)</td><td>2.82 s (1.12 m)</td></tr>
-                <tr><td>Linear MPC</td><td class="best">10 / 10</td><td>0.0031 m</td><td>2.72 / 2.38 s</td><td>4.84 / 5.10 s (3.92 / 1.75 m)</td><td>4.86 s (3.08 m)</td><td>2.78 s (1.10 m)</td></tr>
-                <tr><td>NMPC</td><td class="best">10 / 10</td><td>0.0032 m</td><td><span class="best">2.48</span> / 2.42 s</td><td class="best">3.98 / 1.82 s (3.36 / 0.79 m)</td><td><span class="best">4.70 s</span> (3.24 m)</td><td><span class="best">2.70 s</span> (1.13 m)</td></tr>
-                <tr><td><strong>RL-DR-Hist (Zero-Shot)</strong></td><td class="best">10 / 10</td><td>0.1809 m</td><td>4.86 / 2.48 s</td><td>6.86 / 8.00 s (3.80 / 3.73 m)</td><td>6.72 s (3.12 m)</td><td>4.48 s (<span class="best">1.01 m</span>)</td></tr>
-                <tr><td rowspan="4"><strong>R* = 30 m</strong><br>V* = 16.43 m/s<br>β* = -13.24°</td><td>LQR-5D</td><td class="warn">8 / 10</td><td>0.0062 m</td><td>2.70 / 2.40 s</td><td class="warn">Fail / Fail (6.02 / 6.02 m)</td><td>5.24 s (3.65 m)</td><td>3.22 s (1.23 m)</td></tr>
-                <tr><td>Linear MPC</td><td class="best">10 / 10</td><td>0.0062 m</td><td>2.70 / 2.36 s</td><td>5.48 / 5.82 s (5.68 / 2.28 m)</td><td><span class="best">5.20 s</span> (3.62 m)</td><td>3.18 s (1.21 m)</td></tr>
-                <tr><td>NMPC</td><td class="best">10 / 10</td><td>0.0061 m</td><td>3.14 / 2.36 s</td><td><span class="best">4.84 / 1.66 s</span> (4.66 / <span class="best">1.04 m</span>)</td><td>5.40 s (3.85 m)</td><td><span class="best">3.10 s</span> (1.25 m)</td></tr>
-                <tr><td><strong>RL-DR-Hist (Zero-Shot)</strong></td><td class="best">10 / 10</td><td>0.2536 m</td><td>5.56 / 2.66 s</td><td>7.00 / 8.86 s (<span class="best">3.98 m</span> / 2.88 m)</td><td>7.48 s (<span class="best">3.58 m</span>)</td><td>5.58 s (<span class="best">1.04 m</span>)</td></tr>
+                <tr><td rowspan="4"><strong>R* = 20 m</strong><br>V* = 13.42 m/s<br>β* = -11.21°</td><td>LQR-5D</td><td class="warn">8 / 10 (10/10)</td><td>0.0031 m</td><td>2.72 / 2.36 s</td><td class="warn">Fail / Fail (4.70 / 4.20 m)</td><td>4.88 s (3.09 m)</td><td>2.82 s (1.12 m)</td></tr>
+                <tr><td>Linear MPC</td><td class="best">10 / 10 (10/10)</td><td>0.0031 m</td><td>2.72 / 2.38 s</td><td>4.84 / 5.10 s (3.92 / 1.75 m)</td><td>4.86 s (3.08 m)</td><td>2.78 s (1.10 m)</td></tr>
+                <tr><td>NMPC</td><td class="best">10 / 10 (10/10)</td><td>0.0032 m</td><td><span class="best">2.48</span> / 2.42 s</td><td class="best">3.98 / 1.82 s (3.36 / 0.79 m)</td><td><span class="best">4.70 s</span> (3.24 m)</td><td><span class="best">2.70 s</span> (1.13 m)</td></tr>
+                <tr><td><strong>RL-DR-Hist (凍結權重)</strong></td><td class="best">10 / 10 (10/10)</td><td>0.0951 m</td><td>5.56 / 2.52 s</td><td>6.86 / 8.84 s (<span class="best">3.01</span> / 2.92 m)</td><td>7.68 s (3.18 m)</td><td>4.12 s (<span class="best">1.07 m</span>)</td></tr>
+                <tr><td rowspan="4"><strong>R* = 30 m</strong><br>V* = 16.43 m/s<br>β* = -13.24°</td><td>LQR-5D</td><td class="warn">8 / 10 (8/10)</td><td>0.0062 m</td><td>2.70 / 2.40 s</td><td class="warn">Fail / Fail (6.00 / 6.00 m)</td><td>5.24 s (3.65 m)</td><td>3.22 s (1.23 m)</td></tr>
+                <tr><td>Linear MPC</td><td class="best">10 / 10 (10/10)</td><td>0.0062 m</td><td>2.70 / 2.36 s</td><td>5.48 / 5.82 s (5.68 / 2.28 m)</td><td><span class="best">5.20 s</span> (3.62 m)</td><td>3.18 s (1.21 m)</td></tr>
+                <tr><td>NMPC</td><td class="best">10 / 10 (10/10)</td><td>0.0061 m</td><td>3.14 / 2.36 s</td><td class="best">4.84 / 1.66 s (4.66 / 1.04 m)</td><td>5.40 s (3.85 m)</td><td><span class="best">3.10 s</span> (1.25 m)</td></tr>
+                <tr><td><strong>RL-DR-Hist (凍結權重)</strong></td><td>8 / 10 (10/10 存活)</td><td>0.1821 m</td><td>9.94 / 7.12 s</td><td>未整定 / 13.34 s (<span class="best">4.38</span> / 2.44 m)</td><td>未整定 (3.71 m)</td><td>10.26 s (<span class="best">1.19 m</span>)</td></tr>
               </tbody>
             </table>
           </div>
@@ -387,24 +391,24 @@
           </article>
 
           <article class="fig-card">
-            <img src="assets/fig5_all_roa.png" alt="Fig. 5 All 4 Controllers RoA" loading="lazy" data-caption="Fig. 5 — 四控制器 2D RoA 穩定恢復域擴張熱圖（27 → 59 → 130 → 146 / 169）" />
+            <img src="assets/fig5_all_roa.png" alt="Fig. 5 All 4 Controllers 2D Recovery Domain" loading="lazy" data-caption="Fig. 5 — 四控制器 2D 有限時間恢復域擴張熱圖（27 → 59 → 127 → 146 / 169，含 |α_r|>18.56° 外插標記）" />
             <div class="fig-body">
-              <h4>Fig. 5｜四控制器 2D RoA 穩定域</h4>
-              <p>直觀呈現四階層穩定恢復範圍逐層擴張：LQR-5D (16%) → Linear MPC (35%) → RL-DR-Hist (77%) → NMPC (86%)。</p>
+              <h4>Fig. 5｜四控制器 2D 有限時間恢復域</h4>
+              <p>直觀呈現四階層擴張：LQR-5D (16%) → Linear MPC (35%) → RL-DR-Hist (75%) → NMPC (86%)，並以白點透明標示後輪側偏角外插點。</p>
               <div class="fig-actions">
-                <button class="btn btn-sm zoom-btn" data-src="assets/fig5_all_roa.png" data-cap="Fig. 5｜四控制器 2D RoA 熱圖與失效分類">放大檢視</button>
+                <button class="btn btn-sm zoom-btn" data-src="assets/fig5_all_roa.png" data-cap="Fig. 5｜四控制器 2D 有限時間恢復域熱圖與失效分類">放大檢視</button>
                 <a class="btn btn-sm" href="assets/fig5_all_roa.pdf" target="_blank">向量 PDF</a>
               </div>
             </div>
           </article>
 
           <article class="fig-card">
-            <img src="assets/fig6_robustness.png" alt="Fig. 6 Friction Robustness" loading="lazy" data-caption="Fig. 6 — Exp 6A/6B/6C 路面摩擦失配與純後軸坑洞強健性對比" />
+            <img src="assets/fig6_robustness.png" alt="Fig. 6 Friction Robustness" loading="lazy" data-caption="Fig. 6 — Exp 6A/6B/6C 路面摩擦失配與純後軸失抓強健性對比" />
             <div class="fig-body">
-              <h4>Fig. 6｜未知摩擦失配與坑洞強健性</h4>
-              <p>呈現固定模型 NMPC 於 μ=0.70 出界失效、而 RL-DR-Hist 於 μ=0.85 成為主力四組中唯一達標收斂（0.058 m）之關鍵權衡。</p>
+              <h4>Fig. 6｜未知摩擦失配與分軸失抓強健性</h4>
+              <p>呈現固定模型 NMPC 於 μ=0.70 出界退出、而 RL-DR-Hist 於 μ=0.85 (0.329 m) 與 μ=1.15 (0.074 m) 雙向達標收斂之關鍵權衡。</p>
               <div class="fig-actions">
-                <button class="btn btn-sm zoom-btn" data-src="assets/fig6_robustness.png" data-cap="Fig. 6｜未知路面摩擦失配與後軸坑洞強健性對比">放大檢視</button>
+                <button class="btn btn-sm zoom-btn" data-src="assets/fig6_robustness.png" data-cap="Fig. 6｜未知路面摩擦失配與後軸失抓強健性對比">放大檢視</button>
                 <a class="btn btn-sm" href="assets/fig6_robustness.pdf" target="_blank">向量 PDF</a>
               </div>
             </div>
@@ -424,16 +428,16 @@
         </div>
         <div class="findings-grid">
           <div class="finding-card accent-teal">
-            <h3>NMPC — 已知模型下的精度與穩定域王者</h3>
-            <p>沿預測軌跡即時更新解析變分 RK4 Jacobian，將 2D RoA 推至 <strong>86.4% (146/169)</strong>、打散衝擊僅 <strong>1.74 s</strong> 救回、穩態誤差趨近零；但單步耗時最高（P95 4.41 ms），且高度依賴名義摩擦參數（μ = 0.70 時出界）。</p>
+            <h3>NMPC — 已知模型下的精度與恢復域王者</h3>
+            <p>沿預測軌跡即時更新解析變分 RK4 Jacobian，將 2D 有限時間恢復域推至 <strong>86.4% (146/169，87 點域內)</strong>、B2 衝擊僅 <strong>1.74 s</strong> 救回、穩態誤差趨近零；但單步桌面耗時最高（17 案 2.30 ms，186 案 Max 21.14 ms 超過 20 ms 週期），且高度依賴名義摩擦參數（μ = 0.70 時於 3.19 s 出界）。</p>
           </div>
           <div class="finding-card accent-rose">
-            <h3>RL-DR-Hist — 未知路面與超低延遲的破局者</h3>
-            <p>結合 Domain Randomization 與 <strong>6 步歷史觀測</strong>（缺一不可），於未知低 μ 全面領先模型式方法（μ = 0.85 唯一收斂 <strong>0.058 m</strong>），並以 <strong>0.0072 ms</strong> 推論速度達成 <strong>20/20 零樣本跨半徑通關</strong>與 <strong>0% 轉向飽和</strong>。</p>
+            <h3>RL-DR-Hist — 未知路面與低算力平滑操控優勢</h3>
+            <p>2×2 消融證實 Domain Randomization 結合 <strong>6 步歷史窗</strong>缺一不可：常數 μ 失配下取得 <strong>5/6 收斂</strong>（μ = 0.85 達 <strong>0.329 m</strong>、μ = 1.15 達 <strong>0.074 m</strong>，均伴隨物理車速自適應），並具全場最柔和轉向（4B 1.73°/s、5B-B1 12.32°/s）與 <strong>0.0070 ms</strong> 桌面推論速度；跨半徑給定平衡參考下達 <strong>18/20 嚴格整定（20/20 存活）</strong>。</p>
           </div>
           <div class="finding-card accent-amber">
-            <h3>Linear MPC — 輕量部署與平滑控制甜蜜點</h3>
-            <p>與 LQR-5D 共用完全相同權重，僅靠顯式約束預測避免方向盤撞飽和，即讓 RoA 翻倍（16.0% → 34.9%）、偏圓回歸平滑度提升最高 82%、跨半徑 20/20 全數通關，且單步僅 <strong>0.32 ms</strong>。</p>
+            <h3>Linear MPC — 顯式約束因果對照與務實中階基準</h3>
+            <p>無約束消融實驗實證（27 → 59 / 169）全部 +32 點增益純粹來自顯式致動器約束；跨半徑給定平衡參考達成 <strong>20/20</strong> 通關，且 17 案同組單步平均僅 <strong>0.087 ms</strong>（186 案全套 0.339 ms）。</p>
           </div>
         </div>
       </div>

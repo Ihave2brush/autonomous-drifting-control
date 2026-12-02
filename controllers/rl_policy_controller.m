@@ -161,14 +161,14 @@ if exist(p_str, 'file') == 2
     policy_path = p_str;
     return;
 end
-cand_mat = fullfile(root, 'results', 'exp07_rl', 'policies', sprintf('%s_policy.mat', p_str));
-if exist(cand_mat, 'file') == 2
-    policy_path = cand_mat;
-    return;
-end
 cand_json = fullfile(root, 'results', 'exp07_rl', 'policies', sprintf('%s_policy.json', p_str));
 if exist(cand_json, 'file') == 2
     policy_path = cand_json;
+    return;
+end
+cand_mat = fullfile(root, 'results', 'exp07_rl', 'policies', sprintf('%s_policy.mat', p_str));
+if exist(cand_mat, 'file') == 2
+    policy_path = cand_mat;
     return;
 end
 error('rl_policy_controller:PolicyNotFound', ...

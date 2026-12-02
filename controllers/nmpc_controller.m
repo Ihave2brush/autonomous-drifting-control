@@ -172,9 +172,15 @@ U_star_mat = repmat(u_star, 1, N_p);
 U_star_vec = U_star_mat(:);
 
 % QP solver options (25 ADMM iters before immediate Mehrotra IPM completion
-% preserves <1e-9 constraint accuracy while cutting active-bound latency)
+% preserves <1e-9 constraint accuracy while cutting active-bound latency).
+% Preserve caller-specified qp_opts.solver_backend (e.g. 'mathworks_toolbox'
+% for Exp 9 quadprog inner-QP audit) instead of unconditionally overwriting.
 qp_opts = get_opt(opts, 'qp_opts', struct());
-qp_opts.solver_backend = 'base_matlab';
+if ~isfield(qp_opts, 'solver_backend') || isempty(qp_opts.solver_backend)
+    qp_opts.solver_backend = 'base_matlab';
+else
+    qp_opts.solver_backend = lower(char(qp_opts.solver_backend));
+end
 if ~isfield(qp_opts, 'eps_abs'), qp_opts.eps_abs = 1e-6; end
 if ~isfield(qp_opts, 'eps_rel'), qp_opts.eps_rel = 1e-8; end
 if ~isfield(qp_opts, 'max_iter'), qp_opts.max_iter = 25; end
@@ -184,6 +190,7 @@ if ~isfield(qp_opts, 'polish'), qp_opts.polish = true; end
 cfg = struct();
 cfg.controller_id = 'NMPC';
 cfg.solver_backend = backend;
+cfg.qp_solver_backend = qp_opts.solver_backend;
 cfg.N_p = N_p;
 cfg.Ts = Ts;
 cfg.R_star = R_star;
@@ -330,8 +337,15 @@ end
 % -------------------------------------------------------------------------
 sqp_iters = 0;
 qp_iters_total = 0;
+qp_calls_total = 0;
+qp_strict_converged_calls = 0;
+qp_feasible_maxiter_calls = 0;
+qp_failed_calls = 0;
+sqp_retry_count = 0;
 last_qp_status = 0;
+last_accepted_qp_status = -1;
 last_qp_viol = 0.0;
+last_qp_backend = cfg.qp_solver_backend;
 last_y = y_warm;
 defect_norm = 0.0;
 step_norm = 0.0;
@@ -345,6 +359,7 @@ for it = 1:n_sqp_max
     defect_norm = d_norm;
 
     if ~ok_lin
+        sqp_retry_count = sqp_retry_count + 1;
         [X_bar, U_bar, J_bar] = rollout_lqr_candidate(x0, u_prev_feas, cfg);
         lm_reg = min(cfg.lm_max, max(1e-2, 10.0 * lm_reg));
         [H, f_vec, d_norm, ok_lin] = assemble_condensed_qp(x0, X_bar, U_bar, lm_reg, cfg);
@@ -358,27 +373,50 @@ for it = 1:n_sqp_max
     %    singular KKT systems on extreme deep-spinout trajectories
     H = regularize_if_ill_conditioned(H);
 
-    % 3) Solve strictly convex condensed QP via Base MATLAB solver
+    % 3) Solve strictly convex condensed QP via configured QP backend
     w_vec = U_bar(:) - cfg.U_star_vec;
     step_qp_opts = cfg.qp_opts;
     step_qp_opts.z0 = w_vec;
     step_qp_opts.y0 = last_y;
 
     [z_opt, qp_info] = safe_solve_qp(H, f_vec, cfg.A_con, l_vec, u_vec, step_qp_opts);
+    qp_calls_total = qp_calls_total + 1;
     qp_iters_total = qp_iters_total + qp_info.iterations;
     last_qp_status = qp_info.status;
     last_qp_viol = qp_info.constraint_viol;
+    if isfield(qp_info, 'solver_backend') && ~isempty(qp_info.solver_backend)
+        last_qp_backend = char(qp_info.solver_backend);
+    end
+    if qp_info.status == 0
+        qp_strict_converged_calls = qp_strict_converged_calls + 1;
+    elseif qp_info.status == 1
+        qp_feasible_maxiter_calls = qp_feasible_maxiter_calls + 1;
+    else
+        qp_failed_calls = qp_failed_calls + 1;
+    end
 
     % Retry once with stronger LM damping if QP failed
     if qp_info.status < 0 || ~all(isfinite(z_opt))
+        sqp_retry_count = sqp_retry_count + 1;
         lm_retry = min(cfg.lm_max, max(1e-1, 10.0 * max(lm_reg, 1e-2)));
         [H2, f2, ~, ok2] = assemble_condensed_qp(x0, X_bar, U_bar, lm_retry, cfg);
         if ok2
             H2 = regularize_if_ill_conditioned(H2);
             [z_opt, qp_info] = safe_solve_qp(H2, f2, cfg.A_con, l_vec, u_vec, step_qp_opts);
+            qp_calls_total = qp_calls_total + 1;
             qp_iters_total = qp_iters_total + qp_info.iterations;
             last_qp_status = qp_info.status;
             last_qp_viol = qp_info.constraint_viol;
+            if isfield(qp_info, 'solver_backend') && ~isempty(qp_info.solver_backend)
+                last_qp_backend = char(qp_info.solver_backend);
+            end
+            if qp_info.status == 0
+                qp_strict_converged_calls = qp_strict_converged_calls + 1;
+            elseif qp_info.status == 1
+                qp_feasible_maxiter_calls = qp_feasible_maxiter_calls + 1;
+            else
+                qp_failed_calls = qp_failed_calls + 1;
+            end
         end
     end
 
@@ -387,6 +425,7 @@ for it = 1:n_sqp_max
     end
 
     any_qp_ok = true;
+    last_accepted_qp_status = qp_info.status;
     last_y = qp_info.y;
     U_qp = cfg.U_star_mat + reshape(z_opt, 2, N_p);
     dU_mat = U_qp - U_bar;
@@ -467,11 +506,31 @@ if isstruct(ctrl_state)
     end
 end
 
+% Honest solver status:
+%   0 = final QP strictly converged (status==0) and accepted cleanly
+%   1 = usable feasible output, but either hit max_iter_feasible (status==1)
+%       or kept an earlier SQP iterate after a subsequent QP failed
+kept_prior_iter = (last_qp_status < 0);
+strict_conv = (last_accepted_qp_status == 0) && (~kept_prior_iter);
+if strict_conv
+    step_status = 0;
+else
+    step_status = 1;
+end
+
 info = struct( ...
-    'status', double(max(last_qp_status, 0)), ...
+    'status', double(step_status), ...
     'iterations', double(qp_iters_total), ...
     'solver_backend', cfg.solver_backend, ...
+    'qp_solver_backend', last_qp_backend, ...
     'fallback_used', false, ...
+    'qp_strict_converged', logical(strict_conv), ...
+    'qp_feasible_maxiter', logical((last_accepted_qp_status == 1) || (qp_feasible_maxiter_calls > 0)), ...
+    'sqp_retry_used', logical(sqp_retry_count > 0), ...
+    'sqp_kept_prior_iter', logical(kept_prior_iter), ...
+    'qp_calls', double(qp_calls_total), ...
+    'qp_strict_converged_calls', double(qp_strict_converged_calls), ...
+    'qp_feasible_maxiter_calls', double(qp_feasible_maxiter_calls), ...
     'sqp_iters', double(sqp_iters), ...
     'qp_iters', double(qp_iters_total), ...
     'qp_constraint_viol', double(last_qp_viol), ...
@@ -665,12 +724,18 @@ end
 end
 
 function [z_opt, qp_info] = safe_solve_qp(H, f_vec, A_con, l_vec, u_vec, qp_opts)
+if isfield(qp_opts, 'solver_backend') && strcmpi(char(qp_opts.solver_backend), 'mathworks_toolbox')
+    % Propagate toolbox errors directly instead of silently masking them
+    [z_opt, qp_info] = solve_qp_base(H, f_vec, A_con, l_vec, u_vec, qp_opts);
+    return;
+end
 try
     [z_opt, qp_info] = solve_qp_base(H, f_vec, A_con, l_vec, u_vec, qp_opts);
 catch
     z_opt = nan(size(f_vec));
     qp_info = struct('status', -1, 'iterations', 0, 'primal_res', inf, ...
         'dual_res', inf, 'constraint_viol', inf, 'y', zeros(size(l_vec)), ...
+        'solver_backend', char(get_opt(qp_opts, 'solver_backend', 'base_matlab')), ...
         'fallback_used', true);
 end
 end
@@ -693,7 +758,15 @@ info = struct( ...
     'status', -1, ...
     'iterations', double(qp_iters), ...
     'solver_backend', cfg.solver_backend, ...
+    'qp_solver_backend', cfg.qp_solver_backend, ...
     'fallback_used', true, ...
+    'qp_strict_converged', false, ...
+    'qp_feasible_maxiter', false, ...
+    'sqp_retry_used', true, ...
+    'sqp_kept_prior_iter', false, ...
+    'qp_calls', 0, ...
+    'qp_strict_converged_calls', 0, ...
+    'qp_feasible_maxiter_calls', 0, ...
     'sqp_iters', double(sqp_iters), ...
     'qp_iters', double(qp_iters), ...
     'qp_constraint_viol', inf, ...

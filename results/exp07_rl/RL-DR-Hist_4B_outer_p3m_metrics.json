@@ -1,35 +1,46 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "controller_id": "RL-DR-Hist",
   "experiment_id": "exp04b",
   "case_id": "4B_outer_p3m",
   "vehicle_params_version": "1.0",
-  "test_protocol_version": "1.3",
+  "test_protocol_version": "1.4",
   "solver_backend": "pytorch_exported",
   "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
   "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
-  "generated_utc": "2026-12-02T11:03:19Z",
-  "seed": 2,
+  "generated_utc": "2026-12-02T14:15:14Z",
+  "seed": 1,
   "path_tracking": {
-    "e_r_rmse_m": 0.21569760905264945,
-    "e_r_ss_max_abs_m": 0.5890267760671023,
-    "e_chi_rmse_deg": 0.37887311855180839,
+    "e_r_rmse_m": 0.27773828143776358,
+    "e_r_ss_max_abs_m": 0.70983617420299827,
+    "e_chi_rmse_deg": 1.0433794866731962,
     "e_r_max_abs_m": 3,
-    "e_chi_max_abs_deg": 8.688973107085749
+    "e_chi_max_abs_deg": 6.5823029827514263,
+    "ss_window_complete": true,
+    "ss_window_actual_s": [
+      5,
+      20
+    ],
+    "ss_sample_count": 751
   },
   "attitude_and_speed_tracking": {
-    "beta_rmse_deg": 0.16929320775732448,
-    "r_rmse_rad_s": 0.0036206123113981686,
-    "V_rmse_m_s": 0.14289899816103102,
-    "beta_max_abs_err_deg": 1.5327617545909937,
-    "r_max_abs_err_rad_s": 0.081182266836590355,
-    "V_max_abs_err_m_s": 1.0180473509926937
+    "beta_rmse_deg": 0.056832160102655682,
+    "r_rmse_rad_s": 0.0085528335536569147,
+    "V_rmse_m_s": 0.23318987974317865,
+    "beta_max_abs_err_deg": 0.48410772793650897,
+    "r_max_abs_err_rad_s": 0.055308406525476861,
+    "V_max_abs_err_m_s": 1.0136116025072361
   },
   "recovery_and_survival": {
     "survived": true,
     "recovered": true,
-    "T_rec_s": 5.18,
+    "T_rec_s": 6.54,
+    "first_hold_1_5s_s": 6.54,
+    "in_band_at_end": true,
+    "last_exit_time_s": 5.16,
+    "final_in_band_duration_s": 13.46,
     "terminated_early": false,
+    "substep_terminated": false,
     "termination_reason": "none",
     "termination_status": "completed",
     "termination_time_s": null
@@ -43,20 +54,25 @@
     "roa_domain_area_deg_rad_s": null
   },
   "control_effort_and_smoothness": {
-    "delta_rms_deg": 6.6701095648232993,
-    "delta_peak_abs_deg": 8.2626617490082452,
-    "delta_rate_rms_deg_s": 1.073474373452497,
-    "delta_rate_peak_abs_deg_s": 10.235199876751402,
-    "Fx_r_rms_N": 2599.341489455187,
-    "Fx_r_peak_N": 5449.1124246474819,
-    "Fx_r_rate_rms_N_s": 1770.8144568183329,
-    "Fx_r_rate_peak_abs_N_s": 11530.261747809456
+    "delta_rms_deg": 6.7111958168756924,
+    "delta_peak_abs_deg": 7.5319152784018755,
+    "delta_rate_rms_deg_s": 1.7298525839323773,
+    "delta_rate_peak_abs_deg_s": 36.878078475173794,
+    "Fx_r_rms_N": 2572.1792231705667,
+    "Fx_r_peak_N": 4205.087879307418,
+    "Fx_r_rate_rms_N_s": 1299.7841842858359,
+    "Fx_r_rate_peak_abs_N_s": 9674.6762411066265
   },
   "saturation_and_feasibility": {
     "delta_sat_ratio": 0,
-    "Fx_r_sat_ratio": 0.003,
+    "Fx_r_sat_ratio": 0,
     "delta_rate_sat_ratio": 0,
     "Fx_r_rate_sat_ratio": 0,
+    "solver_usable_steps": 1000,
+    "solver_strict_converged_steps": 1000,
+    "solver_feasible_maxiter_steps": 0,
+    "solver_sqp_retry_steps": 0,
+    "solver_sqp_kept_prior_steps": 0,
     "solver_infeasible_steps": 0,
     "solver_fallback_steps": 0,
     "solver_success_rate_pct": 100
@@ -66,21 +82,21 @@
     "alpha_official_max_deg": 18.558102984287366,
     "alpha_f_extrap_ratio": 0,
     "alpha_r_extrap_ratio": 0,
-    "alpha_f_max_abs_deg": 3.4937395779431832,
-    "alpha_r_max_abs_deg": 16.930586258510456
+    "alpha_f_max_abs_deg": 3.8396616876796341,
+    "alpha_r_max_abs_deg": 16.245119019851536
   },
   "compute_time": {
-    "step_time_mean_ms": 0.0068489999999999723,
+    "step_time_mean_ms": 0.006966999999999968,
     "step_time_median_ms": 0.007,
-    "step_time_p95_ms": 0.007,
-    "step_time_max_ms": 0.013,
+    "step_time_p95_ms": 0.008,
+    "step_time_max_ms": 0.02,
     "overrun_ratio_gt_Ts": 0
   },
   "rl_training_cost": {
     "applicable": true,
     "num_envs": 4096,
     "total_env_steps": 1.96608E+7,
-    "wall_time_s": 229.97287366799719,
+    "wall_time_s": 273.79525389400078,
     "gpu_device": "NVIDIA GeForce RTX 5090",
     "num_seeds": 3,
     "ablation_tag": "RL-DR-Hist"

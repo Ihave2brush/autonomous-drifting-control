@@ -25,11 +25,11 @@ testCase.TestData.cleanup = onCleanup(@() path(previous));
 testCase.TestData.params = load_vehicle_params(fullfile(root, 'config', 'vehicle_params.json'));
 testCase.TestData.protocol = jsondecode(fileread(fullfile(root, 'config', 'test_protocol.json')));
 testCase.TestData.eq_spec = jsondecode(fileread(fullfile(root, 'config', 'equilibrium_spec.json')));
-testCase.TestData.ablations = {'RL-Base', 'RL-DR', 'RL-DR-Hist'};
+testCase.TestData.ablations = {'RL-Base', 'RL-Hist', 'RL-DR', 'RL-DR-Hist'};
 end
 
 % -------------------------------------------------------------------------
-% 1. PyTorch vs MATLAB Inference Parity (< 1e-6; float64 < 1e-10)
+% 1. PyTorch vs MATLAB Inference Parity (< 1e-6; float64 < 1e-10; JSON-first #5)
 % -------------------------------------------------------------------------
 function testPyTorchMatlabInferenceParityAllAblations(testCase)
 root = testCase.TestData.root;
@@ -40,64 +40,76 @@ for a_idx = 1:numel(ablations)
     ab = ablations{a_idx};
     mat_path  = fullfile(root, 'results', 'exp07_rl', 'policies', sprintf('%s_policy.mat', ab));
     json_path = fullfile(root, 'results', 'exp07_rl', 'policies', sprintf('%s_policy.json', ab));
-    verifyEqual(testCase, exist(mat_path, 'file'), 2, sprintf('Missing %s', mat_path));
-    verifyEqual(testCase, exist(json_path, 'file'), 2, sprintf('Missing %s', json_path));
+    verifyEqual(testCase, exist(json_path, 'file'), 2, sprintf('Missing tracked policy JSON %s', json_path));
 
-    raw = load(mat_path);
-    [ctrl_mat, cs0_mat, cfg_mat] = rl_policy_controller(mat_path);
+    raw_json = jsondecode(fileread(json_path));
+    raw = raw_json.reference_vectors;
     [ctrl_json, cs0_json, cfg_json] = rl_policy_controller(json_path);
 
-    % Verify .mat and .json weights match identically
-    verifyLessThan(testCase, max(abs(cfg_mat.W1 - cfg_json.W1), [], 'all'), 1e-12);
-    verifyLessThan(testCase, max(abs(cfg_mat.W2 - cfg_json.W2), [], 'all'), 1e-12);
-    verifyLessThan(testCase, max(abs(cfg_mat.W3 - cfg_json.W3), [], 'all'), 1e-12);
-    verifyLessThan(testCase, max(abs(cfg_mat.b3 - cfg_json.b3), [], 'all'), 1e-12);
+    has_mat = (exist(mat_path, 'file') == 2);
+    if has_mat
+        [ctrl_mat, cs0_mat, cfg_mat] = rl_policy_controller(mat_path);
+        verifyLessThan(testCase, max(abs(cfg_mat.W1 - cfg_json.W1), [], 'all'), 1e-12);
+        verifyLessThan(testCase, max(abs(cfg_mat.W2 - cfg_json.W2), [], 'all'), 1e-12);
+        verifyLessThan(testCase, max(abs(cfg_mat.W3 - cfg_json.W3), [], 'all'), 1e-12);
+        verifyLessThan(testCase, max(abs(cfg_mat.b3 - cfg_json.b3), [], 'all'), 1e-12);
+    end
 
     ref_x5     = double(raw.ref_x5);
     ref_u_prev = double(raw.ref_u_prev);
     ref_reset  = double(raw.ref_reset(:));
     ref_obs    = double(raw.ref_obs_flat);
     ref_u_f64  = double(raw.ref_u_cmd_f64);
+    ref_u_f32  = double(raw.ref_u_cmd_f32);
     n_ref = size(ref_x5, 1);
     verifyGreaterThanOrEqual(testCase, n_ref, 50);
 
-    cs_m = cs0_mat;
     cs_j = cs0_json;
+    if has_mat, cs_m = cs0_mat; end
     max_obs_err = 0.0;
-    max_u_err_mat = 0.0;
     max_u_err_json = 0.0;
+    max_d_f64 = 0.0; max_f_f64 = 0.0;
+    max_d_f32 = 0.0; max_f_f32 = 0.0;
+    max_u_err_mat = 0.0;
 
     for i = 1:n_ref
         if ref_reset(i) > 0.5
-            cs_m = cs0_mat;
             cs_j = cs0_json;
+            if has_mat, cs_m = cs0_mat; end
         end
         x5_i = ref_x5(i, :).';
         up_i = ref_u_prev(i, :).';
 
-        [u_m, cs_m, info_m] = ctrl_mat(x5_i, up_i, (i - 1) * 0.02, cs_m);
         [u_j, cs_j, info_j] = ctrl_json(x5_i, up_i, (i - 1) * 0.02, cs_j);
-
-        verifyEqual(testCase, info_m.status, 0);
-        verifyEqual(testCase, info_m.solver_backend, 'pytorch_exported');
-        verifyFalse(testCase, info_m.fallback_used);
+        verifyEqual(testCase, info_j.status, 0);
         verifyEqual(testCase, info_j.solver_backend, 'pytorch_exported');
+        verifyFalse(testCase, info_j.fallback_used);
 
-        obs_err = max(abs(cs_m.obs_buf(:) - ref_obs(i, :).'));
-        u_err_m = max(abs(u_m(:) - ref_u_f64(i, :).'));
-        u_err_j = max(abs(u_j(:) - ref_u_f64(i, :).'));
-
+        obs_err = max(abs(cs_j.obs_buf(:) - ref_obs(i, :).'));
+        du64 = abs(u_j(:) - ref_u_f64(i, :).');
+        du32 = abs(u_j(:) - ref_u_f32(i, :).');
         max_obs_err = max(max_obs_err, obs_err);
-        max_u_err_mat = max(max_u_err_mat, u_err_m);
-        max_u_err_json = max(max_u_err_json, u_err_j);
+        max_u_err_json = max(max_u_err_json, max(du64));
+        max_d_f64 = max(max_d_f64, du64(1));
+        max_f_f64 = max(max_f_f64, du64(2));
+        max_d_f32 = max(max_d_f32, du32(1));
+        max_f_f32 = max(max_f_f32, du32(2));
+
+        if has_mat
+            [u_m, cs_m, info_m] = ctrl_mat(x5_i, up_i, (i - 1) * 0.02, cs_m);
+            verifyEqual(testCase, info_m.status, 0);
+            max_u_err_mat = max(max_u_err_mat, max(abs(u_m(:) - ref_u_f64(i, :).')));
+        end
     end
 
-    fprintf('  [Parity] %-10s | obs_err=%.3e | mat_u_err=%.3e | json_u_err=%.3e (tol=%.1e)\n', ...
-        ab, max_obs_err, max_u_err_mat, max_u_err_json, tol);
+    fprintf('  [Parity] %-10s | obs=%.2e | f64(d=%.2e rad, F=%.2e N) | f32(d=%.2e rad, F=%.2e N)\n', ...
+        ab, max_obs_err, max_d_f64, max_f_f64, max_d_f32, max_f_f32);
     verifyLessThan(testCase, max_obs_err, 1e-12);
-    verifyLessThan(testCase, max_u_err_mat, tol);
-    verifyLessThan(testCase, max_u_err_mat, 1e-10);
     verifyLessThan(testCase, max_u_err_json, tol);
+    verifyLessThan(testCase, max_u_err_json, 1e-10);
+    if has_mat
+        verifyLessThan(testCase, max_u_err_mat, 1e-10);
+    end
 end
 end
 

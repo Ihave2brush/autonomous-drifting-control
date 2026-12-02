@@ -49,8 +49,8 @@ if nargin < 5 || isempty(opts)
     opts = struct();
 end
 
-% Extract equilibrium reference targets
-[beta_star, r_star, V_star] = extract_reference(ref, protocol);
+% Extract equilibrium reference targets (and optional u_star fallback for step-1 rate)
+[beta_star, r_star, V_star, u_star_ref] = extract_reference(ref, protocol);
 
 % Extract protocol thresholds
 Ts_ctrl = double(protocol.simulation.Ts_ctrl);
@@ -98,38 +98,19 @@ n_ctrl = min(n_ctrl, n_samples);
 % -------------------------------------------------------------------------
 ss_mask = (t >= ss_window(1) - 1e-9) & (t <= ss_window(2) + 1e-9);
 has_ss = any(ss_mask);
-
-path_tracking = struct();
+ss_sample_count = double(sum(ss_mask));
 if has_ss
-    path_tracking.e_r_rmse_m = sqrt(mean(e_r(ss_mask).^2));
-    path_tracking.e_r_ss_max_abs_m = max(abs(e_r(ss_mask)));
-    path_tracking.e_chi_rmse_deg = sqrt(mean(e_chi_deg(ss_mask).^2));
+    ss_window_actual_s = [t(find(ss_mask, 1, 'first')), t(find(ss_mask, 1, 'last'))];
 else
-    path_tracking.e_r_rmse_m = NaN;
-    path_tracking.e_r_ss_max_abs_m = NaN;
-    path_tracking.e_chi_rmse_deg = NaN;
+    ss_window_actual_s = [NaN, NaN];
 end
-path_tracking.e_r_max_abs_m = max(abs(e_r));
-path_tracking.e_chi_max_abs_deg = max(abs(e_chi_deg));
-
-attitude_and_speed_tracking = struct();
-if has_ss
-    attitude_and_speed_tracking.beta_rmse_deg = sqrt(mean(e_beta_deg(ss_mask).^2));
-    attitude_and_speed_tracking.r_rmse_rad_s = sqrt(mean(e_yaw_rate(ss_mask).^2));
-    attitude_and_speed_tracking.V_rmse_m_s = sqrt(mean(e_V(ss_mask).^2));
-else
-    attitude_and_speed_tracking.beta_rmse_deg = NaN;
-    attitude_and_speed_tracking.r_rmse_rad_s = NaN;
-    attitude_and_speed_tracking.V_rmse_m_s = NaN;
-end
-attitude_and_speed_tracking.beta_max_abs_err_deg = max(abs(e_beta_deg));
-attitude_and_speed_tracking.r_max_abs_err_rad_s = max(abs(e_yaw_rate));
-attitude_and_speed_tracking.V_max_abs_err_m_s = max(abs(e_V));
 
 % -------------------------------------------------------------------------
-% 3. Recovery and Survival (strict continuous hold >= 1.5 s)
+% 3. Recovery and Survival (Protocol v1.4: 500 Hz substep + Option A terminal settling)
 % -------------------------------------------------------------------------
 sim_term_early = isfield(sim, 'terminated_early') && logical(sim.terminated_early);
+sim_substep_term = isfield(sim, 'substep_terminated') && logical(sim.substep_terminated);
+sim_substep_viol = isfield(sim, 'substep_violation_detected') && logical(sim.substep_violation_detected);
 sim_term_reason = 'none';
 if isfield(sim, 'termination_reason') && ~isempty(sim.termination_reason)
     sim_term_reason = char(sim.termination_reason);
@@ -153,6 +134,11 @@ if sim_term_early
     if ~isfinite(termination_time_s)
         termination_time_s = t(end);
     end
+elseif sim_substep_viol
+    survived = false;
+    terminated_early = false; % diagnostic run completed horizon despite 500 Hz substep violation
+    termination_reason = char(get_opt(sim, 'substep_violation_reason', 'substep_violation'));
+    termination_time_s = double(get_opt(sim, 'substep_violation_time_s', NaN));
 elseif traj_violated
     survived = false;
     terminated_early = false; % trajectory ran full horizon (diagnostic mode)
@@ -165,6 +151,39 @@ else
     termination_time_s = NaN;
 end
 
+% Steady-state window completeness flag (#8): true ONLY if survived & full [5, 20] s covered
+ss_window_complete = survived && has_ss && (t(end) >= ss_window(2) - 1e-9);
+
+path_tracking = struct();
+if has_ss
+    path_tracking.e_r_rmse_m = sqrt(mean(e_r(ss_mask).^2));
+    path_tracking.e_r_ss_max_abs_m = max(abs(e_r(ss_mask)));
+    path_tracking.e_chi_rmse_deg = sqrt(mean(e_chi_deg(ss_mask).^2));
+else
+    path_tracking.e_r_rmse_m = NaN;
+    path_tracking.e_r_ss_max_abs_m = NaN;
+    path_tracking.e_chi_rmse_deg = NaN;
+end
+path_tracking.e_r_max_abs_m = max(abs(e_r));
+path_tracking.e_chi_max_abs_deg = max(abs(e_chi_deg));
+path_tracking.ss_window_complete = logical(ss_window_complete);
+path_tracking.ss_window_actual_s = ss_window_actual_s;
+path_tracking.ss_sample_count = ss_sample_count;
+
+attitude_and_speed_tracking = struct();
+if has_ss
+    attitude_and_speed_tracking.beta_rmse_deg = sqrt(mean(e_beta_deg(ss_mask).^2));
+    attitude_and_speed_tracking.r_rmse_rad_s = sqrt(mean(e_yaw_rate(ss_mask).^2));
+    attitude_and_speed_tracking.V_rmse_m_s = sqrt(mean(e_V(ss_mask).^2));
+else
+    attitude_and_speed_tracking.beta_rmse_deg = NaN;
+    attitude_and_speed_tracking.r_rmse_rad_s = NaN;
+    attitude_and_speed_tracking.V_rmse_m_s = NaN;
+end
+attitude_and_speed_tracking.beta_max_abs_err_deg = max(abs(e_beta_deg));
+attitude_and_speed_tracking.r_max_abs_err_rad_s = max(abs(e_yaw_rate));
+attitude_and_speed_tracking.V_max_abs_err_m_s = max(abs(e_V));
+
 % Determine reference time t_ref for recovery settling time T_rec
 if isfield(opts, 't_ref_s') && ~isempty(opts.t_ref_s)
     t_ref_s = double(opts.t_ref_s);
@@ -176,6 +195,11 @@ end
 
 recovered = false;
 T_rec_s = NaN;
+first_hold_1_5s_s = NaN;
+in_band_at_end = false;
+last_exit_time_s = NaN;
+final_in_band_duration_s = 0.0;
+
 if survived
     idx_post = find(t >= t_ref_s - 1e-9);
     if ~isempty(idx_post)
@@ -185,8 +209,10 @@ if survived
                   (abs(e_chi_deg(idx_post)) <= tol_echi_deg) & ...
                   (abs(e_yaw_rate(idx_post)) <= tol_r_rad_s);
 
-        % Find earliest contiguous run with duration >= hold_s
         n_post = numel(in_band);
+        in_band_at_end = logical(in_band(end));
+
+        % 1) Earliest contiguous >= hold_s window (logged for full transparency)
         k = 1;
         while k <= n_post
             if in_band(k)
@@ -197,12 +223,34 @@ if survived
                 run_end = k;
                 dur = t_post(run_end) - t_post(run_start);
                 if dur >= hold_s - 1e-9
-                    recovered = true;
-                    T_rec_s = max(0.0, t_post(run_start) - t_ref_s);
+                    first_hold_1_5s_s = max(0.0, t_post(run_start) - t_ref_s);
                     break;
                 end
             end
             k = k + 1;
+        end
+
+        % 2) Last exit transition (inside -> outside) after t_ref_s
+        if n_post >= 2
+            exit_idx = find(in_band(1:end-1) & ~in_band(2:end), 1, 'last');
+            if ~isempty(exit_idx)
+                last_exit_time_s = t_post(exit_idx + 1);
+            end
+        end
+
+        % 3) Strict Option A terminal settling (Protocol v1.4):
+        %    Must remain continuously inside all 4 tolerances through t = T_sim
+        %    for >= hold_s (1.5 s).
+        if in_band_at_end
+            j_start = n_post;
+            while j_start > 1 && in_band(j_start - 1)
+                j_start = j_start - 1;
+            end
+            final_in_band_duration_s = t_post(n_post) - t_post(j_start);
+            if final_in_band_duration_s >= hold_s - 1e-9
+                recovered = true;
+                T_rec_s = max(0.0, t_post(j_start) - t_ref_s);
+            end
         end
     end
 end
@@ -211,7 +259,12 @@ recovery_and_survival = struct( ...
     'survived', logical(survived), ...
     'recovered', logical(recovered), ...
     'T_rec_s', T_rec_s, ...
+    'first_hold_1_5s_s', first_hold_1_5s_s, ...
+    'in_band_at_end', logical(in_band_at_end), ...
+    'last_exit_time_s', last_exit_time_s, ...
+    'final_in_band_duration_s', final_in_band_duration_s, ...
     'terminated_early', logical(terminated_early), ...
+    'substep_terminated', logical(sim_substep_term), ...
     'termination_reason', termination_reason, ...
     'termination_status', map_termination_status(termination_reason), ...
     'termination_time_s', termination_time_s);
@@ -232,7 +285,7 @@ else
 end
 
 % -------------------------------------------------------------------------
-% 5. Control Effort and Smoothness
+% 5. Control Effort and Smoothness (#3: include initial step u_0 -> u_1)
 % -------------------------------------------------------------------------
 if n_ctrl >= 1
     delta_app_deg = rad2deg(double(sim.delta_applied_rad(1:n_ctrl)));
@@ -244,21 +297,31 @@ if n_ctrl >= 1
     Fx_r_rms_N = sqrt(mean(Fx_app_N.^2));
     Fx_r_peak_N = max(abs(Fx_app_N));
 
-    if n_ctrl >= 2
-        dt_ctrl = diff(t_ctrl);
-        dt_ctrl(dt_ctrl <= 0) = Ts_ctrl;
-        delta_rate_deg_s = diff(delta_app_deg) ./ dt_ctrl;
-        Fx_rate_N_s = diff(Fx_app_N) ./ dt_ctrl;
-        delta_rate_rms_deg_s = sqrt(mean(delta_rate_deg_s.^2));
-        delta_rate_peak_abs_deg_s = max(abs(delta_rate_deg_s));
-        Fx_r_rate_rms_N_s = sqrt(mean(Fx_rate_N_s.^2));
-        Fx_r_rate_peak_abs_N_s = max(abs(Fx_rate_N_s));
+    % Prepend known initial actuator state u_0 (sim.u_init or u_star fallback)
+    % so step-1 slew rate (u_0 -> u_1) is never omitted (#3 fix).
+    if isfield(sim, 'u_init') && numel(sim.u_init) == 2 && all(isfinite(sim.u_init))
+        u0_ref = double(sim.u_init(:));
+    elseif ~isempty(u_star_ref) && numel(u_star_ref) == 2 && all(isfinite(u_star_ref))
+        u0_ref = double(u_star_ref(:));
     else
-        delta_rate_rms_deg_s = 0.0;
-        delta_rate_peak_abs_deg_s = 0.0;
-        Fx_r_rate_rms_N_s = 0.0;
-        Fx_r_rate_peak_abs_N_s = 0.0;
+        u0_ref = [double(sim.delta_applied_rad(1)); double(sim.Fx_r_applied_N(1))];
     end
+
+    delta_seq_deg = [rad2deg(u0_ref(1)); delta_app_deg(:)];
+    Fx_seq_N      = [u0_ref(2); Fx_app_N(:)];
+    if n_ctrl >= 2
+        dt_step = [Ts_ctrl; diff(t_ctrl(:))];
+    else
+        dt_step = Ts_ctrl;
+    end
+    dt_step(dt_step <= 0) = Ts_ctrl;
+
+    delta_rate_deg_s = diff(delta_seq_deg) ./ dt_step;
+    Fx_rate_N_s      = diff(Fx_seq_N) ./ dt_step;
+    delta_rate_rms_deg_s      = sqrt(mean(delta_rate_deg_s.^2));
+    delta_rate_peak_abs_deg_s = max(abs(delta_rate_deg_s));
+    Fx_r_rate_rms_N_s         = sqrt(mean(Fx_rate_N_s.^2));
+    Fx_r_rate_peak_abs_N_s    = max(abs(Fx_rate_N_s));
 else
     delta_rms_deg = NaN;
     delta_peak_abs_deg = NaN;
@@ -316,11 +379,32 @@ if n_ctrl >= 1
     Fx_r_rate_sat_ratio = mean(double(f_rate));
 
     s_status = double(sim.solver_status(1:n_ctrl));
+    solver_usable_steps = int64(sum(s_status >= 0));
     solver_infeasible_steps = int64(sum(s_status < 0));
     if isfield(sim, 'fallback_used') && numel(sim.fallback_used) >= n_ctrl
         solver_fallback_steps = int64(sum(logical(sim.fallback_used(1:n_ctrl))));
     else
         solver_fallback_steps = solver_infeasible_steps;
+    end
+    if isfield(sim, 'qp_strict_converged') && numel(sim.qp_strict_converged) >= n_ctrl
+        solver_strict_converged_steps = int64(sum(logical(sim.qp_strict_converged(1:n_ctrl))));
+    else
+        solver_strict_converged_steps = int64(sum(s_status == 0));
+    end
+    if isfield(sim, 'qp_feasible_maxiter') && numel(sim.qp_feasible_maxiter) >= n_ctrl
+        solver_feasible_maxiter_steps = int64(sum(logical(sim.qp_feasible_maxiter(1:n_ctrl))));
+    else
+        solver_feasible_maxiter_steps = int64(sum(s_status == 1));
+    end
+    if isfield(sim, 'sqp_retry_used') && numel(sim.sqp_retry_used) >= n_ctrl
+        solver_sqp_retry_steps = int64(sum(logical(sim.sqp_retry_used(1:n_ctrl))));
+    else
+        solver_sqp_retry_steps = int64(0);
+    end
+    if isfield(sim, 'sqp_kept_prior_iter') && numel(sim.sqp_kept_prior_iter) >= n_ctrl
+        solver_sqp_kept_prior_steps = int64(sum(logical(sim.sqp_kept_prior_iter(1:n_ctrl))));
+    else
+        solver_sqp_kept_prior_steps = int64(0);
     end
     solver_success_rate_pct = 100.0 * mean(double(s_status >= 0));
 else
@@ -328,6 +412,11 @@ else
     Fx_r_sat_ratio = 0.0;
     delta_rate_sat_ratio = 0.0;
     Fx_r_rate_sat_ratio = 0.0;
+    solver_usable_steps = int64(0);
+    solver_strict_converged_steps = int64(0);
+    solver_feasible_maxiter_steps = int64(0);
+    solver_sqp_retry_steps = int64(0);
+    solver_sqp_kept_prior_steps = int64(0);
     solver_infeasible_steps = int64(0);
     solver_fallback_steps = int64(0);
     solver_success_rate_pct = 0.0;
@@ -338,6 +427,11 @@ saturation_and_feasibility = struct( ...
     'Fx_r_sat_ratio', Fx_r_sat_ratio, ...
     'delta_rate_sat_ratio', delta_rate_sat_ratio, ...
     'Fx_r_rate_sat_ratio', Fx_r_rate_sat_ratio, ...
+    'solver_usable_steps', double(solver_usable_steps), ...
+    'solver_strict_converged_steps', double(solver_strict_converged_steps), ...
+    'solver_feasible_maxiter_steps', double(solver_feasible_maxiter_steps), ...
+    'solver_sqp_retry_steps', double(solver_sqp_retry_steps), ...
+    'solver_sqp_kept_prior_steps', double(solver_sqp_kept_prior_steps), ...
     'solver_infeasible_steps', double(solver_infeasible_steps), ...
     'solver_fallback_steps', double(solver_fallback_steps), ...
     'solver_success_rate_pct', solver_success_rate_pct);
@@ -419,8 +513,8 @@ if isfield(opts, 'seed') && ~isempty(opts.seed) && isfinite(opts.seed)
 end
 
 metrics = struct();
-% Required metadata fields (config/eval_schema.json)
-metrics.schema_version = '1.0';
+% Required metadata fields (config/eval_schema.json v1.1)
+metrics.schema_version = '1.1';
 metrics.controller_id = char(get_opt(opts, 'controller_id', 'unknown'));
 metrics.experiment_id = char(get_opt(opts, 'experiment_id', 'unknown'));
 metrics.case_id = char(get_opt(opts, 'case_id', 'default'));
@@ -448,7 +542,7 @@ end
 % =========================================================================
 % Local Helpers
 % =========================================================================
-function [beta_star, r_star, V_star] = extract_reference(ref, protocol)
+function [beta_star, r_star, V_star, u_star] = extract_reference(ref, protocol)
 % Unwrap nested equilibrium_spec.json formats automatically
 if isstruct(ref)
     if isfield(ref, 'drift_equilibrium') && isstruct(ref.drift_equilibrium)
@@ -457,6 +551,15 @@ if isstruct(ref)
         ref = ref.nominal.drift;
     elseif isfield(ref, 'drift') && isstruct(ref.drift)
         ref = ref.drift;
+    end
+end
+
+u_star = [];
+if isstruct(ref)
+    if isfield(ref, 'u_star') && numel(ref.u_star) == 2
+        u_star = double(ref.u_star(:));
+    elseif isfield(ref, 'delta_rad') && isfield(ref, 'Fx_r_N')
+        u_star = [double(ref.delta_rad); double(ref.Fx_r_N)];
     end
 end
 

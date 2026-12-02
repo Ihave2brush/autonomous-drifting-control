@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "controller_id": "LQR-5D",
   "experiment_id": "exp05a",
   "solver_backend": "base_matlab",
@@ -38,10 +38,13 @@
     1.2
   ],
   "roa_success_count": 27,
+  "roa_in_domain_success_count": 21,
+  "roa_extrap_success_count": 6,
   "roa_survived_count": 130,
   "roa_total_points": 169,
   "roa_success_rate_pct": 15.976331360946746,
   "roa_area_deg_rad_s": 22.75,
+  "roa_domain_area_deg_rad_s": 144,
   "failure_mode_breakdown": {
     "none": 27,
     "beta_exceeded": 25,
@@ -51,6 +54,5 @@
     "solver_failure": 0,
     "not_settled": 103
   },
-  "grid_csv": "exp05a_roa_grid.csv",
-  "roa_domain_area_deg_rad_s": 144
+  "grid_csv": "exp05a_roa_grid.csv"
 }
