@@ -19,7 +19,6 @@
 
 每次新增決策需記日期、狀態、理由、替代方案與驗證條件；歷史狀態不可覆寫成已驗證。
 
-
 ## 2026-11-17 S1 決策與驗證結果
 
 以下由本次明確 S1 授權執行，S0 當時 Pending / Proposed 紀錄保留為歷史。S1 技術採用與後續人工階段驗收分開記錄。
@@ -36,14 +35,12 @@
 | D020 | Verified S1，兩次全新工作階段獨立重跑 | 來源 / 設定相同，數值差為零 | 套件版本、模型、實作或配置變動後需重驗 |
 | D021 | Authorized，本次本地 S1 commit，完成後停止 | 使用者明確要求 commit 與等待人工驗收 | S2 需新授權，stage tag 待人工驗收後另議 |
 
-
 ## 2026-11-19 技術文件整理
 
 | ID | 決策 / 狀態 | 理由 | 替代方案 / 再評估條件 |
 | --- | --- | --- | --- |
 | D022 | Documented，新增 S1 技術報告，採 Markdown 並引用現有圖檔 | 使用者要求說明已完成項目及仍需進行的分析；整合研究目的、公式、程式、證據與後續用途 | Word / PDF 可依後續交付格式另行製作；目前維持單一研究計畫及原驗收標準 |
 | D023 | Proposed analysis，按載重適配、耦合對照、甩尾工況誤差、NMPC 導數與敏感度排序 | 回應使用者後續分析問題，明列既有驗證邊界 | 各項尚未執行，依對應階段核定範圍，不改變現行模型、門檻或階段授權 |
-
 
 ## 2026-11-19 用語與 S1 待辦說明修訂
 
@@ -52,17 +49,15 @@
 | D024 | Applied，研究文件使用規格、介面、使用條件與紀錄規範等具體用語 | 依使用者指定修訂，保留公式、假設、測試及結果 | 新增文件沿用此寫法，歷史原文快照維持可追溯性 |
 | D025 | Documented，S1 驗收待確認事項與補強建議、後續階段工作分開說明 | 避免將尚未執行的建議分析寫成已核定的新驗收要求 | 仍依 research_plan 的既有驗收項目及人工確認推進 |
 
-
 ## 2026-11-29 Batch 2（Gate P4 NMPC & Gate P5 RL）技術決策
 
 對應專案活文件 `02_methodology_and_tool_decisions.md`（`v1.2`）之 ADR-015 與 ADR-016；既有 S0/S1 紀錄原封保留。
 
 | ID | 決策 / 狀態 | 理由 | 替代方案 / 再評估條件 |
 | --- | --- | --- | --- |
-| D026 | Verified P4（對應 ADR-015），Tier 2 NMPC 採離線 Symbolic 4-substep 變分 RK4 + 自適應 RTI/SQP，嚴格沿用 `config/tier1_weights.json` 權重 $(Q_5, R, P_5, N_p=25)$ | 消除線上符號計算開銷且與 LQR-5D / Linear MPC 維持完全同權重公平對照；實測 163,282 步 0 無解、RoA 達 146/169 (86.39%)、CPU Mean 1.911 ms | 預留 `solver_backend='mathworks_toolbox'`（`nlmpc`）待補裝 MPC Toolbox 後於 §4.7 交叉比對；Exp 6A $\mu=0.70$ 越界退出如實揭露，不改名義物理參數 |
-| D027 | Verified P5（對應 ADR-016），Tier 3 RL 採 RTX 5090 PPO 三組消融（`RL-Base` / `RL-DR` / `RL-DR-Hist` × 3 種子）、非對稱 Critic、純 Level-5 `.mat` 匯出與 $K=6$ 歷史隱式摩擦辨識 | 嚴格隔離世界座標並以 `tanh` 增量平滑動作根除 Bang-Bang 飽和（轉向飽和 0.00%）；消融證明 DR 須搭配 $K=6$ 歷史方能隱式辨識 $\mu$（RoA 由 29.0% 躍升至 75.7% ± 1.3%，$\mu=0.85$ 達成 0.058 m 唯一恢復）；純 Base MATLAB 推論達 4.55e-13 / Simulink 6.66e-16 精度與 0.0072 ms 耗時 | 未來可於 §9 探索顯式線上摩擦估測器搭配 NMPC 或 7-DOF 四輪延伸；本階段不混合 WheeledLab MuSHR 物理數據 |
+| D026 | Verified P4（對應 ADR-015），Tier 2 NMPC 採離線 Symbolic 4-substep 變分 RK4 + 自適應 RTI/SQP，嚴格沿用 `config/tier1_weights.json` 權重 $(Q\sb{5}, R, P\sb{5}, N\sb{p}=25)$ | 消除線上符號計算開銷且與 LQR-5D / Linear MPC 維持完全同權重公平對照；實測 163,282 步 0 無解、RoA 達 146/169 (86.39%)、CPU Mean 1.911 ms | 預留 `solver_backend='mathworks_toolbox'`（`nlmpc`）待補裝 MPC Toolbox 後於 §4.7 交叉比對；Exp 6A $\mu=0.70$ 越界退出如實揭露，不改名義物理參數 |
+| D027 | Verified P5（對應 ADR-016），Tier 3 RL 採 RTX 5090 PPO 三組消融（`RL-Base` / `RL-DR` / `RL-DR-Hist` × 3 種子）、非對稱 Critic、純 Level-5 `.mat` 匯出與 $K=6$ 歷史隱式摩擦辨識 | 嚴格隔離世界座標並以 `tanh` 增量平滑動作根除 Bang-Bang 飽和（轉向飽和 0.00%）；消融證明 DR 須搭配 $K=6$ 歷史方能隱式辨識 $\mu$（RoA 由 29.0% 躍升至 75.7% ± 1.3%， $\mu=0.85$ 達成 0.058 m 唯一恢復）；純 Base MATLAB 推論達 4.55e-13 / Simulink 6.66e-16 精度與 0.0072 ms 耗時 | 未來可於 §9 探索顯式線上摩擦估測器搭配 NMPC 或 7-DOF 四輪延伸；本階段不混合 WheeledLab MuSHR 物理數據 |
 | D028 | Verified P4/P5，IEEE `Fig. 4–6` 獨立新增（保留 `fig1–fig3` 與 Tier 1 版）且 `Table II–III` 由凍結 JSON 自動生成 | 零手抄轉錄誤差，確保圖表、LaTeX 表格與活文件數值 100% 單一來源一致 | 若後續更新任何實驗 JSON，直接重跑 `plotting/generate_ieee_tables.m` 即可同步更新 `.tex` |
-
 
 ## 2026-12-01 中文完整報告架構改寫與口試總整理同步
 
@@ -70,7 +65,6 @@
 | --- | --- | --- | --- |
 | D029 | Applied，`obsidian_workspace/06_Chinese_Full_Report.md` 與 `01_Executive_Summary_and_QA.md` 改採「嚴格定義＋白話解釋＋實測數據」結構，獨立詳列 Exp 3 鞍點 Jacobian 檢查與 7 項前置可行依據 | 回應使用者審閱意見：讓報告同時保有 IEEE 論文級公式與數值精準度，又能直覺看懂「為何先驗證 7 項可行條件、動態系統鞍點為何不是二次式 Hessian、為何鞍點與非線性／限制疊加才考驗高階控制器」 | 英文雙欄 `paper/main.tex` 維持精簡學術篇幅不變；若後續重寫英文版本對應敘事須另行確認 |
 | D030 | Confirmed，本次僅 stage 已審閱之 7 份文件檔建立本地 `docs` commit，保留既有未追蹤 `.obsidian/` 與先已刪除之 `paper/{OBSIDIAN_SETUP.md,build_pdf.sh}` | 遵循 `AGENTS.md` 保留既有工作區修改與只提交本次審閱檔案規範，避免混入非本次任務變動 | 待人工確認後再決定是否提交或還原該兩份舊 `paper/` 輔助檔 |
-
 
 ## 2026-12-02 GitHub 推送整備與最終論文暫不公開決策
 

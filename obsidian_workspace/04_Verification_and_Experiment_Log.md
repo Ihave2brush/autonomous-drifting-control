@@ -2,7 +2,7 @@
 
 > **文件編號**：DOC-03（Verification Checklist & Experiment Log）  
 > **版本／更新日期**：v1.7（2026-11-30，P6 10 頁英文 IEEEtran 雙欄 PDF 完稿 `7140984` ＋ §4.7 官方 MathWorks Toolbox 交叉審計全數完成）  
-> **配套文件**：[[02_Master_Task_Plan]]（任務計畫）、[[03_Methodology_and_Decisions]]（設計決策與工具選型）
+> **配套文件**：[02_Master_Task_Plan](02_Master_Task_Plan.md)（任務計畫）、[03_Methodology_and_Decisions](03_Methodology_and_Decisions.md)（設計決策與工具選型）
 
 ---
 
@@ -25,7 +25,7 @@
 |---|---|---|---|---|
 | **S1（實驗一）** | MF52 235/45R18 簡化 Pacejka 與摩擦圓擬合 | **已簽核結案**（14/14 通過、SHA256 一致） | `L2` | 4,300 N 基準原封保留並完成 `Fig. 1` |
 | **前導線（WheeledLab）** | MuSHR 單向／泛化／反向／雙向 PPO 實驗 | **已完成並歸檔** | `L1`（前導診斷） | 經驗已轉化為 P5 RL 設計規格；不再於主線期中擴增 MuSHR 訓練 |
-| **P0** | S1 簽核＋Option B 前後輪擬合＋3 份 JSON 固定數值與通訊格式凍結 | **已通過（Gate P0）** | `L2` | `vehicle_params.json` (`v1.0`)、`eval_schema.json` (`v1.0`) 凍結；`|2D_w - mu_nom*Fz| = 0.0 N` |
+| **P0** | S1 簽核＋Option B 前後輪擬合＋3 份 JSON 固定數值與通訊格式凍結 | **已通過（Gate P0）** | `L2` | `vehicle_params.json` (`v1.0`)、`eval_schema.json` (`v1.0`) 凍結； $\lvert 2D\sb{w} - \mu\sb{\mathrm{nom}}F\sb{z}\rvert = 0.0\text{ N}$ |
 | **P1（實驗二）** | S2 3-DOF 整車模型＋開迴路 Power Oversteer 驗證 | **已通過（Gate P1）** | `L2` | `test_vehicle_model.m` 11/11 通過；步驟收斂誤差 `2.173e-8`、極座標等價誤差 `< 1.2e-10` |
 | **P2（實驗三＆雙平台等價）** | S3 平衡點求解、3D/5D 線性化＋Simulink 評測台＋PyTorch RTX 5090 複刻 | **已通過（Gate P2）** | `L3` | `test_equilibrium.m` 6/6、Simulink 8D 誤差 `2.487e-13`、`test_eval_harness.m` 8/8、PyTorch `float64` 誤差 `2.309e-13`（332k steps/s） |
 | **P3（Tier 1）** | **LQR (3D/5D) vs Linear MPC** 完成實驗四～六（含 6C） | **已通過（Gate P3 簽核結案）** | `L3` | 全套 6 個 MATLAB 測試套件 **51/51 通過**；`V*=15.0 m/s` 下 RoA 由 `27/169 (15.98%)` 擴張至 `59/169 (34.91%)`（2.19×）；Exp 6C 實測完成；`Fig. 1–5` 視覺驗證通過 |
@@ -38,8 +38,8 @@
 ## 三、已達成實驗結果盤點與歸納
 
 ### 3.1 MATLAB 主線｜實驗一（S1 輪胎模型驗證，2026-11-17 執行／11-19 報告）
-- **測試條件與來源**：位於 `/data/autonomous-drifting/`（正式 run `20261117T160612199Z_58c6a8a6`，詳見 [tire_parameters.m](../config/tire_parameters.m) 與 [s1_technical_report.md](../docs/s1_technical_report.md)）。採用本機 MATLAB R2026a 官方 `Mid-size passenger car 235/45R18`（MF52 輸出），固定單輪垂向載荷 $F_{z,w} = 4{,}300\text{ N}$、$V_x = 27.78\text{ m/s}$、零外傾、$|\alpha| \le 0.3239\text{ rad}$（$\pm 18.56^\circ$）。
-- **已鎖定四係數與衍生值**：$B = 14.398374\text{ rad}^{-1}$、$C = 1.464007$、$D_w = 4679.9875\text{ N}$、$E = -1.627093$；等效峰值摩擦 $\mu_{\mathrm{eff}} = D_w/4300 = 1.088369$；原點側偏剛度 $C_\alpha = 98{,}650.96\text{ N/rad}$；峰值側偏角 $\alpha_{\mathrm{peak}} = 5.002^\circ$。
+- **測試條件與來源**：位於 `/data/autonomous-drifting/`（正式 run `20261117T160612199Z_58c6a8a6`，詳見 [tire_parameters.m](../config/tire_parameters.m) 與 [s1_technical_report.md](../docs/s1_technical_report.md)）。採用本機 MATLAB R2026a 官方 `Mid-size passenger car 235/45R18`（MF52 輸出），固定單輪垂向載荷 $F_{z,w} = 4{,}300\text{ N}$ 、 $V_x = 27.78\text{ m/s}$ 、零外傾、 $|\alpha| \le 0.3239\text{ rad}$（ $\pm 18.56^\circ$ ）。
+- **已鎖定四係數與衍生值**： $B = 14.398374\text{ rad}^{-1}$ 、 $C = 1.464007$ 、 $D_w = 4679.9875\text{ N}$ 、 $E = -1.627093$ ；等效峰值摩擦 $\mu\sb{\mathrm{eff}} = D\sb{w}/4300 = 1.088369$ ；原點側偏剛度 $C_\alpha = 98{,}650.96\text{ N/rad}$ ；峰值側偏角 $\alpha_{\mathrm{peak}} = 5.002^\circ$ 。
 - **已量測結果**：
 
 | 驗證項目 | 量測結果 | 工程判讀 |
@@ -61,7 +61,7 @@
 
 | 實驗批次 | 核心量化結果 | 來源報告（外部前導歸檔） | 歸納出的關鍵答案與對本專題 P5（實驗七）的直接指導 |
 |---|---|---|---|
-| **單向 MuSHR PPO 完整訓練**（1024 env × 5000 updates，103.3 分鐘） | 3 種子合計 0 → **1,082 圈**；越界 1,022 → **105 次（−89.7%）**；有效側滑 ~41.5%；單彎最大 $\|\beta\| = 39.40^\circ$、反打 98.65% | `reproduction_report.md`、`analysis.md` | **證實**：GPU 平行 PPO 確實能從零學出大側滑反打控制。<br>**警訊**：油門飽和率達 **99.86%**（未裁切 raw 輸出達 ±100–350，見 `states_50hz.csv`），顯示**無界高斯＋硬裁切＋無平滑懲罰會導致 Bang-Bang 失真** → 本專題 P5 必須強制使用 `tanh` 有界增量動作與變化率懲罰。 |
+| **單向 MuSHR PPO 完整訓練**（1024 env × 5000 updates，103.3 分鐘） | 3 種子合計 0 → **1,082 圈**；越界 1,022 → **105 次（−89.7%）**；有效側滑 ~41.5%；單彎最大 $\lVert\beta\rVert = 39.40^\circ$ 、反打 98.65% | `reproduction_report.md`、`analysis.md` | **證實**：GPU 平行 PPO 確實能從零學出大側滑反打控制。<br>**警訊**：油門飽和率達 **99.86%**（未裁切 raw 輸出達 ±100–350，見 `states_50hz.csv`），顯示**無界高斯＋硬裁切＋無平滑懲罰會導致 Bang-Bang 失真** → 本專題 P5 必須強制使用 `tanh` 有界增量動作與變化率懲罰。 |
 | **9 組彎道半徑零樣本泛化**（0.6 / 0.8 / 1.2 m） | 0.8 m 重現；0.6 m 實際彎道半徑仍為 **0.794 m**；1.2 m 僅 **3 圈、3,445 次越界**、側滑掉至 2.75% | `curve_generalization/report.md` | **歸納原因**：輸入世界座標 `(x, y, yaw)` 會使策略背誦固定幾何而非學習回饋控制 → 本專題 P5 **全面禁止絕對 `(X, Y, ψ)` 輸入**，改用旋轉不變 5 維極座標誤差 `[v_x, v_y, r, e_r, e_χ]`。 |
 | **順時針反向出生測試**（凍結單向模型） | 順時針 **0 圈**、逆時針 **758 圈**、越界 703 次（10–30 s 有 >96% 轉回逆時針） | `reverse_direction/report.md` | **歸納原因**：無方向／對稱性條件化時，策略完全鎖死在訓練方向。 |
 | **雙向 PPO 完整訓練與獨立驗證**（5000 updates，110.7 分鐘） | 逆／順時針 434／448 圈（獨立測 284／296 圈）、錯向整圈 **0**；但路徑誤差 **0.58–0.62 m**、受控側滑僅 **1.4%–4.9%**、油門飽和 82–87%、轉向速率 ~3.7 rad/s | `bidirectional/report.md`、`direction_validation/report.md` | **歸納原因**：獎勵項（`turn_energy` 與線性 `cross_track`）互相拉扯會誘發「大圓衝速不貼線」，且直接訓雙向會稀釋精度 → 本專題 P5 改採**以貼圓門控之平衡點高斯核獎勵**，未來若需雙向直接採**輸入／輸出鏡像對稱化（Mirroring）**。 |
@@ -74,31 +74,31 @@
 
 ### 4.1 實驗二｜3-DOF 非線性車輛開迴路動態驗證（P1）
 - **狀態**：`[x] 已通過（Gate P1）` ｜ **成果等級**：`L2`
-- **測試條件**：$V_0 = 12.0\text{ m/s}$，固定 $\delta = +8.0^\circ$，掃描 $F_{x,r} / (\mu_{\mathrm{nom},r} F_{z,r}) \in \{0.10, 0.40, 0.70, 0.90\}$（名義 $\mu_{\mathrm{nom},r} F_{z,r} = 9{,}198.48\text{ N}$），模擬 $10.0\text{ s}$（`dt = 0.002 s`）。證據檔：[exp02_summary.json](../results/exp02_plant/exp02_summary.json)。
+- **測試條件**： $V_0 = 12.0\text{ m/s}$ ，固定 $\delta = +8.0^\circ$ ，掃描 $F\sb{x,r} / (\mu\sb{\mathrm{nom},r} F\sb{z,r}) \in \lbrace 0.10, 0.40, 0.70, 0.90\rbrace$（名義 $\mu\sb{\mathrm{nom},r} F\sb{z,r} = 9{,}198.48\text{ N}$ ），模擬 $10.0\text{ s}$（`dt = 0.002 s`）。證據檔：[exp02_summary.json](../results/exp02_plant/exp02_summary.json)。
 - **紀錄表**：
 
-| 工況 $F_{x,r}/(\mu_r F_{z,r})$ | 峰值 $\|\beta\|$ (deg) | 峰值 $r$ (rad/s) | 後輪可用 $F_{y,r,\mathrm{cap}}$ (N) | 動態分類（正常／臨界／Spin-out） |
+| 工況 $F\sb{x,r}/(\mu\sb{r} F\sb{z,r})$ | 峰值 $\lVert\beta\rVert$ (deg) | 峰值 $r$ (rad/s) | 後輪可用 $F_{y,r,\mathrm{cap}}$ (N) | 動態分類（正常／臨界／Spin-out） |
 |---:|---:|---:|---:|---|
 | 0.10 (`919.85 N`) | 2.24 | 0.667 | 9,152.37 | Stable Cornering |
-| 0.40 (`3,679.39 N`) | 176.03 | 1.648 | 8,430.54 | Delayed Power Oversteer → Spin-out ($t_{|\beta|\ge 70^\circ}=3.582\text{ s}$) |
-| 0.70 (`6,438.93 N`) | 177.86 | 2.754 | 6,569.03 | Rapid Power Oversteer → Spin-out ($t_{|\beta|\ge 70^\circ}=1.692\text{ s}$) |
-| 0.90 (`8,278.63 N`) | 179.96 | 3.684 | 4,009.52 | Immediate Violent Spin-out ($t_{|\beta|\ge 70^\circ}=1.172\text{ s}$) |
+| 0.40 (`3,679.39 N`) | 176.03 | 1.648 | 8,430.54 | Delayed Power Oversteer → Spin-out ($t_{\lvert\beta\rvert\ge 70^\circ}=3.582\text{ s}$) |
+| 0.70 (`6,438.93 N`) | 177.86 | 2.754 | 6,569.03 | Rapid Power Oversteer → Spin-out ($t_{\lvert\beta\rvert\ge 70^\circ}=1.692\text{ s}$) |
+| 0.90 (`8,278.63 N`) | 179.96 | 3.684 | 4,009.52 | Immediate Violent Spin-out ($t_{\lvert\beta\rvert\ge 70^\circ}=1.172\text{ s}$) |
 
-- **歸納答案**：確認當後軸驅動力達 $0.40\,\mu_r F_{z,r}$ 以上時即壓縮 $F_{y,r,\mathrm{cap}}$ 並觸發 Power Oversteer 進而 Spin-out；`dt = 0.002 s` vs `0.0005 s` 步長收斂最大 8D 狀態誤差 **`2.173e-8`**，極座標 ODE 與全域座標誤差 **`1.197e-10 m` / `4.856e-12 rad`**；Simulink `drift_eval_harness.slx` 開迴路 8D 等價誤差 **`2.487e-13`**、PyTorch `float64` 等價誤差 **`2.309e-13`**。
+- **歸納答案**：確認當後軸驅動力達 $0.40\thinspace \mu\sb{r} F\sb{z,r}$ 以上時即壓縮 $F_{y,r,\mathrm{cap}}$ 並觸發 Power Oversteer 進而 Spin-out；`dt = 0.002 s` vs `0.0005 s` 步長收斂最大 8D 狀態誤差 **`2.173e-8`**，極座標 ODE 與全域座標誤差 **`1.197e-10 m` / `4.856e-12 rad`**；Simulink `drift_eval_harness.slx` 開迴路 8D 等價誤差 **`2.487e-13`**、PyTorch `float64` 等價誤差 **`2.309e-13`**。
 
 ---
 
 ### 4.2 實驗三｜穩態甩尾平衡點與局部穩定性分析（P2）
 - **狀態**：`[x] 已通過（Gate P2，已依 ADR-012 更新至 V*=15.0 m/s）` ｜ **成果等級**：`L3`
-- **基準工況（ADR-009 / ADR-012）**：$R^* = 25.0\text{ m}$、$V^* = 15.0\text{ m/s}$、$\mu = \mu_{\mathrm{nom}}$、CCW（$r^* = +0.600\text{ rad/s}$、$a_c = 9.00\text{ m/s}^2 = 0.917g$、$a_c/(\mu_r g) = 0.841$）。證據檔：[exp03_equilibrium_summary.json](../results/exp03_equilibrium/exp03_equilibrium_summary.json)、[equilibrium_spec.json](../config/equilibrium_spec.json)。
+- **基準工況（ADR-009 / ADR-012）**： $R^{\ast} = 25.0\text{ m}$ 、 $V^{\ast} = 15.0\text{ m/s}$ 、 $\mu = \mu_{\mathrm{nom}}$ 、CCW（ $r^{\ast} = +0.600\text{ rad/s}$ 、 $a_c = 9.00\text{ m/s}^2 = 0.917g$ 、 $a\sb{c}/(\mu\sb{r} g) = 0.841$ ）。證據檔：[exp03_equilibrium_summary.json](../results/exp03_equilibrium/exp03_equilibrium_summary.json)、[equilibrium_spec.json](../config/equilibrium_spec.json)。
 - **平衡點與特徵值紀錄表**：
 
-| 平衡點類型 | $\beta^*$ (deg) | $\delta^*$ (deg) | $F_{x,r}^*$ (N) | $F_{x,r}^*/(\mu_r F_{z,r})$ | 殘差 $\|\dot{x}\|_\infty$ | 3D 狀態矩陣特徵值 $\lambda(A_3)$ | 穩定性判定 | 5D 能控性 |
+| 平衡點類型 | $\beta^{\ast}$ (deg) | $\delta^{\ast}$ (deg) | $F_{x,r}^{\ast}$ (N) | $F\sb{x,r}^{\ast}/(\mu\sb{r} F\sb{z,r})$ | 殘差 $\lVert\dot{x}\rVert_\infty$ | 3D 狀態矩陣特徵值 $\lambda(A_3)$ | 穩定性判定 | 5D 能控性 |
 |---|---:|---:|---:|---:|---:|---|---|---|
 | 正常過彎平衡點 | `+0.609` | `+6.566` | 755.00 | 0.0821 | `1.90e-15` | `-0.1591, -7.6622, -8.2157` | 開迴路穩定 | 滿秩 5/5 (`cond=4.15e3`) |
 | **目標甩尾平衡點** | **`-12.416`** | **`-6.602`** | **2,480.69** | **0.2697** | **`3.16e-15`** | **`-12.6089, +0.0507, +4.2644`** | **鞍點不穩定（2 正實部）** | **滿秩 5/5 (`cond=1.46e4`)** |
 
-- **歸納答案**：揭示 Option B 乾地輪胎之精確鞍結分岔窗口為 $a_c / (\mu_r g) \in [0.805, 0.900]$（於 $R^*=25\text{ m}$ 對應 $V \in [14.70, 15.55]\text{ m/s}$、於 $V^*=15.0\text{ m/s}$ 對應 $R \in [23.50, 26.00]\text{ m}$ 與 $\mu_{\mathrm{scale}} \in [0.930, 1.040]$；而 $V=12\text{ m/s}$ 則須濕滑路面 $\mu_{\mathrm{scale}} \in [0.600, 0.670]$ 方存在甩尾解）。在名義工作點 $V^*=15.0\text{ m/s}$ 下，$\alpha_f^*=+2.646^\circ$、$\alpha_r^*=+15.618^\circ$ 皆嚴格落於官方 MF52 $\pm 18.56^\circ$ 域內（距上限具 `2.94°` 餘裕），同 $a_c$ 泛化組 `(20 m, 13.42 m/s)` 與 `(30 m, 16.43 m/s)` 之 $\alpha_r^*$ 亦為 `15.22° / 15.90°` 全數落於官方域內；5D 開迴路特徵值除 3D 鞍點外另含中性圓軌跡對 $\pm 0.6000i$，Symbolic vs 有限差分 Jacobian 最大誤差 `2.035e-8`，且具備 5/5 完全能控性，直接證成閉迴路回授之必要性。
+- **歸納答案**：揭示 Option B 乾地輪胎之精確鞍結分岔窗口為 $a\sb{c} / (\mu\sb{r} g) \in [0.805, 0.900]$（於 $R^{\ast}=25\text{ m}$ 對應 $V \in [14.70, 15.55]\text{ m/s}$ 、於 $V^{\ast}=15.0\text{ m/s}$ 對應 $R \in [23.50, 26.00]\text{ m}$ 與 $\mu_{\mathrm{scale}} \in [0.930, 1.040]$ ；而 $V=12\text{ m/s}$ 則須濕滑路面 $\mu_{\mathrm{scale}} \in [0.600, 0.670]$ 方存在甩尾解）。在名義工作點 $V^{\ast}=15.0\text{ m/s}$ 下， $\alpha_f^{\ast}=+2.646^\circ$ 、 $\alpha_r^{\ast}=+15.618^\circ$ 皆嚴格落於官方 MF52 $\pm 18.56^\circ$ 域內（距上限具 `2.94°` 餘裕），同 $a_c$ 泛化組 `(20 m, 13.42 m/s)` 與 `(30 m, 16.43 m/s)` 之 $\alpha_r^{\ast}$ 亦為 `15.22° / 15.90°` 全數落於官方域內；5D 開迴路特徵值除 3D 鞍點外另含中性圓軌跡對 $\pm 0.6000i$ ，Symbolic vs 有限差分 Jacobian 最大誤差 `2.035e-8`，且具備 5/5 完全能控性，直接證成閉迴路回授之必要性。
 
 ---
 
@@ -114,21 +114,21 @@
 | **NMPC (5D)** | `0.0008–0.0012` (4A)；**`0.0045 / 0.0064`** (4B) | **`0.0027–0.0048`** (4A)；**`0.0226 / 0.0200`** (4B) | `0.0001–0.0002` (4A)；**`0.0007 / 0.0010`** (4B) | **`2.70`** | `2.40` | `31.01 / 16.30 °/s`, `3,385.8 / 2,795.6 N/s` | `1.9108 / 4.4059` (全集) |
 | **RL-DR-Hist (5D)** | `0.1085–0.1283` (4A)；`0.1693 / 0.1088` (4B) | `0.2007–0.2183` (4A)；`0.2157 / 0.1983` (4B) | `0.0027–0.0029` (4A)；`0.0036 / 0.0026` (4B) | `5.18` | `2.56` | `1.07 / 2.46 °/s`, **`1,770.8 / 1,509.6 N/s`** | **`0.0072 / 0.0080`** (全集) |
 
-- **歸納答案（全四控制器）**：(1) Exp 4B 實證 LQR-3D 發生永久圓心漂移（`final e_r = +2.58 / -2.47 m`），而全部四組 5D 控制器均穩定回歸 $R^*=25\text{ m}$；(2) 模型式三控制器（LQR-5D / Linear MPC / NMPC）在名義工況下穩態精度達 `0.003–0.028 m`，其中 NMPC 在 Exp 4B 達成最低穩態誤差（`0.0226 / 0.0200 m`）與最快 `+3 m` 整定（`2.70 s`）；(3) `RL-DR-Hist` 存在預期中的微幅穩態殘差（`e_r ≈ 0.20–0.22 m`、`e_β ≈ 0.11°–0.17°`，完全落於協議容許帶內），但展現極佳平順度（4B 油門變化率 RMS 最低 `1,510–1,771 N/s`、零轉向飽和與零速率飽和）且單步推論僅 `0.0072 ms`（比 NMPC 快 **264×**）。
+- **歸納答案（全四控制器）**：(1) Exp 4B 實證 LQR-3D 發生永久圓心漂移（`final e_r = +2.58 / -2.47 m`），而全部四組 5D 控制器均穩定回歸 $R^{\ast}=25\text{ m}$ ；(2) 模型式三控制器（LQR-5D / Linear MPC / NMPC）在名義工況下穩態精度達 `0.003–0.028 m`，其中 NMPC 在 Exp 4B 達成最低穩態誤差（`0.0226 / 0.0200 m`）與最快 `+3 m` 整定（`2.70 s`）；(3) `RL-DR-Hist` 存在預期中的微幅穩態殘差（`e_r ≈ 0.20–0.22 m`、`e_β ≈ 0.11°–0.17°`，完全落於協議容許帶內），但展現極佳平順度（4B 油門變化率 RMS 最低 `1,510–1,771 N/s`、零轉向飽和與零速率飽和）且單步推論僅 `0.0072 ms`（比 NMPC 快 **264×**）。
 
 ---
 
 ### 4.4 實驗五｜擾動恢復能力與 2D 穩定控制範圍 RoA（全四控制器已填）
 - **狀態**：`[x] Tier 1 (LQR & Linear MPC)` ｜ `[x] Tier 2 (NMPC)` ｜ `[x] Tier 3 (RL-DR-Hist)` ｜ **成果等級**：`L3`
-- **子測試 5A**：13×13 初始擾動網格（$\Delta\beta_0 \in [-30^\circ, +30^\circ]$ × $\Delta r_0 \in [-1.2, +1.2]\text{ rad/s}$，169 點）。  
-- **子測試 5B**：$t = 5.0\text{ s}$ 中段脈衝（Case B1 加劇自旋 $-12^\circ, +0.5\text{ rad/s}$；Case B2 打散側滑 $+12^\circ, -0.4\text{ rad/s}$）。
+- **子測試 5A**：13×13 初始擾動網格（ $\Delta\beta_0 \in [-30^\circ, +30^\circ]$ × $\Delta r_0 \in [-1.2, +1.2]\text{ rad/s}$ ，169 點）。
+- **子測試 5B**： $t = 5.0\text{ s}$ 中段脈衝（Case B1 加劇自旋 $-12^\circ, +0.5\text{ rad/s}$ ；Case B2 打散側滑 $+12^\circ, -0.4\text{ rad/s}$ ）。
 
-| 控制器 | 5A 成功恢復率 (點數 / 169) | 5A 有效恢復面積指標 ($\text{deg}\cdot\text{rad/s}$) | 5B-B1（加劇自旋）$T_{\mathrm{rec}}$ / Max $\|e_\beta\|$ | 5B-B2（打散側滑）$T_{\mathrm{rec}}$ / Max $\|e_\beta\|$ | 飽和／無解次數 | 主要失效模式 |
+| 控制器 | 5A 成功恢復率 (點數 / 169) | 5A 有效恢復面積指標 ($\text{deg}\cdot\text{rad/s}$) | 5B-B1（加劇自旋） $T_{\mathrm{rec}}$ / Max $\lvert e_\beta\rvert$ | 5B-B2（打散側滑） $T_{\mathrm{rec}}$ / Max $\lvert e_\beta\rvert$ | 飽和／無解次數 | 主要失效模式 |
 |---|---:|---:|---:|---:|---:|---|
-| **LQR-5D** | `27 / 169` (`15.98%`) | `27.0` (存活 `130/169`) | `5.96 s` / `24.14°` (`max|e_r|=5.56 m`) | `8.30 s` / `14.82°` (`max|e_r|=5.98 m`) | `0` 無解 | `beta_exceeded=25`, `e_r_exceeded=14`, `not_settled=103` |
-| **Linear MPC** | `59 / 169` (`34.91%`) | `59.0` (存活 `135/169`) | `5.20 s` / `24.14°` (`max|e_r|=4.84 m`) | `5.42 s` / **`13.36°`** (`max|e_r|=2.02 m`) | `0` 無解 / `0` 備援 | `beta_exceeded=24`, `e_r_exceeded=10`, `not_settled=76` |
-| **NMPC** | **`146 / 169` (`86.39%`)** | **`146.0`** (存活 `146/169`) | **`4.58 s`** / **`23.92°`** (`max|e_r|=4.03 m`) | **`1.74 s`** / `13.45°` (**`max|e_r|=0.99 m`**) | **`0` 無解 / `0` 備援** (`163,282` 步) | `beta_exceeded=17`, `e_r_exceeded=1`, `vx_too_low=5`, `not_settled=0` |
-| **RL-DR-Hist** | **`130 / 169` (`76.92%`)** | **`130.0`** (存活 `130/169`) | `6.56 s` / `26.28°` (**`max|e_r|=3.30 m`**) | `8.48 s` / `13.46°` (`max|e_r|=3.41 m`) | `0` 無解 / **`0.00%` 轉向飽和** | `beta_exceeded=23`, `e_r_exceeded=15`, `vx_too_low=1`, `not_settled=0` |
+| **LQR-5D** | `27 / 169` (`15.98%`) | `27.0` (存活 `130/169`) | `5.96 s` / `24.14°` (max $\lvert e_r\rvert$ `= 5.56 m`) | `8.30 s` / `14.82°` (max $\lvert e_r\rvert$ `= 5.98 m`) | `0` 無解 | `beta_exceeded=25`, `e_r_exceeded=14`, `not_settled=103` |
+| **Linear MPC** | `59 / 169` (`34.91%`) | `59.0` (存活 `135/169`) | `5.20 s` / `24.14°` (max $\lvert e_r\rvert$ `= 4.84 m`) | `5.42 s` / **`13.36°`** (max $\lvert e_r\rvert$ `= 2.02 m`) | `0` 無解 / `0` 備援 | `beta_exceeded=24`, `e_r_exceeded=10`, `not_settled=76` |
+| **NMPC** | **`146 / 169` (`86.39%`)** | **`146.0`** (存活 `146/169`) | **`4.58 s`** / **`23.92°`** (max $\lvert e_r\rvert$ `= 4.03 m`) | **`1.74 s`** / `13.45°` (**max $\lvert e_r\rvert$ `= 0.99 m`**) | **`0` 無解 / `0` 備援** (`163,282` 步) | `beta_exceeded=17`, `e_r_exceeded=1`, `vx_too_low=5`, `not_settled=0` |
+| **RL-DR-Hist** | **`130 / 169` (`76.92%`)** | **`130.0`** (存活 `130/169`) | `6.56 s` / `26.28°` (**max $\lvert e_r\rvert$ `= 3.30 m`**) | `8.48 s` / `13.46°` (max $\lvert e_r\rvert$ `= 3.41 m`) | `0` 無解 / **`0.00%` 轉向飽和** | `beta_exceeded=23`, `e_r_exceeded=15`, `vx_too_low=1`, `not_settled=0` |
 
 - **歸納答案（全四控制器）**：呈現清晰的四階層 RoA 遞增曲線：**LQR-5D (`27/169, 15.98%`) → Linear MPC (`59/169, 34.91%`, 2.19×) → RL-DR-Hist (`130/169, 76.92%`, 4.81×；3 種子平均 `75.74% ± 1.28%`) → NMPC (`146/169, 86.39%`, 5.41×)**。NMPC 與 RL-DR-Hist 均徹底消除了線性控制器大量「存活但無法整定（`not_settled` 103 / 76 點）」的瓶頸（雙雙降至 `0` 點）；在 Exp 5B 中，NMPC 於 B2 達成極速 `1.74 s` 救回與 `0.99 m` 超緊縮過衝，而 `RL-DR-Hist` 於 B1 加劇自旋衝擊中達成全場最低徑向偏移（`3.30 m` vs NMPC `4.03 m` / LQR `5.56 m`）且零轉向飽和。
 
@@ -136,17 +136,17 @@
 
 ### 4.5 實驗六｜路面摩擦係數變化與模型失配強健性（全四控制器已填）
 - **狀態**：`[x] Tier 1 (LQR & Linear MPC)` ｜ `[x] Tier 2 (NMPC)` ｜ `[x] Tier 3 (RL 消融全套)` ｜ **成果等級**：`L3`
-- **子測試 6A（固定失配）**：主工況 $\mu / \mu_{\mathrm{nom}} \in \{0.70, 0.85, 1.00, 1.15\}$ ＋ 診斷點 $\{0.95, 1.05\}$（控制器皆只知 $\mu_{\mathrm{nom}}$）。  
-- **子測試 6B（全車中途低 μ 斑塊）**：$t \in [6.0, 7.5]\text{ s}$ 期間全車 $\mu$ 降至 $0.70\,\mu_{\mathrm{nom}}$ 後恢復。  
+- **子測試 6A（固定失配）**：主工況 $\mu / \mu_{\mathrm{nom}} \in \lbrace 0.70, 0.85, 1.00, 1.15\rbrace$ ＋ 診斷點 $\lbrace 0.95, 1.05\rbrace$（控制器皆只知 $\mu_{\mathrm{nom}}$ ）。
+- **子測試 6B（全車中途低 μ 斑塊）**： $t \in [6.0, 7.5]\text{ s}$ 期間全車 $\mu$ 降至 $0.70\thinspace \mu_{\mathrm{nom}}$ 後恢復。
 - **子測試 6C（前後分軸局部坑洞／伸縮縫降 μ，ADR-013）**：
-  - `6C-1 (staggered_pothole)`：前軸 $t \in [6.00, 6.20]\text{ s}$ 驟降 `-50%`（`0.50`），經軸距延遲 $\Delta t = L/V^* = 0.19\text{ s}$ 後，後軸 $t \in [6.19, 6.39]\text{ s}$ 驟降 `-50%`。
+  - `6C-1 (staggered_pothole)`：前軸 $t \in [6.00, 6.20]\text{ s}$ 驟降 `-50%`（`0.50`），經軸距延遲 $\Delta t = L/V^{\ast} = 0.19\text{ s}$ 後，後軸 $t \in [6.19, 6.39]\text{ s}$ 驟降 `-50%`。
   - `6C-2 (rear_axle_drop)`：前軸維持 `1.00`，純後軸 $t \in [6.00, 6.30]\text{ s}$ 驟降 `-50%`（模擬後驅軸局部踩坑／油漬失抓）。
 
-| 控制器 | 6A: $\mu=0.70\mu_{\mathrm{nom}}$ | 6A: $\mu=0.85$ / $1.15\,\mu_{\mathrm{nom}}$ | 6B 全車低 μ 斑塊（成功 / $T_{\mathrm{rec}}$ / Max $\|e_r\|$ / Max $\|e_\beta\|$） | 6C-1 分時坑洞（$T_{\mathrm{rec}}$ / Max $\|e_r\|$ / Max $\|e_\beta\|$） | 6C-2 純後軸降 μ（$T_{\mathrm{rec}}$ / Max $\|e_r\|$ / Max $\|e_\beta\|$） |
+| 控制器 | 6A: $\mu=0.70\mu_{\mathrm{nom}}$ | 6A: $\mu=0.85$ / $1.15\thinspace \mu_{\mathrm{nom}}$ | 6B 全車低 μ 斑塊（成功 / $T_{\mathrm{rec}}$ / Max $\lvert e_r\rvert$ / Max $\lvert e_\beta\rvert$ ） | 6C-1 分時坑洞（ $T_{\mathrm{rec}}$ / Max $\lvert e_r\rvert$ / Max $\lvert e_\beta\rvert$ ） | 6C-2 純後軸降 μ（ $T_{\mathrm{rec}}$ / Max $\lvert e_r\rvert$ / Max $\lvert e_\beta\rvert$ ） |
 |---|---|---|---|---|---|
 | **LQR-5D** | 存活未整定 / `e_b=4.20°, e_r=3.340 m` | 存活未整定 / `e_r=1.501 / 1.317 m` | **成功** / `5.08 s` / `3.385 m` / `6.23°` | **成功** / **`2.50 s`** / **`0.739 m`** / **`1.29°`** | **成功** / `3.02 s` / `1.174 m` / `4.79°` |
 | **Linear MPC** | 存活未整定 / `e_b=4.30°, e_r=3.563 m` | 存活未整定 / `e_r=1.501 / 1.317 m` | **成功** / **`5.06 s`** / **`3.370 m`** / **`4.46°`** | **成功** / `2.68 s` / `0.819 m` / `1.64°` | **成功** / `3.00 s` / `1.159 m` / `4.73°` |
-| **NMPC** | **提早退出**（`e_r_exceeded`, `t=3.20 s`, `max|e_r|=6.011 m`） | 存活未整定 / `e_r=1.798 / 1.273 m` | **成功** / `5.24 s` / `3.559 m` / `4.52°` | **成功** / `3.28 s` / `1.368 m` / `4.49°` | **成功** / **`2.92 s`** / `1.194 m` / **`4.66°`** |
+| **NMPC** | **提早退出**（`e_r_exceeded`, `t=3.20 s`, max $\lvert e_r\rvert$ `= 6.011 m`） | 存活未整定 / `e_r=1.798 / 1.273 m` | **成功** / `5.24 s` / `3.559 m` / `4.52°` | **成功** / `3.28 s` / `1.368 m` / `4.49°` | **成功** / **`2.92 s`** / `1.194 m` / **`4.66°`** |
 | **RL-Base（固定 μ）** | 存活未整定 / `e_b=8.35°, e_r=1.133 m` | 存活未整定 / `e_r=0.489 / 1.293 m` | **成功** / `7.72 s` / `3.290 m` / `10.67°` | **成功** / `6.82 s` / `1.584 m` / `5.17°` | **成功** / `6.10 s` / **`0.935 m`** / `6.18°` |
 | **RL-DR-Hist（隨機 μ＋歷史）** | **存活最低偏圓** / **`e_b=2.77°, e_r=1.020 m`** | **0.85 唯一恢復 (`0.058 m`)** / `1.15` **`0.960 m`** | **成功** / `7.04 s` / `3.398 m` / `7.50°` | **成功** / `5.20 s` / `0.990 m` / `2.72°` | **成功** / `5.04 s` / **`1.025 m`** / `5.35°` |
 
@@ -160,11 +160,11 @@
 - **狀態**：`[x] 已通過（Gate P5 簽核結案）` ｜ **成果等級**：`L3`
 - **證據檔**：[training_summary.json](../results/exp07_rl/training_summary.json)、[rl_tier3_summary.json](../results/exp07_rl/rl_tier3_summary.json)、[simulink_rl_parity.json](../results/exp07_rl/simulink_rl_parity.json)。
 
-| 消融版本 | 訓練環境數 × 總步數（每種子） | RTX 5090 訓練耗時（每種子 / 3 種子合計） | PyTorch↔MATLAB / Simulink 最大誤差 | 實驗四 A 最大穩態 $e_r$ (m) | 實驗五 A 3 種子 RoA（最佳 MATLAB） | 實驗六 A 恢復數（$\mu=0.85$ $e_r$）/ 6B 通過否 | 平均飽和率 $(\delta / F_{x,r})$ (%) | CPU 推論 Mean / P95 (ms) |
+| 消融版本 | 訓練環境數 × 總步數（每種子） | RTX 5090 訓練耗時（每種子 / 3 種子合計） | PyTorch↔MATLAB / Simulink 最大誤差 | 實驗四 A 最大穩態 $e_r$ (m) | 實驗五 A 3 種子 RoA（最佳 MATLAB） | 實驗六 A 恢復數（ $\mu=0.85$ $e_r$ ）/ 6B 通過否 | 平均飽和率 $(\delta / F_{x,r})$ (%) | CPU 推論 Mean / P95 (ms) |
 |---|---:|---:|---:|---:|---:|---|---:|---:|
-| `RL-Base`（固定 μ、$K=1$） | `4,096 × 19.66M` | `207.2 ± 0.3 s` / `621.5 s` | `4.55e-13` / — | `0.335` | `34.9 ± 26.1%` (`71/169`) | `2/6` (`0.489 m`) / **Pass** | `0.08 / 4.73` | `0.0064 / 0.0070` |
-| `RL-DR`（隨機 μ、$K=1$） | `4,096 × 19.66M` | `207.9 ± 0.3 s` / `623.7 s` | `9.09e-13` / — | `0.702` | `29.0 ± 6.5%` (`48/169`) | `3/6` (`1.506 m`) / **Fail** | `0.00 / 10.18` | `0.0064 / 0.0070` |
-| **`RL-DR-Hist`（隨機 μ、$K=6$）** | `4,096 × 19.66M` | `208.5 ± 0.6 s` / `625.5 s` | **`4.55e-13` / `6.66e-16`** | **`0.218`** | **`75.7 ± 1.3%` (`130/169`)** | **`4/6` (`0.058 m`) / Pass** | **`0.00 / 3.43`** | `0.0072 / 0.0080` |
+| `RL-Base`（固定 μ、 $K=1$ ） | `4,096 × 19.66M` | `207.2 ± 0.3 s` / `621.5 s` | `4.55e-13` / — | `0.335` | `34.9 ± 26.1%` (`71/169`) | `2/6` (`0.489 m`) / **Pass** | `0.08 / 4.73` | `0.0064 / 0.0070` |
+| `RL-DR`（隨機 μ、 $K=1$ ） | `4,096 × 19.66M` | `207.9 ± 0.3 s` / `623.7 s` | `9.09e-13` / — | `0.702` | `29.0 ± 6.5%` (`48/169`) | `3/6` (`1.506 m`) / **Fail** | `0.00 / 10.18` | `0.0064 / 0.0070` |
+| **`RL-DR-Hist`（隨機 μ、 $K=6$ ）** | `4,096 × 19.66M` | `208.5 ± 0.6 s` / `625.5 s` | **`4.55e-13` / `6.66e-16`** | **`0.218`** | **`75.7 ± 1.3%` (`130/169`)** | **`4/6` (`0.058 m`) / Pass** | **`0.00 / 3.43`** | `0.0072 / 0.0080` |
 
 - **消融核心結論**：對比 `RL-Base` → `RL-DR` → `RL-DR-Hist` 嚴格證實：(1) 僅開 Domain Randomization 卻缺乏歷史觀測（`RL-DR`）會造成部分可觀測 POMDP 保守對沖，3 種子 RoA 反跌至 `29.0% ± 6.5%`、Exp 5B 雙失敗、Exp 6B 未恢復；(2) 加入 6 步觀測歷史堆疊（`RL-DR-Hist`）後，策略能從近期狀態－動作演變隱式辨識路面摩擦係數，使 3 種子 RoA 穩定跳升至 **`75.7% ± 1.3%`**（種子標準差壓低至僅 `1.3%`，對比 `RL-Base` 的 `26.1%`）、全數通過 Exp 4A/4B/5B/6B/6C，且在 Exp 6A `μ=0.85` 實現 `0.058 m` 高精度恢復；(3) 純 Level-5 `.mat` 匯出與 Simulink `drift_eval_harness.slx` 達成機器精度等級對齊（`6.66e-16`），完全解決前導 MuSHR 99.86% 飽和失真問題（轉向飽和 `0.00%`、速率飽和 `0.00%`）。
 
@@ -172,33 +172,33 @@
 
 ### 4.7 求解器交叉驗證｜自寫 Base MATLAB vs 官方 MathWorks Toolbox 差異測試（P6.3）
 - **狀態**：`[x] 已完成（MATLAB R2026a 實測，四項全數完成）` ｜ **成果等級**：`L3（求解器可信度佐證）`
-- **目的**：在相同 `vehicle_params.json`、`test_protocol.json`、`equilibrium_spec.json` 與相同權重 $(Q_5, R, P_5, N_p=25)$ 下，驗證做法一（Base MATLAB + Symbolic Math Toolbox）與官方 Toolbox（Control System / Optimization / Model Predictive Control Toolbox）在數值解、閉迴路軌跡、169 點 RoA 與單步計算時間上的實際差異。證據腳本與結果：[run_exp09_toolbox_audit.m](../experiments/exp09_toolbox_audit/run_exp09_toolbox_audit.m)、[toolbox_audit_summary.json](../results/exp09_toolbox_audit/toolbox_audit_summary.json)。
+- **目的**：在相同 `vehicle_params.json`、`test_protocol.json`、`equilibrium_spec.json` 與相同權重 $(Q\sb{5}, R, P\sb{5}, N\sb{p}=25)$ 下，驗證做法一（Base MATLAB + Symbolic Math Toolbox）與官方 Toolbox（Control System / Optimization / Model Predictive Control Toolbox）在數值解、閉迴路軌跡、169 點 RoA 與單步計算時間上的實際差異。證據腳本與結果：[run_exp09_toolbox_audit.m](../experiments/exp09_toolbox_audit/run_exp09_toolbox_audit.m)、[toolbox_audit_summary.json](../results/exp09_toolbox_audit/toolbox_audit_summary.json)。
 
 | 比較項目 | Base MATLAB 自寫方案 | 官方 MathWorks Toolbox | 增益／輸入最大差 | 實驗四軌跡最大差 | 實驗五 A RoA 恢復率差 | 單步／求解計算時間比較（自寫 vs 官方） | 結論判讀 |
 |---|---|---|---:|---:|---:|---:|---|
-| 平衡點求解（S3） | 阻尼牛頓法＋Symbolic Jacobian | `fsolve` (Optimization) | $\|\Delta x^*\|_\infty = 1.06\times 10^{-12}$<br>（$\Delta\beta = 4.16\times 10^{-12\circ}$） | N/A | N/A | **`10.57 ms` vs `19.23 ms`**<br>（殘差 `3.16e-15` vs `3.47e-12`） | **完全一致（$<10^{-11}$）**；自寫快 1.8× 且殘差小 3 個量級 |
-| LQR 增益（S4） | Base MATLAB SDA DARE | `dlqr` (Control System) | `rel|ΔK| = 8.33e-14`<br>`rel|ΔP| = 2.06e-14` | `4.48e-13 m`（Exp 4A+4B） | **27 vs 27 / 169（0 差異）** | DARE: **`0.172 ms` vs `1.853 ms`**<br>線上單步: `0.0015` vs `0.0015 ms` | **機器精度等價**；自寫 DARE 快 **10.8×** |
-| Linear MPC（S5） | Base MATLAB ADMM+IPM QP (`solve_qp_base`) | `quadprog` (Optimization，已快取 `optimoptions`) | `|Δδ| = 1.97e-5 deg`<br>`|ΔFx| = 0.128 N` | **`2.04e-5 m`**（0.02 mm，Exp 4A+4B） | **59 vs 59 / 169（0 差異）** | Exp 4 Mean/P95:<br>**`0.041/0.047 ms` vs `5.071/6.177 ms`** | **169 點 RoA 零差異**；自寫 QP 比官方 `quadprog` 快 **~120×** |
-| NMPC（S6） | Symbolic 變分 RK4 + 自適應 RTI-SQP | `nlmpc` (MPC Toolbox / `fmincon` SQP，含 `MV.ScaleFactor=[0.6,8500]` 與精確解析 Jacobian) | 9 點 RoA 單步中位數相對代價差 `4.11%`（`max|Δδ|=3.60°`） | Exp 4B `+3 m`: 兩者皆恢復（$T_{\mathrm{rec}}$ `2.70 s` vs `2.82 s`；SS $e_r$ `0.0226` vs `0.2459 m`） | 9 點單步代價對齊；Exp 4A `nlmpc` 於 `MaxIter=40` 與高條件數 $P_5$ 易觸次優退化 | Exp 4B: **`1.89 ms` vs `223.93 ms`**<br>9 點 RoA: **`9.07 ms` vs `587.76 ms`** | **證實自寫 RTI-SQP 之必要性**：快 **65×–118×**（可達 50 Hz 即時），且內建 Jacobi 等距縮放與 LM 阻尼較開箱 `fmincon` 更穩定 |
+| 平衡點求解（S3） | 阻尼牛頓法＋Symbolic Jacobian | `fsolve` (Optimization) | $\lVert\Delta x^{\ast}\rVert_\infty = 1.06\times 10^{-12}$<br>（ $\Delta\beta = 4.16\times 10^{-12\circ}$ ） | N/A | N/A | **`10.57 ms` vs `19.23 ms`**<br>（殘差 `3.16e-15` vs `3.47e-12`） | **完全一致（ $<10^{-11}$ ）**；自寫快 1.8× 且殘差小 3 個量級 |
+| LQR 增益（S4） | Base MATLAB SDA DARE | `dlqr` (Control System) | $\mathrm{rel}\lvert\Delta K\rvert = 8.33\times 10^{-14}$<br>$\mathrm{rel}\lvert\Delta P\rvert = 2.06\times 10^{-14}$ | `4.48e-13 m`（Exp 4A+4B） | **27 vs 27 / 169（0 差異）** | DARE: **`0.172 ms` vs `1.853 ms`**<br>線上單步: `0.0015` vs `0.0015 ms` | **機器精度等價**；自寫 DARE 快 **10.8×** |
+| Linear MPC（S5） | Base MATLAB ADMM+IPM QP (`solve_qp_base`) | `quadprog` (Optimization，已快取 `optimoptions`) | $\lvert\Delta\delta\rvert = 1.97\times 10^{-5\circ}$<br>$\lvert\Delta F_x\rvert = 0.128\text{ N}$ | **`2.04e-5 m`**（0.02 mm，Exp 4A+4B） | **59 vs 59 / 169（0 差異）** | Exp 4 Mean/P95:<br>**`0.041/0.047 ms` vs `5.071/6.177 ms`** | **169 點 RoA 零差異**；自寫 QP 比官方 `quadprog` 快 **~120×** |
+| NMPC（S6） | Symbolic 變分 RK4 + 自適應 RTI-SQP | `nlmpc` (MPC Toolbox / `fmincon` SQP，含 `MV.ScaleFactor=[0.6,8500]` 與精確解析 Jacobian) | 9 點 RoA 單步中位數相對代價差 `4.11%`（max $\lvert\Delta\delta\rvert = 3.60^\circ$ ） | Exp 4B `+3 m`: 兩者皆恢復（ $T_{\mathrm{rec}}$ `2.70 s` vs `2.82 s`；SS $e_r$ `0.0226` vs `0.2459 m`） | 9 點單步代價對齊；Exp 4A `nlmpc` 於 `MaxIter=40` 與高條件數 $P_5$ 易觸次優退化 | Exp 4B: **`1.89 ms` vs `223.93 ms`**<br>9 點 RoA: **`9.07 ms` vs `587.76 ms`** | **證實自寫 RTI-SQP 之必要性**：快 **65×–118×**（可達 50 Hz 即時），且內建 Jacobi 等距縮放與 LM 阻尼較開箱 `fmincon` 更穩定 |
 
 ---
 
-### 4.8 補強 A（實驗八）｜同向心加速度跨半徑泛化測試（$R^* = 20\text{ m}$ 與 $30\text{ m}$，含 RL 零樣本驗證）
+### 4.8 補強 A（實驗八）｜同向心加速度跨半徑泛化測試（R* = 20 m 與 30 m，含 RL 零樣本驗證）
 - **狀態**：`[x] 已完成（四控制器 80 回合全測完畢）` ｜ **成果等級**：`L3`
-- **測試設計**：固定名義向心加速度 $a_c = 9.00\text{ m/s}^2$（對應 $(R=20\text{ m}, V=13.42\text{ m/s}, \beta^*=-11.21^\circ, \delta^*=-4.57^\circ)$ 與 $(R=30\text{ m}, V=16.43\text{ m/s}, \beta^*=-13.24^\circ, \delta^*=-7.97^\circ)$），於兩組新半徑各測 10 組代表情境（4× Exp 4A、2× Exp 4B、2× Exp 5B、Exp 6B、Exp 6C-2）。模型式三控制器採用相同凍結 $(Q_5, R, N_p=25)$ 與對應半徑之平衡點／線性化；**`RL-DR-Hist` 則以 `R* = 25 m` 訓練完成之凍結權重直接零樣本（Zero-Shot，完全不重練）遷移測試**。證據檔：[exp08_radius_generalization_summary.json](../results/exp08_generalization/exp08_radius_generalization_summary.json)、[table4_radius_generalization.tex](../results/ieee_tables/table4_radius_generalization.tex)。
+- **測試設計**：固定名義向心加速度 $a_c = 9.00\text{ m/s}^2$（對應 $(R=20\text{ m}, V=13.42\text{ m/s}, \beta^{\ast}=-11.21^\circ, \delta^{\ast}=-4.57^\circ)$ 與 $(R=30\text{ m}, V=16.43\text{ m/s}, \beta^{\ast}=-13.24^\circ, \delta^{\ast}=-7.97^\circ)$ ），於兩組新半徑各測 10 組代表情境（4× Exp 4A、2× Exp 4B、2× Exp 5B、Exp 6B、Exp 6C-2）。模型式三控制器採用相同凍結 $(Q\sb{5}, R, N\sb{p}=25)$ 與對應半徑之平衡點／線性化；**`RL-DR-Hist` 則以 `R* = 25 m` 訓練完成之凍結權重直接零樣本（Zero-Shot，完全不重練）遷移測試**。證據檔：[exp08_radius_generalization_summary.json](../results/exp08_generalization/exp08_radius_generalization_summary.json)、[table4_radius_generalization.tex](../results/ieee_tables/table4_radius_generalization.tex)。
 
-| 半徑／車速 | 控制器 | 總通過數 | 4A 最大 $e_r$ RMSE (m) | 4B `+3 / -3 m` $T_{\mathrm{rec}}$ (s) | 5B B1 / B2 $T_{\mathrm{rec}}$ (s) & Max $\|e_r\|$ (m) | 6B 低 μ 斑塊 $T_{\mathrm{rec}}$ / Max $\|e_r\|$ | 6C-2 純後軸降 μ $T_{\mathrm{rec}}$ / Max $\|e_r\|$ |
+| 半徑／車速 | 控制器 | 總通過數 | 4A 最大 $e_r$ RMSE (m) | 4B `+3 / -3 m` $T_{\mathrm{rec}}$ (s) | 5B B1 / B2 $T_{\mathrm{rec}}$ (s) & Max $\lvert e_r\rvert$ (m) | 6B 低 μ 斑塊 $T_{\mathrm{rec}}$ / Max $\lvert e_r\rvert$ | 6C-2 純後軸降 μ $T_{\mathrm{rec}}$ / Max $\lvert e_r\rvert$ |
 |---|---|---:|---:|---:|---|---|---|
-| **$R^*=20\text{ m}$**<br>($V^*=13.42\text{ m/s}$) | **LQR-5D** | `8/10` | `0.0031` | `2.72 / 2.36` | **Fail / Fail** (`4.70 / 4.20 m`) | `4.88 s` / `3.09 m` | `2.82 s` / `1.12 m` |
+| **$R^{\ast}=20\text{ m}$**<br>($V^{\ast}=13.42\text{ m/s}$) | **LQR-5D** | `8/10` | `0.0031` | `2.72 / 2.36` | **Fail / Fail** (`4.70 / 4.20 m`) | `4.88 s` / `3.09 m` | `2.82 s` / `1.12 m` |
 | | **Linear MPC** | **`10/10`** | `0.0031` | `2.72 / 2.38` | `4.84 / 5.10 s` (`3.92 / 1.75 m`) | `4.86 s` / `3.08 m` | `2.78 s` / `1.10 m` |
 | | **NMPC** | **`10/10`** | `0.0032` | **`2.48`** / `2.42` | **`3.98 / 1.82 s`** (**`3.36 / 0.79 m`**) | **`4.70 s`** / `3.24 m` | **`2.70 s`** / `1.13 m` |
 | | **`RL-DR-Hist` (Zero-Shot)** | **`10/10`** | `0.1809` | `4.86 / 2.48` | `6.86 / 8.00 s` (`3.80 / 3.73 m`) | `6.72 s` / `3.12 m` | `4.48 s` / **`1.01 m`** |
-| **$R^*=30\text{ m}$**<br>($V^*=16.43\text{ m/s}$) | **LQR-5D** | `8/10` | `0.0062` | `2.70 / 2.40` | **Fail / Fail** (`6.02 / 6.02 m` 越界) | `5.24 s` / `3.65 m` | `3.22 s` / `1.23 m` |
+| **$R^{\ast}=30\text{ m}$**<br>($V^{\ast}=16.43\text{ m/s}$) | **LQR-5D** | `8/10` | `0.0062` | `2.70 / 2.40` | **Fail / Fail** (`6.02 / 6.02 m` 越界) | `5.24 s` / `3.65 m` | `3.22 s` / `1.23 m` |
 | | **Linear MPC** | **`10/10`** | `0.0062` | `2.70 / 2.36` | `5.48 / 5.82 s` (`5.68 / 2.28 m`) | **`5.20 s`** / `3.62 m` | `3.18 s` / `1.21 m` |
 | | **NMPC** | **`10/10`** | `0.0061` | `3.14 / 2.36` | **`4.84 / 1.66 s`** (`4.66` / **`1.04 m`**) | `5.40 s` / `3.85 m` | **`3.10 s`** / `1.25 m` |
 | | **`RL-DR-Hist` (Zero-Shot)** | **`10/10`** | `0.2536` | `5.56 / 2.66` | `7.00 / 8.86 s` (**`3.98 m`** / `2.88 m`) | `7.48 s` / **`3.58 m`** | `5.58 s` / **`1.04 m`** |
 
-- **歸納答案（跨半徑核心發現）**：(1) **旋轉不變 5D 極座標誤差＋增量動作徹底解決前導 WheeledLab 無法換半徑的瓶頸**：僅在 $R^*=25\text{ m}$ 訓練的 `RL-DR-Hist` **完全不重練即可在 $R=20\text{ m}$ 與 $30\text{ m}$（±20% 半徑變化）達成 20/20 零樣本滿分通關**，且於 $R=30\text{ m}$ B1 自旋衝擊（`3.98 m`）、Exp 6B（`3.58 m`）及兩半徑 Exp 6C-2（`1.01 / 1.04 m`）皆拿下全場最小徑向峰值；(2) `LQR-5D` 於非名義半徑遭遇 Exp 5B 大衝擊時全面失守（$R=30\text{ m}$ 雙雙衝破 `6 m` 越界線），而 `Linear MPC` 與 `NMPC` 皆達 **20/20**，其中 `NMPC` 保持全場最快恢復速度（B2 僅 `1.66–1.82 s`）。
+- **歸納答案（跨半徑核心發現）**：(1) **旋轉不變 5D 極座標誤差＋增量動作徹底解決前導 WheeledLab 無法換半徑的瓶頸**：僅在 $R^{\ast}=25\text{ m}$ 訓練的 `RL-DR-Hist` **完全不重練即可在 $R=20\text{ m}$ 與 $30\text{ m}$（±20% 半徑變化）達成 20/20 零樣本滿分通關**，且於 $R=30\text{ m}$ B1 自旋衝擊（`3.98 m`）、Exp 6B（`3.58 m`）及兩半徑 Exp 6C-2（`1.01 / 1.04 m`）皆拿下全場最小徑向峰值；(2) `LQR-5D` 於非名義半徑遭遇 Exp 5B 大衝擊時全面失守（ $R=30\text{ m}$ 雙雙衝破 `6 m` 越界線），而 `Linear MPC` 與 `NMPC` 皆達 **20/20**，其中 `NMPC` 保持全場最快恢復速度（B2 僅 `1.66–1.82 s`）。
 
 ---
 
@@ -207,19 +207,19 @@
 > 本節記錄針對既有實驗數據深度檢視後歸納出的四項關鍵工程與理論洞見，供 P6 論文撰寫與口試答辯直接引用（所有數值均取自凍結 JSON / `Table II` 與 `web/data/showcase_data.js` 實測軌跡）。
 
 1. **控制平穩性與致動器負荷取捨（Smoothness & Actuator Effort — `Table II` 第 7–8 欄）**
-   - **量測現象**：在 `Exp 4B (+3 m)` 中，`Linear MPC`（$\dot{\delta}$ RMS `0.71°/s`）與 `RL-DR-Hist`（`1.07°/s`、油門變化率 `1.77 kN/s` 全場最平順）均相當柔和；反觀 **`NMPC` 的 $\dot{\delta}$ RMS 高達 `31.01°/s`**。檢視實測軌跡確認其穩態段（$t \ge 5\text{ s}$）完全平穩（`0.01°/s`），但於 $t = 1.9\text{–}3.1\text{ s}$ 進圓貼線暫態出現劇烈來回修盤（`-7.7° → +13.5° → -7.7° → +5.3° → -6.9°`，短暫觸及 `90°/s` 速率上限）。在 `Exp 5B-B1` 大脈衝下亦同：**`RL-DR-Hist` 轉向角速率 RMS 僅 `13.06°/s`**（不到 `NMPC` `31.20°/s` 之一半，且低於 `Linear MPC` `20.20°/s` 與 `LQR-5D` `24.41°/s`），且 17 組工況平均方向盤飽和率為 **`0.00%`**（唯一微幅代價為穩態段有 `0.18°/s` 連續微調，遠低於人手體感門檻）。
-   - **成因與論文建議**：模型控制組（`LQR-5D / Linear MPC / NMPC`）為維持統一基準，嚴格共享純狀態與輸入幅值二次型代價 $(Q_5, R, P_5)$，**未加入顯式控制變化率罰項 $R_{\dot u}\|\Delta u_k - \Delta u_{k-1}\|^2$**，致使 SQP 優化器為搶快 `0.04 s` 收斂而充分利用 `90°/s` 轉速天花板；相對地，`RL-DR-Hist` 因獎勵函數明確加入二階平滑與急動懲罰 `p_smooth`（`0.015||a||² + 0.030||a - a_prev||²`）搭配增量 `tanh` 動作輸出，展現最佳實車轉向馬達（EPS）親和度。論文 Section IV 須專節討論「精度／RoA vs. 致動器平穩性」之取捨，並於 Section VI 指出實車部署 NMPC 時應增列顯式輸入變化率權重 $R_{\dot u}$。
+   - **量測現象**：在 `Exp 4B (+3 m)` 中，`Linear MPC`（ $\dot{\delta}$ RMS `0.71°/s`）與 `RL-DR-Hist`（`1.07°/s`、油門變化率 `1.77 kN/s` 全場最平順）均相當柔和；反觀 **`NMPC` 的 $\dot{\delta}$ RMS 高達 `31.01°/s`**。檢視實測軌跡確認其穩態段（ $t \ge 5\text{ s}$ ）完全平穩（`0.01°/s`），但於 $t = 1.9\text{–}3.1\text{ s}$ 進圓貼線暫態出現劇烈來回修盤（`-7.7° → +13.5° → -7.7° → +5.3° → -6.9°`，短暫觸及 `90°/s` 速率上限）。在 `Exp 5B-B1` 大脈衝下亦同：**`RL-DR-Hist` 轉向角速率 RMS 僅 `13.06°/s`**（不到 `NMPC` `31.20°/s` 之一半，且低於 `Linear MPC` `20.20°/s` 與 `LQR-5D` `24.41°/s`），且 17 組工況平均方向盤飽和率為 **`0.00%`**（唯一微幅代價為穩態段有 `0.18°/s` 連續微調，遠低於人手體感門檻）。
+   - **成因與論文建議**：模型控制組（`LQR-5D / Linear MPC / NMPC`）為維持統一基準，嚴格共享純狀態與輸入幅值二次型代價 $(Q\sb{5}, R, P\sb{5})$ ，**未加入顯式控制變化率罰項 $R\sb{\dot u}\lVert\Delta u\sb{k} - \Delta u\sb{k-1}\rVert^2$**，致使 SQP 優化器為搶快 `0.04 s` 收斂而充分利用 `90°/s` 轉速天花板；相對地，`RL-DR-Hist` 因獎勵函數明確加入二階平滑與急動懲罰 `p_smooth`（`0.015||a||² + 0.030||a - a_prev||²`）搭配增量 `tanh` 動作輸出，展現最佳實車轉向馬達（EPS）親和度。論文 Section IV 須專節討論「精度／RoA vs. 致動器平穩性」之取捨，並於 Section VI 指出實車部署 NMPC 時應增列顯式輸入變化率權重 $R_{\dot u}$ 。
 
 2. **`Exp 6A (μ = 0.70)` NMPC 退出之物理機理與無煞車 2-Input 模型特性**
-   - **非打轉失控，而是車速過高推出 `+6.0 m` 外牆**：`NMPC` 於 `t = 3.20 s` 觸發統一規格強制終止（`e_r_exceeded`：`e_r = +6.011 m > 6.0 m`），當下姿態為 $\beta = -18.88^\circ, \delta = -12.67^\circ$，並未翻轉失控。
-   - **無煞車設定下的減速關鍵**：本研究採標準後驅 2-input 規格（$F_{x,r} \in [0, 8500\text{ N}]$，不含負煞車力），遭遇突發低摩擦時僅能依賴「完全收油（$F_{x,r}=0$）＋大側滑角橫滑阻力（Scrubbing Drag）」主動降速。於 `t = 3.2 s` 時，`RL-DR-Hist` 全程收光油門（`0.00 kN`）將車速壓至 `11.08 m/s`，險守 `5.717 m` 後成功拉回穩態 `1.020 m`；`LQR-5D`（`11.16 m/s`, `max |e_r|=5.621 m`）與 `Linear MPC`（`11.59 m/s`, `5.709 m`）亦險守外牆；唯獨 `NMPC` 因內部 $\mu=1.0$ 乾地模型高估 30% 抓地力而過早補油（`1.70 kN`），導致當下車速仍高達 **`12.12 m/s`**（離心力 $V^2/R$ 較 RL 高約 20%），多外漂約 `0.3 m` 即壓過 `+6.0 m` 賽道邊界。
+   - **非打轉失控，而是車速過高推出 `+6.0 m` 外牆**：`NMPC` 於 `t = 3.20 s` 觸發統一規格強制終止（`e_r_exceeded`：`e_r = +6.011 m > 6.0 m`），當下姿態為 $\beta = -18.88^\circ, \delta = -12.67^\circ$ ，並未翻轉失控。
+   - **無煞車設定下的減速關鍵**：本研究採標準後驅 2-input 規格（ $F_{x,r} \in [0, 8500\text{ N}]$ ，不含負煞車力），遭遇突發低摩擦時僅能依賴「完全收油（ $F_{x,r}=0$ ）＋大側滑角橫滑阻力（Scrubbing Drag）」主動降速。於 `t = 3.2 s` 時，`RL-DR-Hist` 全程收光油門（`0.00 kN`）將車速壓至 `11.08 m/s`，險守 `5.717 m` 後成功拉回穩態 `1.020 m`；`LQR-5D`（`11.16 m/s`, `max |e_r|=5.621 m`）與 `Linear MPC`（`11.59 m/s`, `5.709 m`）亦險守外牆；唯獨 `NMPC` 因內部 $\mu=1.0$ 乾地模型高估 30% 抓地力而過早補油（`1.70 kN`），導致當下車速仍高達 **`12.12 m/s`**（離心力 $V^2/R$ 較 RL 高約 20%），多外漂約 `0.3 m` 即壓過 `+6.0 m` 賽道邊界。
 
 3. **LTI-MPC、LTV-MPC 與 Adaptive RTI-SQP NMPC 之設計光譜定位**
    - `Linear MPC` 刻意採用平衡點單次線性化之 **LTI-MPC**，並將終端權重 $P_5$ 設為離散 DARE 解：故在未觸及約束區與 `LQR-5D` 數學嚴格等價（驗證 `Table II` 中 Exp 4A `0.0047 m`、Exp 6A `μ=0.85` `1.501 m`、`μ=1.15` `1.317 m` 數值一致），而在大擾動約束啟動區呈分段線性（Piecewise Affine）動態重分配，純粹隔離出「顯式約束」將 RoA 由 `16.0%` 翻倍至 `34.9%` 之效益。
    - `NMPC`（[nmpc_controller.m](../controllers/nmpc_controller.m)）採 **Adaptive RTI-SQP**：於小中誤差（`scaled_err < 0.5`）執行單次沿軌跡線性化＋單次 QP，數學上即等價於軌跡型 **LTV-MPC**；於大擾動（`scaled_err ≥ 2.0`）則自動擴展至 2–4 輪 Gauss-Newton SQP。因此本研究四控制器已正交涵蓋 `LQR → LTI-MPC → LTV-MPC / NMPC → RL`，無需重複單列一欄固定單步 LTV-MPC。
 
 4. **Cost Blending（代價平滑混合）界線與未來延伸方向**
-   - 本研究聚焦單一穩態 Skidpad 分支，模型控制組為維持橫向控制變因刻意不使用 Cost Blending（全程採凍結常數 $(Q_5, R, P_5)$）；而 RL 組則於獎勵設計中採用連續高斯門控（`g_beta`, `g_er`），實現類似「大偏離先保姿態 → 貼圓後精細鎖點」之連續軟混合。
+   - 本研究聚焦單一穩態 Skidpad 分支，模型控制組為維持橫向控制變因刻意不使用 Cost Blending（全程採凍結常數 $(Q\sb{5}, R, P\sb{5})$ ）；而 RL 組則於獎勵設計中採用連續高斯門控（`g_beta`, `g_er`），實現類似「大偏離先保姿態 → 貼圓後精細鎖點」之連續軟混合。
    - 明確列入論文 Section VI Future Work：未來推廣至**變曲率賽道（直線抓地 ↔ 入彎甩尾 ↔ 出彎拉正）**與極端低附著工況時，可結合「**線上摩擦估測器 $\hat{\mu}$ ＋ 姿態/路徑 Cost Blending ＋ 顯式輸入變化率懲罰 $R_{\dot u}$ ＋ 含煞車之四輪載重轉移模型**」。
 
 ---
@@ -234,21 +234,21 @@
 | **Fig. 1** | 單欄（`3.5 in`） | (a) MF52 官方 vs Option B 簡化 Pacejka 純側偏曲線；(b) 後軸平滑摩擦圓 Combined-Slip 曲線 | `P0`（**已產出** [fig1_tire.png](figures/fig1_tire.png) / [PDF](../web/assets/fig1_tire.pdf)） | 驗證輪胎非線性飽和與縱橫向耦合 |
 | **Fig. 2** | 雙欄（`7.16 in`） | (a) Skidpad 5 維極座標誤差幾何示意圖；(b–c) $(V, R, \mu)$ 平衡點存在曲線與 3D 特徵值分布 | `P2`（**已產出** [fig2_equilibrium.png](figures/fig2_equilibrium.png) / [PDF](../web/assets/fig2_equilibrium.pdf)） | 解釋平衡點鞍點特性與圓軌誤差幾何定義 |
 | **Fig. 3** | 單欄（`3.5 in`） | $e_{r,0} = \pm 3\text{ m}$ 偏離回歸軌跡對比：**LQR-3D（圓心漂移）vs LQR-5D & Linear MPC（精準回歸定圓）** | `P3`（**已產出** [fig3_circle_correction.png](figures/fig3_circle_correction.png) / [PDF](../web/assets/fig3_circle_correction.pdf)） | 直接回應「偏離圓形路線如何修正」與「基本控制器比較」 |
-| **Fig. 4** | 雙欄（`7.16 in`） | 全四控制器 Exp 4B（$e_{r,0}=+3\text{ m}$）與 Exp 5B（B1 加劇自旋）時域波形對比（$\beta, r, e_r, \delta, F_{x,r}$） | `P3–P5`（**已產出並視覺驗證** [fig4_all_waveforms.png](figures/fig4_all_waveforms.png) / [PDF](../web/assets/fig4_all_waveforms.pdf)） | 視覺化四控制器之穩態精度、反打／控力協同與控制平滑度 |
+| **Fig. 4** | 雙欄（`7.16 in`） | 全四控制器 Exp 4B（ $e_{r,0}=+3\text{ m}$ ）與 Exp 5B（B1 加劇自旋）時域波形對比（ $\beta, r, e\sb{r}, \delta, F\sb{x,r}$ ） | `P3–P5`（**已產出並視覺驗證** [fig4_all_waveforms.png](figures/fig4_all_waveforms.png) / [PDF](../web/assets/fig4_all_waveforms.pdf)） | 視覺化四控制器之穩態精度、反打／控力協同與控制平滑度 |
 | **Fig. 5** | 雙欄（`7.16 in`） | **四控制器 2D `(Δβ₀, Δr₀)` 穩定恢復區域（RoA）熱圖＋邊界疊圖＋169 點失效分類堆疊條圖** | `P3–P5`（**已產出並視覺驗證** [fig5_all_roa.png](figures/fig5_all_roa.png) / [PDF](../web/assets/fig5_all_roa.pdf)） | 展現四階層擴張的 RoA（27 → 59 → 130 → 146 / 169） |
 | **Fig. 6** | 雙欄（`7.16 in`） | 四控制器摩擦強健性對比：(a) Exp 6A 固定 $\mu_{\mathrm{scale}}$ 掃描（標註 NMPC `0.70` 退出與 RL `0.85` `0.058 m` 恢復）；(b) Exp 6B 中途斑塊；(c) Exp 6C-2 純後軸 `-50%` 降 $\mu$ | `P3–P5`（**已產出並視覺驗證** [fig6_robustness.png](figures/fig6_robustness.png) / [PDF](../web/assets/fig6_robustness.pdf)） | 呈現固定參數模型與歷史感知 DR-RL 之強健性權衡 |
 | **Table II** | 雙欄（`table*`） | **四控制器九大類控制性能量化指標總對照表**（Exp 4A/4B、5A RoA、5B、6A/6B/6C、平滑度、飽和與可行性、CPU 計算耗時與離線訓練成本） | `P3–P5`（**自動生成** [table2_controller_comparison.tex](../results/ieee_tables/table2_controller_comparison.tex)） | 零手抄直出 JSON 總表，完整回應原計畫全部評估指標 |
 | **Table III** | 單欄（`table`） | RL 訓練成本、三組消融（`RL-Base` / `RL-DR` / `RL-DR-Hist`）、3 種子 RoA 統計與 PyTorch↔MATLAB / Simulink 對齊精度 | `P5`（**自動生成** [table3_rl_ablation.tex](../results/ieee_tables/table3_rl_ablation.tex)） | 補齊第 9 項指標「RL 訓練成本」與消融嚴謹性 |
-| **Table IV** | 雙欄（`table*`） | **跨半徑泛化測試總表**（$R^*=20\text{ m}, 30\text{ m}$，含 `RL-DR-Hist` 零樣本 20/20 通關實測） | `Exp 8`（**自動生成** [table4_radius_generalization.tex](../results/ieee_tables/table4_radius_generalization.tex)） | 直接回應前導 WheeledLab 換半徑失敗之教訓，證實 5D 極座標泛化力 |
+| **Table IV** | 雙欄（`table*`） | **跨半徑泛化測試總表**（ $R^{\ast}=20\text{ m}, 30\text{ m}$ ，含 `RL-DR-Hist` 零樣本 20/20 通關實測） | `Exp 8`（**自動生成** [table4_radius_generalization.tex](../results/ieee_tables/table4_radius_generalization.tex)） | 直接回應前導 WheeledLab 換半徑失敗之教訓，證實 5D 極座標泛化力 |
 
 ---
 
 ## 六、審稿防禦檢查清單（撰寫 IEEE 論文前必核）
 
-- [x] **公平性核對（全四控制器已達成）**：LQR-3D、LQR-5D、Linear MPC、NMPC 及三組 RL 消融全部使用相同 50 Hz 控制週期、相同 $(\delta, \dot\delta, F_{x,r}, \dot F_{x,r})$ 限制、相同 500 Hz RK4 Plant（`eval/run_closed_loop_sim.m`），且模型式三者（LQR-5D / Linear MPC / NMPC）嚴格共享同一份 `config/tier1_weights.json` 權重 $(Q_5, R, P_5, N_p=25)$。
-- [x] **物理自洽核對（P0 已達成）**：$D_i(\mu_{\mathrm{nom}})$ 與摩擦圓 $\mu_{\mathrm{nom}} F_{z,i}$ 誤差為 `0.0 N`，前後單輪分別依精確靜載荷（4,367.2 N / 4,216.6 N）獨立擬合，零載荷外推。
+- [x] **公平性核對（全四控制器已達成）**：LQR-3D、LQR-5D、Linear MPC、NMPC 及三組 RL 消融全部使用相同 50 Hz 控制週期、相同 $(\delta, \dot\delta, F\sb{x,r}, \dot F\sb{x,r})$ 限制、相同 500 Hz RK4 Plant（`eval/run_closed_loop_sim.m`），且模型式三者（LQR-5D / Linear MPC / NMPC）嚴格共享同一份 `config/tier1_weights.json` 權重 $(Q\sb{5}, R, P\sb{5}, N\sb{p}=25)$ 。
+- [x] **物理自洽核對（P0 已達成）**： $D\sb{i}(\mu\sb{\mathrm{nom}})$ 與摩擦圓 $\mu\sb{\mathrm{nom}} F\sb{z,i}$ 誤差為 `0.0 N`，前後單輪分別依精確靜載荷（4,367.2 N / 4,216.6 N）獨立擬合，零載荷外推。
 - [x] **計算時間與跨平台等價核對（P3–P5 已達成）**：所有單步計算時間均於同一 CPU（AMD Ryzen 9 9950X, MATLAB R2026a）實測並同時報告 Mean / Median / P95 / Max；RL 匯出策略通過 3 種子統計、PyTorch↔MATLAB（`4.55e-13`）與 Simulink 8D 閉迴路（`6.66e-16`）精確驗證。
-- [ ] **宣稱界線核對**：撰寫論文 Section VI 時須誠實說明固定載荷 3-DOF 單車假設限制（不含左右輪距與左右單側輪非對稱偏航力矩 $\Delta M_z$，單軸坑洞測試為 Exp 6C，四輪獨立坑洞列為未來延伸），且不混用 WheeledLab MuSHR 數據。
+- [ ] **宣稱界線核對**：撰寫論文 Section VI 時須誠實說明固定載荷 3-DOF 單車假設限制（不含左右輪距與左右單側輪非對稱偏航力矩 $\Delta M_z$ ，單軸坑洞測試為 Exp 6C，四輪獨立坑洞列為未來延伸），且不混用 WheeledLab MuSHR 數據。
 
 ---
 
@@ -256,7 +256,7 @@
 
 ### 7.1 Batch 1 已凍結並驗證之交付物
 1. **固定數值與通訊格式**：`config/vehicle_params.json` (`v1.0`)、`config/test_protocol.json` (`v1.3`, ADR-009 / ADR-012 / ADR-013, `V* = 15.0 m/s`＋Exp 6C)、`config/eval_schema.json` (`v1.0`)、`config/equilibrium_spec.json` (`v1.0`)、`config/tier1_weights.json` (`v1.0`, ADR-010)。
-2. **雙平台高精等價 Plant 與評測台**：MATLAB `models/`（11/11 測試通過，含前後分軸 $[\mu_f, \mu_r]$ 支援）、Simulink `simulink/drift_eval_harness.slx`（開迴路 8D 誤差 `2.487e-13`、閉迴路 `3.553e-15`、LQR-5D 閉迴路 `7.105e-15`、`test_eval_harness.m` 9/9 通過）、PyTorch GPU `python/drift_env_torch.py`（RTX 5090 `float64` 誤差 `2.309e-13`，4,096 環境達 **332,437 ctrl env-steps/s**，同步支援分軸 $[\mu_f, \mu_r]$）。
+2. **雙平台高精等價 Plant 與評測台**：MATLAB `models/`（11/11 測試通過，含前後分軸 $[\mu\sb{f}, \mu\sb{r}]$ 支援）、Simulink `simulink/drift_eval_harness.slx`（開迴路 8D 誤差 `2.487e-13`、閉迴路 `3.553e-15`、LQR-5D 閉迴路 `7.105e-15`、`test_eval_harness.m` 9/9 通過）、PyTorch GPU `python/drift_env_torch.py`（RTX 5090 `float64` 誤差 `2.309e-13`，4,096 環境達 **332,437 ctrl env-steps/s**，同步支援分軸 $[\mu\sb{f}, \mu\sb{r}]$ ）。
 3. **Tier 1 控制器、測試與向量圖**：`controllers/{solve_dare_base,lqr_controller,prep_qp_base,solve_qp_base,linear_mpc}.m` 與全部 6 個 MATLAB 測試套件 **51/51 通過**；Exp 4A–6C 全數完成；IEEE `Fig. 1–5` 向量 PDF 與高解析度 PNG 已全數修正並視覺驗證通過，存放於 `results/ieee_figures/`。
 
 ### 7.2 Batch 2 下一步執行指令（已完成，見第八節）

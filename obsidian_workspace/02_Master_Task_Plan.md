@@ -2,7 +2,7 @@
 
 > **文件編號**：DOC-01（Master Task Plan）  
 > **版本／更新日期**：v1.1（2026-11-30，P0–P6、Exp 8 跨半徑泛化、§4.7 官方 Toolbox 交叉審計、互動展示網站與 10 頁英文 IEEEtran PDF 全數結案）  
-> **配套文件**：[[03_Methodology_and_Decisions]]（設計決策與工具選型）、[[04_Verification_and_Experiment_Log]]（檢核與實驗結果紀錄）  
+> **配套文件**：[03_Methodology_and_Decisions](03_Methodology_and_Decisions.md)（設計決策與工具選型）、[04_Verification_and_Experiment_Log](04_Verification_and_Experiment_Log.md)（檢核與實驗結果紀錄）<br>
 > **原始提案基準**：[期中 Proposal](https://docs.google.com/document/d/105x4QwPlom8lIR9vvY2FoRgpiQHwlPHifSbhc5qGNUY/edit)、[提案簡報](https://docs.google.com/presentation/d/1PaFHqtHJpo1MB81JVLEVwuG0R9qcJrlj/edit)  
 > **最終交付形式**：IEEE 雙欄格式英文論文（`paper/main.pdf`，`IEEEtran` 0 Warning / 0 Overfull）＋ 互動式實測軌跡網站（`web/`）＋ 可重現 MATLAB/Simulink/PyTorch 程式碼與 62/62 測試套件
 
@@ -14,9 +14,9 @@
 
 | 老師建議重點 | 原提案缺口 | 本計畫具體落地位置 |
 |---|---|---|
-| **1. 補齊參數來源** | 僅寫「合理物理依據」，尚未鎖定車體質量、慣量、軸距與單輪轉車軸規則 | `P0` 凍結共用固定數值檔 `vehicle_params.json`：車體對標真實 D-segment 中型後驅房車（BMW G20 330i RWD ＋駕駛與測試設備）與 MathWorks Vehicle Dynamics Blockset 預設中型房車參數；輪胎採 MathWorks 官方 `235/45R18` MF52（GCAPS 實測基礎），並確保單輪靜載荷與 S1 的 4,300 N 工況誤差在 ±2% 以內（詳見 [[03_Methodology_and_Decisions|DOC-02 §二]]）。 |
+| **1. 補齊參數來源** | 僅寫「合理物理依據」，尚未鎖定車體質量、慣量、軸距與單輪轉車軸規則 | `P0` 凍結共用固定數值檔 `vehicle_params.json`：車體對標真實 D-segment 中型後驅房車（BMW G20 330i RWD ＋駕駛與測試設備）與 MathWorks Vehicle Dynamics Blockset 預設中型房車參數；輪胎採 MathWorks 官方 `235/45R18` MF52（GCAPS 實測基礎），並確保單輪靜載荷與 S1 的 4,300 N 工況誤差在 ±2% 以內（詳見 [DOC-02 §二](03_Methodology_and_Decisions.md)）。 |
 | **2. 補齊具體測試條件** | 實驗四～七僅描述定性項目，缺控制頻率、半徑、車速、擾動幅度與恢復判定標準 | `P0` 凍結 `test_protocol.json`（現為 `v1.3`）：統一 500 Hz 物理積分／50 Hz 控制週期、Skidpad 基準半徑 R* = 25 m（另測 20 / 30 m 匹配車速）、名義甩尾車速 V* = 15.0 m/s（由實驗三鞍結分岔於 ADR-009/ADR-012 正式定案；V = 12 m/s 保留為實驗二開迴路與濕滑對照）、統一轉向與驅動力幅值／速率限制、以及實驗五 2D `(Δβ, Δr)` 網格掃描與實驗六固定／階躍／前後軸分時坑洞降 μ（6A/6B/6C）測試矩陣。 |
-| **3. 說明偏離圓形路線時如何修正** | 平衡點僅定義在 3 維車體動態 `(v_x, v_y, r)`，未定義圓周軌跡誤差如何回授修正 | `P2`–`P3` 採用**旋轉不變 5 維極座標誤差狀態** `[v_x, v_y, r, e_r, e_χ]`，先驗證 3 維純姿態穩態，再接入 `(e_r, e_χ)` 耦合修正（明確交代外拋 $e_r > 0$ 與內切 $e_r < 0$ 時前輪反打角與後輪推力如何協調，詳見 [[03_Methodology_and_Decisions|DOC-02 §三]]）。 |
+| **3. 說明偏離圓形路線時如何修正** | 平衡點僅定義在 3 維車體動態 `(v_x, v_y, r)`，未定義圓周軌跡誤差如何回授修正 | `P2`–`P3` 採用**旋轉不變 5 維極座標誤差狀態** `[v_x, v_y, r, e_r, e_χ]`，先驗證 3 維純姿態穩態，再接入 `(e_r, e_χ)` 耦合修正（明確交代外拋 $e_r > 0$ 與內切 $e_r < 0$ 時前輪反打角與後輪推力如何協調，詳見 [DOC-02 §三](03_Methodology_and_Decisions.md)）。 |
 | **4. 先完成基本控制方法比較，再擴充複雜控制器** | 原規劃容易把 NMPC、RL 與第 9 節物理擴充同時展開，造成主線延宕 | 實施**嚴格分層過關制（Tiered Gate）**：**Tier 1（LQR vs Linear MPC 完整完成實驗四～六）** → 過關後才開 **Tier 2（NMPC）** → 過關後才開 **Tier 3（RTX 5090 同源 PyTorch RL 匯入 Simulink）**；第 9 節物理擴充列為 **Tier 4（選擇性延伸）**，絕不阻擋主線交付。 |
 
 ---
@@ -24,9 +24,9 @@
 ## 二、專案結案現況總覽（2026-11-30 更新）
 
 - **全主線 P0–P6 與補強實驗全數完成（位於 `/data/autonomous-drifting/`）**：
-  - **P0–P2（S1–S3）**：Option B 前後輪精確靜載荷 MF52 擬合（零載荷外推）、3-DOF + 5D 極座標 Plant、Simulink 8D 等價（`2.49e-13`）、PyTorch RTX 5090 `float64` 等價（`2.31e-13`, `332k env-steps/s`）、鞍結分岔 $a_c/(\mu_r g)\in[0.805, 0.900]$ 鎖定 $V^*=15.0\text{ m/s}$。
+  - **P0–P2（S1–S3）**：Option B 前後輪精確靜載荷 MF52 擬合（零載荷外推）、3-DOF + 5D 極座標 Plant、Simulink 8D 等價（`2.49e-13`）、PyTorch RTX 5090 `float64` 等價（`2.31e-13`, `332k env-steps/s`）、鞍結分岔 $a\sb{c}/(\mu\sb{r} g)\in[0.805, 0.900]$ 鎖定 $V^{\ast}=15.0\text{ m/s}$ 。
   - **P3–P5（Exp 4A–7）**：LQR-3D/5D、LTI Linear MPC、Adaptive RTI-SQP NMPC、以及三組 PPO 消融（`RL-Base` / `RL-DR` / `RL-DR-Hist` × 3 seeds）全數完成同場評測，全套 8 組 MATLAB 測試 **62/62 PASS**（自動相容官方 Toolbox）。
-  - **Exp 8（跨半徑泛化）**：$R^*\in\{20, 30\}\text{ m}$ 實測完畢，`Linear MPC` / `NMPC` / **Zero-Shot `RL-DR-Hist`** 全數達成 `20/20` 通關（`LQR-5D` `16/20`）。
+  - **Exp 8（跨半徑泛化）**： $R^{\ast}\in\lbrace 20, 30\rbrace \text{ m}$ 實測完畢，`Linear MPC` / `NMPC` / **Zero-Shot `RL-DR-Hist`** 全數達成 `20/20` 通關（`LQR-5D` `16/20`）。
   - **§4.7（官方 MathWorks Toolbox 交叉審計）**：完成 `fsolve`、`dlqr`、`quadprog` 與公平縮放 `nlmpc` 實測對照，169 點 RoA 零差異（`27/27`, `59/59`）且自寫求解器快 `1.8×`–`120×`。
   - **P6 與展示交付**：完成全英文 `IEEEtran` 雙欄論文（`paper/main.pdf`，含 `Fig. 1–6`、`Table I–IV`，0 Warning / 0 Overfull）、獨立互動式網頁重播站（`web/`）與乾淨的 Obsidian 專用預覽工作區（`obsidian_workspace/`）。
 - **前導 RL 技術驗證（WheeledLab MuSHR）**：僅作為 `L1` 前導設計教訓參考，嚴格不混入主線 3-DOF 乘用車對照表。
@@ -40,13 +40,13 @@
 ### Phase P0｜S1 簽核與全域固定數值／通訊格式凍結（預計 0.5–1 天）
 - **核心目標**：結束 S1 停滯狀態，將「參數、符號約定、致動器限制、測試協議」凍結成機器可讀的固定數值與通訊格式檔，讓後續 MATLAB 與 Python/RL 平行開發零分歧。
 - **任務清單**：
-  1. **P0.1 S1 人工驗收與選項 B 前後輪專屬擬合**：核對 [s1_technical_report.md](../docs/s1_technical_report.md) 既有單輪 4,300 N 基準並簽核 S1；依已拍板之 **選項 B（50.9/49.1 配重，$m=1{,}750\text{ kg}$、$l_f=1.400\text{ m}$、$l_r=1.450\text{ m}$）**，於本機 MATLAB R2026a 使用既有 `fit_official_lateral.m` 針對**前單輪 4,367.2 N** 與**後單輪 4,216.6 N** 各自擬合一組無載荷外推之四係數 Pacejka（保留 S1 原始 4,300 N 檔案與 14/14 測試不動），並明定大甩尾角（$|\alpha|>18.56^\circ$）之解析延伸紀錄規範。
-  2. **P0.2 凍結共用參數檔（`config/vehicle_params.json`）**：寫入經核定的前後輪各組 `(B, C, D_w, E)`、對應 $\mu_{\mathrm{nom},f}, \mu_{\mathrm{nom},r}$、以及 D-segment 中型 RWD 房車參數（$m=1{,}750\text{ kg}$、$I_z=2{,}875\text{ kg}\cdot\text{m}^2$、$l_f=1.400\text{ m}$、$l_r=1.450\text{ m}$、致動器上限與速率限制）。
+  1. **P0.1 S1 人工驗收與選項 B 前後輪專屬擬合**：核對 [s1_technical_report.md](../docs/s1_technical_report.md) 既有單輪 4,300 N 基準並簽核 S1；依已拍板之 **選項 B（50.9/49.1 配重， $m=1{,}750\text{ kg}$ 、 $l_f=1.400\text{ m}$ 、 $l_r=1.450\text{ m}$ ）**，於本機 MATLAB R2026a 使用既有 `fit_official_lateral.m` 針對**前單輪 4,367.2 N** 與**後單輪 4,216.6 N** 各自擬合一組無載荷外推之四係數 Pacejka（保留 S1 原始 4,300 N 檔案與 14/14 測試不動），並明定大甩尾角（ $|\alpha|>18.56^\circ$ ）之解析延伸紀錄規範。
+  2. **P0.2 凍結共用參數檔（`config/vehicle_params.json`）**：寫入經核定的前後輪各組 `(B, C, D_w, E)`、對應 $\mu\sb{\mathrm{nom},f}, \mu\sb{\mathrm{nom},r}$ 、以及 D-segment 中型 RWD 房車參數（ $m=1{,}750\text{ kg}$ 、 $I_z=2{,}875\text{ kg}\cdot\text{m}^2$ 、 $l_f=1.400\text{ m}$ 、 $l_r=1.450\text{ m}$ 、致動器上限與速率限制）。
   3. **P0.3 凍結測試協議檔（`config/test_protocol.json`）**：明定實驗四、五 A/B、六 A/B 的初始狀態、擾動向量、μ 序列、時長（20 s）、50 Hz 控制採樣與恢復整定帶門檻。
   4. **P0.4 統一數據輸出格式（`config/eval_schema.json`）**：規定所有控制器模擬結果皆輸出統一結構（時序 CSV + 9 項指標 JSON），供統一繪圖與 IEEE 表格腳本直接讀取。
 - **必檢驗收項目（Gate P0）**：
   - [ ] S1 輪胎模型於 0°–40° 區間峰值誤差與斜率符號經人工確認並簽核。
-  - [ ] 確認 $D_i(\mu_{\mathrm{nom}}) = \mu_{\mathrm{nom}} F_{z,i}$ 與摩擦圓上限完全一致（無 $D > \mu F_z$ 矛盾）。
+  - [ ] 確認 $D\sb{i}(\mu\sb{\mathrm{nom}}) = \mu\sb{\mathrm{nom}} F\sb{z,i}$ 與摩擦圓上限完全一致（無 $D > \mu F_z$ 矛盾）。
   - [ ] 四份 JSON 規格檔完成版本號標記（`v1.0`）並寫入 [DOC-03](04_Verification_and_Experiment_Log.md)。
 
 ---
@@ -55,28 +55,28 @@
 - **核心目標**：建立可同時用於 MATLAB 數值分析與 Simulink 閉迴路的 3-DOF 整車＋5 維極座標運動學模型，驗證 Power Oversteer 物理行為正確。
 - **任務清單**：
   1. **P1.1 實作整車狀態方程模組**：包含 `(v_x, v_y, r)` 動力學、全域 `(X, Y, ψ)` 及圓周極座標 `(e_r, e_χ)`，前後輪側偏角強制使用精確 `atan2`，後輪側向力採平滑摩擦圓縮放。
-  2. **P1.2 完成實驗二（開迴路動態驗證）**：固定前輪轉向角（例如 $\delta = +8^\circ$ 左轉），掃描不同階躍後輪驅動力 $F_{x,r} \in \{0.1, 0.4, 0.7, 0.9\}\,\mu F_{z,r}$，記錄 $(\beta, r, v_x, X, Y)$ 與後輪可用側向力變化。
+  2. **P1.2 完成實驗二（開迴路動態驗證）**：固定前輪轉向角（例如 $\delta = +8^\circ$ 左轉），掃描不同階躍後輪驅動力 $F\sb{x,r} \in \lbrace 0.1, 0.4, 0.7, 0.9\rbrace \thinspace \mu F\sb{z,r}$ ，記錄 $(\beta, r, v_x, X, Y)$ 與後輪可用側向力變化。
   3. **P1.3 建立獨立數值檢查腳本**：驗證無轉向直線加速、低速穩態過彎（轉向不足特性）、高速大驅動力過度轉向與自旋（Spin-out）、步長收斂性（`dt = 0.002 s` vs `0.0005 s` 誤差 `< 1e-4`）。
 - **必檢驗收項目（Gate P1）**：
-  - [ ] 座標符號自洽檢查通過：左轉（CCW）時 $r > 0$、穩態甩尾時 $\beta < 0$、反打時 $\delta < 0$。
+  - [ ] 座標符號自洽檢查通過：左轉（CCW）時 $r > 0$ 、穩態甩尾時 $\beta < 0$ 、反打時 $\delta < 0$ 。
   - [ ] 開迴路明確觀察到：隨 $F_{x,r}$ 增加，後輪可用側向力下降並從穩定過彎轉變為 Oversteer 乃至 Spin-out。
-  - [ ] 確認全域座標 `(X, Y, ψ)` 算出的 $(e_r, e_\chi)$ 與極座標 ODE 積分結果完全吻合（誤差 `< 1e-6`）。
+  - [ ] 確認全域座標 `(X, Y, ψ)` 算出的 $(e\sb{r}, e\sb{\chi})$ 與極座標 ODE 積分結果完全吻合（誤差 `< 1e-6`）。
 
 ---
 
 ### Phase P2｜S3 穩態甩尾平衡點求解、局部線性化與平行基礎建設（對應實驗三，預計 2 天）
 - **核心目標**：找出物理可達的穩態甩尾工作點與穩定性結構，同時平行搭好 Simulink 評測台與 PyTorch 同源環境骨架。
 - **任務清單**：
-  1. **P2.1 穩態平衡點求解（實驗三主體）**：固定主工況（$R^* = 25\text{ m}$、$V^* = 12\text{ m/s}$、$\mu = \mu_{\mathrm{nom}}$），以多初值 `fsolve` 求出**正常抓地平衡點**與**大側滑反打甩尾平衡點** $(\beta^*, \delta^*, F_{x,r}^*)$。
-  2. **P2.2 參數地圖掃描**：分別掃描車速 $V \in [8, 16]\text{ m/s}$、半徑 $R \in [15, 35]\text{ m}$、摩擦係數 $\mu \in [0.5, 1.1]\,\mu_{\mathrm{nom}}$，繪製可行甩尾平衡點分岔／存在區間圖。
+  1. **P2.1 穩態平衡點求解（實驗三主體）**：固定主工況（ $R^{\ast} = 25\text{ m}$ 、 $V^{\ast} = 12\text{ m/s}$ 、 $\mu = \mu_{\mathrm{nom}}$ ），以多初值 `fsolve` 求出**正常抓地平衡點**與**大側滑反打甩尾平衡點** $(\beta^{\ast}, \delta^{\ast}, F_{x,r}^{\ast})$ 。
+  2. **P2.2 參數地圖掃描**：分別掃描車速 $V \in [8, 16]\text{ m/s}$ 、半徑 $R \in [15, 35]\text{ m}$ 、摩擦係數 $\mu \in [0.5, 1.1]\thinspace \mu_{\mathrm{nom}}$ ，繪製可行甩尾平衡點分岔／存在區間圖。
   3. **P2.3 雙層局部線性化與特徵值分析**：
-     - 針對 **3 維姿態系統** $x_3 = [v_x, v_y, r]^T$ 求 $(A_3, B_3)$ 與特徵值，驗證開迴路甩尾平衡點具正實部特徵值（鞍點不穩定）且能控矩陣滿秩。
-     - 針對 **5 維極座標系統** $x_5 = [v_x, v_y, r, e_r, e_\chi]^T$ 求 $(A_5, B_5)$ 與特徵值，驗證 5 維增廣系統亦完全可控制，匯出 `config/equilibrium_spec.json`。
+     - 針對 **3 維姿態系統** $x\sb{3} = [v\sb{x}, v\sb{y}, r]^T$ 求 $(A\sb{3}, B\sb{3})$ 與特徵值，驗證開迴路甩尾平衡點具正實部特徵值（鞍點不穩定）且能控矩陣滿秩。
+     - 針對 **5 維極座標系統** $x\sb{5} = [v\sb{x}, v\sb{y}, r, e\sb{r}, e\sb{\chi}]^T$ 求 $(A\sb{5}, B\sb{5})$ 與特徵值，驗證 5 維增廣系統亦完全可控制，匯出 `config/equilibrium_spec.json`。
   4. **P2.4（可平行）建立統一 Simulink 閉迴路評測架構**：統一 Plant、致動器限幅＋速率限制器（統一放在控制器輸出與 Plant 之間，確保 LQR 也被施加相同物理限制）、擾動注入器與 9 項指標自動計分腳本。
   5. **P2.5（可平行）建立 PyTorch GPU 向量化 3-DOF Pacejka 環境並做數值等價驗收**：讀取同一份 `vehicle_params.json`，與 MATLAB 執行相同開迴路輸入序列，驗證全狀態軌跡誤差 `< 1e-5`（此時**尚未開始練 RL**，只先驗通數值一致性）。
 - **必檢驗收項目（Gate P2）**：
-  - [ ] 平衡點殘差 $\| \dot{x}(x^*, u^*) \|_\infty < 10^{-8}$，且滿足反打條件（$r^* > 0, \beta^* < 0, \delta^* < 0$）與 $F_{x,r}^* \le 0.90\,\mu F_{z,r}$（預留控制裕度）。
-  - [ ] 3 維與 5 維系統之開迴路特徵值均確認至少有一個不穩定模態（$\operatorname{Re}(\lambda) > 0$），且能控性矩陣條件數合理、滿秩。
+  - [ ] 平衡點殘差 $\lVert \dot{x}(x^{\ast}, u^{\ast}) \rVert_\infty < 10^{-8}$ ，且滿足反打條件（ $r^{\ast} > 0, \beta^{\ast} < 0, \delta^{\ast} < 0$ ）與 $F\sb{x,r}^{\ast} \le 0.90\thinspace \mu F\sb{z,r}$（預留控制裕度）。
+  - [ ] 3 維與 5 維系統之開迴路特徵值均確認至少有一個不穩定模態（ $\operatorname{Re}(\lambda) > 0$ ），且能控性矩陣條件數合理、滿秩。
   - [ ] 固定輸入開迴路下，Simulink 評測台與 MATLAB ODE 誤差 `< 1e-6`；PyTorch 複刻環境與 MATLAB 誤差 `< 1e-5`。
 
 ---
@@ -86,15 +86,15 @@
 
 - **任務清單**：
   1. **P3.1 階段式 LQR 設計（先 3-state 再 5-state）**：
-     - **LQR-3D（純姿態基準）**：使用 $(A_3, B_3)$ 求解離散無限時域 DLQR（50 Hz），驗證可將開迴路不穩定甩尾平衡點穩定化，同時**刻意記錄**：純 3-state 控制在受到擾動後「姿態恢復但圓心漂移」的現象（作為導入 5 維修正的直接對照證據！）。
-     - **LQR-5D（含圓周偏離修正）**：使用 $(A_5, B_5)$ 求解 5 維 DLQR，驗證外拋（$e_r = +3\text{ m}$）與內切（$e_r = -3\text{ m}$）皆可平順拉回 $R^* = 25\text{ m}$。
+     - **LQR-3D（純姿態基準）**：使用 $(A\sb{3}, B\sb{3})$ 求解離散無限時域 DLQR（50 Hz），驗證可將開迴路不穩定甩尾平衡點穩定化，同時**刻意記錄**：純 3-state 控制在受到擾動後「姿態恢復但圓心漂移」的現象（作為導入 5 維修正的直接對照證據！）。
+     - **LQR-5D（含圓周偏離修正）**：使用 $(A\sb{5}, B\sb{5})$ 求解 5 維 DLQR，驗證外拋（ $e_r = +3\text{ m}$ ）與內切（ $e_r = -3\text{ m}$ ）皆可平順拉回 $R^{\ast} = 25\text{ m}$ 。
   2. **P3.2 Linear MPC（5-state）設計**：
-     - 使用與 LQR-5D **完全相同的 $(A_5, B_5)$ 與相同對齊基準權重 $(Q, R)$**，加入顯式約束：$|\delta| \le \delta_{\max}$、$|\Delta \delta| \le \dot{\delta}_{\max} T_s$、$0 \le F_{x,r} \le F_{x,\max}$、$|\Delta F_{x,r}| \le \dot{F}_{x,\max} T_s$，預測時域 $N_p = 20$–$30$（0.4–0.6 s）。
+     - 使用與 LQR-5D **完全相同的 $(A\sb{5}, B\sb{5})$ 與相同對齊基準權重 $(Q, R)$**，加入顯式約束： $|\delta| \le \delta_{\max}$ 、 $|\Delta \delta| \le \dot{\delta}\sb{\max} T\sb{s}$ 、 $0 \le F\sb{x,r} \le F\sb{x,\max}$ 、 $|\Delta F\sb{x,r}| \le \dot{F}\sb{x,\max} T\sb{s}$ ，預測時域 $N_p = 20$ – $30$（0.4–0.6 s）。
   3. **P3.3 執行 Tier 1 全套實驗（實驗四、五 A/B、六 A/B）**：
      - 跑完 LQR-3D（僅作圓心漂移對照）、LQR-5D、Linear MPC 三組於同一測試協議下的完整數據、9 項指標與 2D `(Δβ, Δr)` 恢復熱圖。
      - 量化分析：顯式輸入與速率約束在飽和邊界附近究竟讓 Linear MPC 比 LQR 擴大多少穩定恢復區間，以及在何種大 $\Delta \beta$ 下線性化預測開始失效（為引入 NMPC 建立清晰動機！）。
 - **必檢驗收項目（Gate P3 — Tier 1 結案門檻 & Batch 1 停靠點）**：
-  - [ ] LQR-5D 與 Linear MPC 在實驗四皆達成 20 s 穩定定圓甩尾（穩態 $|e_\beta| < 0.5^\circ$、$|e_r| < 0.10\text{ m}$）。
+  - [ ] LQR-5D 與 Linear MPC 在實驗四皆達成 20 s 穩定定圓甩尾（穩態 $|e_\beta| < 0.5^\circ$ 、 $|e_r| < 0.10\text{ m}$ ）。
   - [ ] 明確產出「LQR-3D 圓心漂移 vs LQR-5D 圓周回歸」的定量比較圖，直接回應老師關於「偏離圓形路線如何修正」之提問。
   - [ ] 完成 LQR-5D vs Linear MPC 之實驗五 2D RoA 網格圖、實驗六 μ 變化表與單步計算時間統計，並寫入 [DOC-03](04_Verification_and_Experiment_Log.md)。
   - [ ] **可抽換求解器介面預留**：`lqr_controller.m` 與 `linear_mpc.m` 採標準化 `solver_backend` 參數介面（預設 `'base_matlab'`，預留 `'mathworks_toolbox'` 掛點），供後續安裝官方 Toolbox 後直接做差異交叉驗證。
@@ -191,4 +191,4 @@ flowchart TD
 | **Wave 3（Tier 2+3，3 路平行）** | **`Gate P3` 通過**（確保基本比較已完成） | (1) NMPC 實作與評測；(2) RTX 5090 PPO 訓練＋消融＋匯出；(3) 四方比較圖表引擎 | **Agent A**：NMPC（MATLAB/CasADi）<br>**Agent B**：GPU RL 訓練與匯出（PyTorch → `.mat`）<br>**Agent C**：跨控制器統計、2D RoA 疊圖與 LaTeX 表格生成 | A 佔用 CPU 跑 NMPC、B 佔用 RTX 5090 GPU 跑 PPO，硬體資源完全零競爭！兩者皆以統一介面掛入 Simulink 跑同一套測試腳本 |
 | **Wave 4（收斂）** | `Gate P4 & P5` 通過 | 數據審計、DOC-03 歸納、IEEE 雙欄 Sec IV–VII 完稿 | 主控 Agent ＋ 審稿 Agent（獨立核對數字與宣稱界線） | 所有論文數字可追溯至對應 JSON 與 commit/腳本快照 |
 
-> **多 Agent 防呆鐵則**：任何平行 Agent **不得私自修改** `vehicle_params.json`、`test_protocol.json` 或共用 Plant 方程式；若實驗中發現參數或限制必須調整，必須回到主控 Agent 統一升版固定數值與通訊格式（例如 `v1.0 → v1.1`），記錄於 [[03_Methodology_and_Decisions|DOC-02 決策變更紀錄]]，並重新執行受影響之基準控制器。
+> **多 Agent 防呆鐵則**：任何平行 Agent **不得私自修改** `vehicle_params.json`、`test_protocol.json` 或共用 Plant 方程式；若實驗中發現參數或限制必須調整，必須回到主控 Agent 統一升版固定數值與通訊格式（例如 `v1.0 → v1.1`），記錄於 [DOC-02 決策變更紀錄](03_Methodology_and_Decisions.md)，並重新執行受影響之基準控制器。

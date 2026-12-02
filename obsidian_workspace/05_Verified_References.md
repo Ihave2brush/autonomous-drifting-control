@@ -1,6 +1,6 @@
 # 參考文獻實查驗證清單（17 篇全數核對 DOI／官方連結）
 
-> 回到總控台：[[00_Dashboard]] ｜ 對應論文：[[paper/main.pdf]] ｜ BibTeX 檔：`paper/references.bib`  
+> 回到總控台：[00_Dashboard](00_Dashboard.md) ｜ 對應論文：`paper/main.pdf`（本機保留） ｜ BibTeX 檔：`paper/references.bib`<br>
 > **查核日期**：2026-11-30（全數 17 篇已透過官方出版商、ASME、IEEE Xplore、ScienceDirect、SIAM、SAE、arXiv 與 MathWorks 線上實查核對完成）
 
 ---

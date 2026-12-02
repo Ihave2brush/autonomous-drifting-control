@@ -11,6 +11,6 @@
 | `exp05_linear_mpc/` | LTI Linear MPC 全套 Exp 4A–6C 指標、RoA 網格與時域 CSV |
 | `exp06_nmpc/` | Adaptive RTI-SQP NMPC 全套 Exp 4A–6C 指標、RoA 網格與時域 CSV |
 | `exp07_rl/` | 三組 PPO 消融訓練統計、匯出策略 JSON、MATLAB/Simulink 對齊與評測 CSV |
-| `exp08_generalization/` | $R^* = 20\,\mathrm{m}, 30\,\mathrm{m}$ 跨半徑泛化（含零樣本 RL）摘要與 CSV |
+| `exp08_generalization/` | `R* = 20 m, 30 m` 跨半徑泛化（含零樣本 RL）摘要與 CSV |
 | `exp09_toolbox_audit/` | §4.7 自寫求解器 vs 官方 MathWorks Toolbox 交叉審計 JSON |
 | `ieee_tables/` | 由凍結 JSON 自動生成之 LaTeX 比較表格（`table2`、`table3`、`table4`） |
