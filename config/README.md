@@ -4,7 +4,7 @@
 
 | 檔案 | 用途 |
 |---|---|
-| `vehicle_params.json` | 基準 D-segment 中型後驅房車（1,750 kg）、Option B 前後輪精確靜載荷 MF52 參數、平滑摩擦圓與致動器上下限（`v1.0`） |
+| `vehicle_params.json` | 基準 D-segment 中型後驅房車（1,750 kg）、Option B 前後輪精確靜載荷 MF52 參數、含底限摩擦圓與致動器上下限（`v1.0`） |
 | `equilibrium_spec.json` | Exp 3 名義工況（`R* = 25 m, V* = 15.0 m/s`）與 `R = 20, 30 m` 之平衡點、3D/5D 解析 Jacobian、特徵值與能控性（`v1.0`） |
 | `test_protocol.json` | 500 Hz / 50 Hz 節拍、失敗紅線、1.5 s 恢復容差帶與 Exp 2–7 完整測試矩陣（`v1.3`） |
 | `tier1_weights.json` | LQR-5D、Linear MPC 與 NMPC 共用之凍結 Bryson 尺度化權重 `(Q_5, R, P_5, N_p = 25)` 與 DARE 增益（`v1.0`） |

@@ -175,7 +175,7 @@ $$
 ### 6.1 章節結構對應表
 1. **Abstract & Index Terms**（~200 字）：點出大側滑角輪胎飽和問題、3-DOF Pacejka + 5 維極座標 Skidpad 架構、四控制器同場比較核心量化結論。
 2. **Section I. Introduction**（~0.8 頁）：主動安全與極限操駕動機、穩態甩尾研究意義、現有文獻缺口與本文四項貢獻（特別呼應「統一極座標路徑修正」與「模型式 vs 學習式同源公平對照」）。
-3. **Section II. Nonlinear Vehicle and Tire Modeling**（~1.0 頁）：3-DOF 單車方程、精確 `atan2` 側偏角、MF52 簡化 Pacejka 擬合與平滑摩擦圓、**Table I（完整車體與輪胎參數及出處）**、**Fig. 1（S1 輪胎純側偏與摩擦圓曲線）**。
+3. **Section II. Nonlinear Vehicle and Tire Modeling**（~1.0 頁）：3-DOF 單車方程、精確 `atan2` 側偏角、MF52 簡化 Pacejka 擬合與含底限摩擦圓、**Table I（完整車體與輪胎參數及出處）**、**Fig. 1（S1 輪胎純側偏與摩擦圓曲線）**。
 4. **Section III. Steady-State Drift Equilibria and Stability Analysis**（~0.9 頁）：平衡點求解條件、5 維極座標誤差運動學推導與圓軌跡修正物理說明、局部線性化與特徵值分析、**Fig. 2（平衡點隨 $V, R, \mu$ 變化與極座標幾何示意）**。
 5. **Section IV. Control Strategies**（~1.2 頁）：四控制器統一約束與設計——(A) LQR（含 3D vs 5D）、(B) Linear MPC、(C) NMPC、(D) 同源 GPU 訓練之 DR-RL（含極座標觀測、增量平滑動作、失穩出生與 μ 隨機化）。
 6. **Section V. Simulation Setup and Comparative Results**（~2.2 頁）：統一測試協議、**Fig. 3（實驗二開迴路與 LQR-3D vs 5D 偏離圓軌修正對比）**、**Fig. 4（實驗四穩態時域波形）**、**Fig. 5（實驗五 A 四控制器 2D RoA 穩定域對比，跨雙欄 `figure*`）**、**Fig. 6（實驗六 μ 失配與中途突降響應）**、**Table II（四控制器九項指標總表，跨雙欄 `table*`）**、**Table III（RL 消融與訓練成本表）**。

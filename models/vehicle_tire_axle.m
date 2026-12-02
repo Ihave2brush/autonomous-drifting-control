@@ -1,5 +1,5 @@
 function [Fy_f, Fy_r, info] = vehicle_tire_axle(alpha_f, alpha_r, Fx_r_cmd, params, mu_scale)
-%VEHICLE_TIRE_AXLE Front and rear axle lateral forces with smooth friction circle.
+%VEHICLE_TIRE_AXLE Front and rear axle lateral forces with floor-regularized friction circle.
 %
 %   [Fy_f, Fy_r, info] = vehicle_tire_axle(alpha_f, alpha_r, Fx_r_cmd, params, mu_scale)
 %

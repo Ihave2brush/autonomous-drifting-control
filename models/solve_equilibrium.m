@@ -217,7 +217,7 @@ Fx_r = u_fx_s * qr;
 zf = Bf_s * alpha_f;
 Fy_f = Df * sin(Cf_s * atan(zf - Ef_s * (zf - atan(zf))));
 
-% Interior of smooth friction circle (0 <= u_fx < sqrt(1 - eps^2) = 0.99875)
+% Interior of floor-regularized friction circle (0 <= u_fx < sqrt(1 - eps^2) = 0.99875)
 Fy_r_cap = qr * sqrt(1 - u_fx_s^2);
 zr = Br_s * alpha_r;
 Fy_r = Fy_r_cap * sin(Cr_s * atan(zr - Er_s * (zr - atan(zr))));

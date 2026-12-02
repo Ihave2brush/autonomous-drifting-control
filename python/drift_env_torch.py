@@ -277,7 +277,7 @@ class VehiclePlantTorch:
         Tuple[torch.Tensor, torch.Tensor, torch.Tensor],
         Tuple[torch.Tensor, torch.Tensor, torch.Tensor, Dict[str, torch.Tensor]],
     ]:
-        """Front/rear Option B Pacejka axle forces with smooth friction circle.
+        """Front/rear Option B Pacejka axle forces with floor-regularized friction circle.
 
         Matches models/vehicle_tire_axle.m exactly:
           - D_f = mu_scale * front.mu_nom * Fz_f
@@ -323,7 +323,7 @@ class VehiclePlantTorch:
             p.front.C * torch.atan(zf - p.front.E * (zf - torch.atan(zf)))
         )
 
-        # Rear axle smooth friction circle lateral capacity
+        # Rear axle floor-regularized friction-circle lateral capacity
         eps_F = p.epsilon_F_ratio * q_r_t
         Fy_r_cap = torch.sqrt(
             torch.maximum(q_r_t * q_r_t - Fx_r_eff * Fx_r_eff, eps_F * eps_F)
@@ -1259,7 +1259,7 @@ def run_self_tests(device: str = "cpu") -> Dict[str, Any]:
     )
     assert diff_5d_8d < 1e-13, f"5D vs 8D mismatch: {diff_5d_8d}"
 
-    # 4) Plant Fx_r saturation at mu_scale = 0.70 & smooth friction circle floor
+    # 4) Plant Fx_r saturation at mu_scale = 0.70 & friction-circle floor
     mu_sc = 0.70
     q_r = mu_sc * p.rear.mu_nom * p.Fz_r
     af = torch.tensor([0.1], device=device, dtype=torch.float64)

@@ -79,7 +79,7 @@ alpha_r = -atan2(vy - lr * r, vx);
 zf = Bf * alpha_f;
 Fy_f = D_f * sin(Cf * atan(zf - Ef * (zf - atan(zf))));
 
-% Rear axle smooth friction circle & combined-slip lateral Pacejka
+% Rear axle friction-circle lateral capacity & combined-slip Pacejka
 % Note: inside [0, 8500 N], q_r^2 - Fx_r^2 >= 1.236e7 >> eps_F^2 = 2.115e5,
 % so sqrt(q_r^2 - Fx_r^2) is strictly C^inf and identical to vehicle_tire_axle.m.
 Fy_r_cap = sqrt(q_r^2 - Fx_r^2);

@@ -38,3 +38,4 @@
 - **GitHub Markdown / MathJax 稽核**：經線上 `gh api /markdown` 檢查 `README.md` 與 `obsidian_workspace/*.md`（872 個數學區塊）**0 渲染錯誤、0 禁用巨集、0 殘留 `$`、0 斷裂連結**。
 - **本機 LaTeX 編譯**：於 `texlive/texlive:latest-medium`（非 root）重編 `paper/main.pdf`（904,722 bytes），**0 Warning / 0 Overfull hbox**，並維持 `.gitignore` 排除不推送至 GitHub。
 - **禁止詞彙與隱私檢查**：現行文件 0 命中禁止用語、0 私人 IP、`paper/` 0 追蹤。
+- **二次全倉收尾稽核（同日補齊）**：全面清零殘留「平滑摩擦圓 / `smooth friction circle`」舊稱（全改為「含底限摩擦圓 / `floor-regularized friction circle`」）、將 `README.md` / `web/` / `02_Master_Task_Plan.md` 殘留測試數更新為 `63/63 PASS`、並將中文報告與網頁 `μ=0.85` 精準限定為「主力四組唯一恢復 / 達標」，重跑 `web/build_web_data.py` 與線上 GitHub Markdown API（10 檔、872 數學區塊 0 錯誤）。

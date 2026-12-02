@@ -43,7 +43,7 @@ vyf_t = -vx * sd + (vy + params.lf * r) * cd;
 alpha_f = -atan2(vyf_t, vxf_t);
 alpha_r = -atan2(vy - params.lr * r, vx);
 
-% Axle tire forces with plant longitudinal saturation and smooth friction circle
+% Axle tire forces with plant longitudinal saturation and floor-regularized friction circle
 [Fy_f, Fy_r, tire_info] = vehicle_tire_axle(alpha_f, alpha_r, Fx_r_cmd, params, mu_scale);
 Fx_r_eff = tire_info.Fx_r_eff;
 

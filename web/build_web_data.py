@@ -262,7 +262,7 @@ def main() -> None:
             "id": "exp6a_mu085",
             "tag": "Exp 6A (μ=0.85)",
             "title": "中度未知低摩擦失配（μ = 0.85 μ_nom，-15% 抓地力）",
-            "subtitle": "三組模型式控制器全數偏圓 1.50–1.80 m 無法進入 ±0.50 m 目標帶；RL-DR-Hist 靠 6 步歷史隱式辨識摩擦，成為全場唯一達標收斂（0.058 m）！",
+            "subtitle": "三組模型式控制器全數偏圓 1.50–1.80 m 無法進入 ±0.50 m 目標帶；RL-DR-Hist 靠 6 步歷史隱式辨識摩擦，成為主力四組中唯一達標收斂（0.058 m）！",
             "R_star": 25.0,
             "V_star": 15.0,
             "beta_star": r3(nom_dr["beta_deg"]),
@@ -379,7 +379,7 @@ def main() -> None:
     }
 
     payload = {
-        "generated_from": "verified MATLAB R2026a + PyTorch RTX 5090 results (commit af2b773, 62/62 PASS)",
+        "generated_from": "verified MATLAB R2026a + PyTorch RTX 5090 results (ADR-019 disjoint val, 63/63 PASS)",
         "controllers": CTRL_META,
         "scenarios": scenarios,
         "roa": roa,

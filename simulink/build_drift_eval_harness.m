@@ -6,7 +6,7 @@ function slx_path = build_drift_eval_harness(output_path)
 %
 % Constructs the unified autonomous drifting evaluation Simulink model with:
 %   1. 500 Hz fixed-step ode4 (RK4) 8D nonlinear Plant (3-DOF Option B Pacejka
-%      + smooth friction circle + global [X,Y,psi] + 5D polar [e_r,e_chi])
+%      + floor-regularized friction circle + global [X,Y,psi] + 5D polar [e_r,e_chi])
 %   2. 50 Hz Zero-Order Hold state feedback and control sampling (Ts = 0.02 s)
 %   3. Unified physical actuator rate & amplitude limiter strictly between
 %      controller output and plant (bypassable only via enable_actuator_limits=0

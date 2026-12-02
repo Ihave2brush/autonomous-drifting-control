@@ -35,7 +35,7 @@
           <span class="pill">Option B MF52 235/45R18 輪胎</span>
           <span class="pill">基準工況 R* = 25 m, V* = 15.0 m/s</span>
           <span class="pill">500 Hz RK4 / 50 Hz ZOH 統一評測</span>
-          <span class="pill pill-pass">62 / 62 自動化測試通過</span>
+          <span class="pill pill-pass">63 / 63 自動化測試通過</span>
         </div>
 
         <div class="kpi-grid">
@@ -232,7 +232,7 @@
                 <tr><td>4. Exp 5B-B1 自旋衝擊</td><td>T_rec / Max |e_r|</td><td>5.96 s / 5.56 m</td><td>5.20 s / 4.84 m</td><td><span class="best">4.58 s</span> / 4.03 m</td><td>6.56 s / <span class="best">3.30 m</span></td></tr>
                 <tr><td>4. Exp 5B-B2 打散衝擊</td><td>T_rec / Max |e_r|</td><td>8.30 s / 5.98 m</td><td>5.42 s / 2.02 m</td><td class="best">1.74 s / 0.99 m</td><td>8.48 s / 3.41 m</td></tr>
                 <tr><td>5. Exp 6A μ=0.70 (-30%)</td><td>穩態 e_r RMSE</td><td>3.340 m</td><td>3.563 m</td><td class="warn">出界失效 (t=3.2 s)</td><td class="best">1.020 m (存活最低)</td></tr>
-                <tr><td>5. Exp 6A μ=0.85 (-15%)</td><td>穩態 e_r RMSE</td><td>1.501 m</td><td>1.501 m</td><td>1.798 m</td><td class="best">0.058 m (唯一達標收斂)</td></tr>
+                <tr><td>5. Exp 6A μ=0.85 (-15%)</td><td>穩態 e_r RMSE</td><td>1.501 m</td><td>1.501 m</td><td>1.798 m</td><td class="best">0.058 m (主力四組唯一達標)</td></tr>
                 <tr><td>5. Exp 6A μ=1.15 (+15%)</td><td>穩態 e_r RMSE</td><td>1.317 m</td><td>1.317 m</td><td>1.273 m</td><td class="best">0.960 m</td></tr>
                 <tr><td>6. Exp 6B 濕滑斑塊</td><td>T_rec / Max |e_r|</td><td>5.08 s / 3.39 m</td><td class="best">5.06 s / 3.37 m</td><td>5.24 s / 3.56 m</td><td>7.04 s / 3.40 m</td></tr>
                 <tr><td>6. Exp 6C-2 純後軸降 μ</td><td>T_rec / Max |e_r|</td><td>3.02 s / 1.17 m</td><td>3.00 s / 1.16 m</td><td><span class="best">2.92 s</span> / 1.19 m</td><td>5.04 s / <span class="best">1.02 m</span></td></tr>
@@ -317,7 +317,7 @@
                 <tr><td>前軸距 / 後軸距（總軸距）</td><td>l_f / l_r (L)</td><td>1.400 / 1.450 (2.850)</td><td>m</td><td>50.9 / 49.1 靜態配重，保留輕微正常轉向不足特性</td></tr>
                 <tr><td>前／後單輪靜載荷</td><td>F_z,fw / F_z,rw</td><td>4,367.2 / 4,216.6</td><td>N</td><td>Option B 各自以 MATLAB R2026a 官方 MF52 235/45R18 獨立擬合（零載荷外推）</td></tr>
                 <tr><td>前軸簡化 Pacejka (B, C, E, μ_nom)</td><td>front</td><td>14.341, 1.464, -1.661, 1.0865</td><td>rad⁻¹, —, —, —</td><td>官方 MF52 有效域 |α| ≤ 18.56° 擬合 RMSE 131.4 N</td></tr>
-                <tr><td>後軸簡化 Pacejka (B, C, E, μ_nom)</td><td>rear</td><td>14.469, 1.464, -1.585, 1.0908</td><td>rad⁻¹, —, —, —</td><td>官方 MF52 有效域 |α| ≤ 18.56° 擬合 RMSE 128.9 N；平滑摩擦圓 ε_F = 0.05</td></tr>
+                <tr><td>後軸簡化 Pacejka (B, C, E, μ_nom)</td><td>rear</td><td>14.469, 1.464, -1.585, 1.0908</td><td>rad⁻¹, —, —, —</td><td>官方 MF52 有效域 |α| ≤ 18.56° 擬合 RMSE 128.9 N；含底限摩擦圓 ε_F = 0.05</td></tr>
                 <tr><td>轉向幅值與速率限制</td><td>|δ| / |δ̇|</td><td>≤ 35.0° / ≤ 90.0°/s</td><td>deg, deg/s</td><td>四組控制器統一由共用評測台嚴格執行</td></tr>
                 <tr><td>後軸驅動力與變化率限制</td><td>F_x,r / |Ḟ_x,r|</td><td>[0, 8,500] N / ≤ 15,000 N/s</td><td>N, N/s</td><td>反映後驅動力總成輸出上限與響應速率</td></tr>
               </tbody>
@@ -339,12 +339,12 @@
 
         <div class="fig-grid">
           <article class="fig-card">
-            <img src="assets/fig1_tire.png" alt="Fig. 1 Tire Model" loading="lazy" data-caption="Fig. 1 — MF52 235/45R18 Option B 純側偏擬合與後軸平滑摩擦圓耦合曲線" />
+            <img src="assets/fig1_tire.png" alt="Fig. 1 Tire Model" loading="lazy" data-caption="Fig. 1 — MF52 235/45R18 Option B 純側偏擬合與後軸含底限摩擦圓耦合曲線" />
             <div class="fig-body">
-              <h4>Fig. 1｜輪胎純側偏與平滑摩擦圓</h4>
+              <h4>Fig. 1｜輪胎純側偏與含底限摩擦圓</h4>
               <p>前後軸依精確靜載荷獨立擬合（RMSE &lt; 132 N），展示驅動力壓縮後輪側向抓地力之物理耦合。</p>
               <div class="fig-actions">
-                <button class="btn btn-sm zoom-btn" data-src="assets/fig1_tire.png" data-cap="Fig. 1｜MF52 235/45R18 Option B 純側偏與平滑摩擦圓">放大檢視</button>
+                <button class="btn btn-sm zoom-btn" data-src="assets/fig1_tire.png" data-cap="Fig. 1｜MF52 235/45R18 Option B 純側偏與含底限摩擦圓">放大檢視</button>
                 <a class="btn btn-sm" href="assets/fig1_tire.pdf" target="_blank">向量 PDF</a>
               </div>
             </div>
@@ -402,7 +402,7 @@
             <img src="assets/fig6_robustness.png" alt="Fig. 6 Friction Robustness" loading="lazy" data-caption="Fig. 6 — Exp 6A/6B/6C 路面摩擦失配與純後軸坑洞強健性對比" />
             <div class="fig-body">
               <h4>Fig. 6｜未知摩擦失配與坑洞強健性</h4>
-              <p>呈現固定模型 NMPC 於 μ=0.70 出界失效、而 RL-DR-Hist 於 μ=0.85 成為唯一達標收斂（0.058 m）之關鍵權衡。</p>
+              <p>呈現固定模型 NMPC 於 μ=0.70 出界失效、而 RL-DR-Hist 於 μ=0.85 成為主力四組中唯一達標收斂（0.058 m）之關鍵權衡。</p>
               <div class="fig-actions">
                 <button class="btn btn-sm zoom-btn" data-src="assets/fig6_robustness.png" data-cap="Fig. 6｜未知路面摩擦失配與後軸坑洞強健性對比">放大檢視</button>
                 <a class="btn btn-sm" href="assets/fig6_robustness.pdf" target="_blank">向量 PDF</a>

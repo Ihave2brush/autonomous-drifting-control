@@ -4,7 +4,7 @@
 > **版本／更新日期**：v1.1（2026-11-30，P0–P6、Exp 8 跨半徑泛化、§4.7 官方 Toolbox 交叉審計、互動展示網站與 10 頁英文 IEEEtran PDF 全數結案）  
 > **配套文件**：[03_Methodology_and_Decisions](03_Methodology_and_Decisions.md)（設計決策與工具選型）、[04_Verification_and_Experiment_Log](04_Verification_and_Experiment_Log.md)（檢核與實驗結果紀錄）<br>
 > **原始提案基準**：[期中 Proposal](https://docs.google.com/document/d/105x4QwPlom8lIR9vvY2FoRgpiQHwlPHifSbhc5qGNUY/edit)、[提案簡報](https://docs.google.com/presentation/d/1PaFHqtHJpo1MB81JVLEVwuG0R9qcJrlj/edit)  
-> **最終交付形式**：IEEE 雙欄格式英文論文（`paper/main.pdf`，`IEEEtran` 0 Warning / 0 Overfull）＋ 互動式實測軌跡網站（`web/`）＋ 可重現 MATLAB/Simulink/PyTorch 程式碼與 62/62 測試套件
+> **最終交付形式**：IEEE 雙欄格式英文論文（`paper/main.pdf`，`IEEEtran` 0 Warning / 0 Overfull）＋ 互動式實測軌跡網站（`web/`）＋ 可重現 MATLAB/Simulink/PyTorch 程式碼與 63/63 測試套件
 
 ---
 
@@ -25,7 +25,7 @@
 
 - **全主線 P0–P6 與補強實驗全數完成（位於 `/data/autonomous-drifting/`）**：
   - **P0–P2（S1–S3）**：Option B 前後輪精確靜載荷 MF52 擬合（零載荷外推）、3-DOF + 5D 極座標 Plant、Simulink 8D 等價（`2.49e-13`）、PyTorch RTX 5090 `float64` 等價（`2.31e-13`, `332k env-steps/s`）、鞍結分岔 $a_c/(\mu_r g)\in[0.805, 0.900]$ 鎖定 $V^{\ast}=15.0\text{ m/s}$ 。
-  - **P3–P5（Exp 4A–7）**：LQR-3D/5D、LTI Linear MPC、Adaptive RTI-SQP NMPC、以及三組 PPO 消融（`RL-Base` / `RL-DR` / `RL-DR-Hist` × 3 seeds）全數完成同場評測，全套 8 組 MATLAB 測試 **62/62 PASS**（自動相容官方 Toolbox）。
+  - **P3–P5（Exp 4A–7）**：LQR-3D/5D、LTI Linear MPC、Adaptive RTI-SQP NMPC、以及三組 PPO 消融（`RL-Base` / `RL-DR` / `RL-DR-Hist` × 3 seeds，161 點獨立驗證選模）全數完成同場評測，全套 8 組 MATLAB 測試 **63/63 PASS**（自動相容官方 Toolbox）。
   - **Exp 8（跨半徑泛化）**： $R^{\ast}\in\lbrace 20, 30\rbrace \text{ m}$ 實測完畢，`Linear MPC` / `NMPC` / **Zero-Shot `RL-DR-Hist`** 全數達成 `20/20` 通關（`LQR-5D` `16/20`）。
   - **§4.7（官方 MathWorks Toolbox 交叉審計）**：完成 `fsolve`、`dlqr`、`quadprog`（含 NMPC 內層 QP 替換零差）與 `nlmpc` 實測對照；LQR 與 Linear MPC 達 169 點 RoA 零差異（`27/27`, `59/59`）且自寫求解器快 `1.8×`–`120×`，並如實揭露官方 `nlmpc` 於 Exp 4A 反例（`MaxIter=40`）未恢復（`max |e_r|=6.23 m`）。
   - **P6 與展示交付**：完成全英文 `IEEEtran` 雙欄論文（`paper/main.pdf`，含 `Fig. 1–6`、`Table I–IV`，0 Warning / 0 Overfull）、獨立互動式網頁重播站（`web/`）與乾淨的 Obsidian 專用預覽工作區（`obsidian_workspace/`）。
@@ -54,7 +54,7 @@
 ### Phase P1｜S2 3-DOF 非線性整車模型建立與開迴路驗證（對應實驗一、二，預計 1–2 天）
 - **核心目標**：建立可同時用於 MATLAB 數值分析與 Simulink 閉迴路的 3-DOF 整車＋5 維極座標運動學模型，驗證 Power Oversteer 物理行為正確。
 - **任務清單**：
-  1. **P1.1 實作整車狀態方程模組**：包含 `(v_x, v_y, r)` 動力學、全域 `(X, Y, ψ)` 及圓周極座標 `(e_r, e_χ)`，前後輪側偏角強制使用精確 `atan2`，後輪側向力採平滑摩擦圓縮放。
+  1. **P1.1 實作整車狀態方程模組**：包含 `(v_x, v_y, r)` 動力學、全域 `(X, Y, ψ)` 及圓周極座標 `(e_r, e_χ)`，前後輪側偏角強制使用精確 `atan2`，後輪側向力採含底限摩擦圓縮放。
   2. **P1.2 完成實驗二（開迴路動態驗證）**：固定前輪轉向角（例如 $\delta = +8^\circ$ 左轉），掃描不同階躍後輪驅動力 $F_{x,r} \in \lbrace 0.1, 0.4, 0.7, 0.9\rbrace \thinspace \mu F_{z,r}$ ，記錄 $(\beta, r, v_x, X, Y)$ 與後輪可用側向力變化。
   3. **P1.3 建立獨立數值檢查腳本**：驗證無轉向直線加速、低速穩態過彎（轉向不足特性）、高速大驅動力過度轉向與自旋（Spin-out）、步長收斂性（`dt = 0.002 s` vs `0.0005 s` 誤差 `< 1e-4`）。
 - **必檢驗收項目（Gate P1）**：
@@ -103,9 +103,9 @@
 ---
 
 ### Phase P4｜Tier 2 進階非線性模型控制：NMPC 與模型式三方決戰（預計 3–4 天）
-- **核心目標**：導入完整非線性 3-DOF Pacejka + 平滑摩擦圓預測模型，驗證非線性預測在大側滑角與大擾動下對穩定恢復域（RoA）的真實擴張效益與計算代價。
+- **核心目標**：導入完整非線性 3-DOF Pacejka + 含底限摩擦圓預測模型，驗證非線性預測在大側滑角與大擾動下對穩定恢復域（RoA）的真實擴張效益與計算代價。
 - **任務清單**：
-  1. **P4.1 NMPC 實作與求解器調校**：採 5 維非線性離散模型（RK4 或多重打靶 Multiple Shooting），預測時域與權重架構盡可能對齊 Linear MPC，加入平滑摩擦圓與軟終端／路徑限制以避免求解器中途無解（infeasible）。
+  1. **P4.1 NMPC 實作與求解器調校**：採 5 維非線性離散模型（RK4 或多重打靶 Multiple Shooting），預測時域與權重架構盡可能對齊 Linear MPC，加入摩擦圓耦合與軟終端／路徑限制以避免求解器中途無解（infeasible）。
   2. **P4.2 數值收斂與即時性檢核**：確認在實驗四與實驗五各測試點之求解器退出狀態、最大迭代次數與單步計算時間（Mean / P95 / Max ms）。
   3. **P4.3 執行實驗四、五 A/B、六 A/B 並完成模型式三方對比**：產出 **LQR vs Linear MPC vs NMPC** 的九項指標總表、重疊 2D RoA 邊界圖、以及實驗六在「未知 μ 失配／階躍突降」下 NMPC 的性能退化診斷（為 Tier 3 RL 的 Domain Randomization 動機鋪路）。
 - **必檢驗收項目（Gate P4 — Tier 2 結案門檻）**：
