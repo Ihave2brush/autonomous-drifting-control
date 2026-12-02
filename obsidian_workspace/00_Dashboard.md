@@ -8,12 +8,12 @@
 
 | 文件／檔案 | 說明 |
 |---|---|
-| **[📝 完整繁體中文正式研究報告（含圖表與 18 篇文獻）](06_Chinese_Full_Report.md)** | Protocol v1.4 / Schema v1.1 最新中文完整版，採「嚴格定義＋白話解釋＋實測數據」結構（含 25 項審查修正、無約束 LMPC 消融與 2×2 RL 消融） |
+| **[📝 完整繁體中文正式研究報告（含圖表與 12 篇核心文獻）](06_Chinese_Full_Report.md)** | Protocol v1.4 / Schema v1.1 最新中文完整版，採「嚴格定義＋白話解釋＋實測數據」結構（含 25 項審查修正、無約束 LMPC 消融與 2×2 RL 消融） |
 | **[🎯 從動機到結果總整理＋口試核心 Q&A](01_Executive_Summary_and_QA.md)** | 一頁掌握全局：研究動機、7 項前置可行依據、Protocol v1.4 規格、真實 `quadprog` 審計與 7 大口試深度題 |
 | **[📋 DOC-01 總體任務計畫（v1.2）](02_Master_Task_Plan.md)** | 回應指導老師四點建議與 P0–P6 階段目標總覽（註記英文 PDF 待下輪同步） |
 | **[🧭 DOC-02 方法論與決策日誌（v1.5，ADR-001～020）](03_Methodology_and_Decisions.md)** | 車型／輪胎參數來源、5D 極座標誤差推導、四控制器架構與完整決策紀錄（含 ADR-020） |
 | **[📊 DOC-03 完整實驗數據與檢核總帳（v1.9）](04_Verification_and_Experiment_Log.md)** | Exp 1–8 全部最新數值、§4.7 真實後端審計表、§4.9 機制筆記與圖表總控表 |
-| **[📚 18 篇實查參考文獻與 DOI 查證清單](05_Verified_References.md)** | 全數 18 篇（含 `[18]` Mehrotra 1992）皆經官方 DOI / 出版商實查並明訂正文引用範疇 |
+| **[📚 12 篇精簡核心參考文獻與 DOI 查證清單](05_Verified_References.md)** | 精簡保留 12 篇直接對應本研究模型、演算法與求解器之核心實查文獻並明訂引用範疇 |
 | `paper/main.pdf`（本機舊版，**待下輪同步重編**） | 英文 IEEE 雙欄論文目前為 ADR-019 版本，待下輪依本輪 Protocol v1.4 數據與自動生成之 `Table II–IV` / `Fig. 4–6` 更新並重編 |
 
 ---

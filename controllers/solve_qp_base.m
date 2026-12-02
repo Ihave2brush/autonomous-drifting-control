@@ -531,13 +531,6 @@ end
 qp_opts = cached_qp_opts;
 
 [z, ~, exitflag, output, lambda] = quadprog(H, f, A_ineq, b_ineq, [], [], [], [], [], qp_opts);
-if exitflag > 0
-    status = 0;
-elseif exitflag == 0
-    status = 1;
-else
-    status = -1;
-end
 
 m = size(A, 1);
 y = zeros(m, 1);
@@ -547,7 +540,7 @@ if isstruct(lambda) && isfield(lambda, 'ineqlin') && ~isempty(lambda.ineqlin)
     y(has_l) = y(has_l) - lambda.ineqlin(nu+1:end);
 end
 
-if all(isfinite(z))
+if ~isempty(z) && all(isfinite(z))
     Az = A * z;
     w = min(max(Az, l), u);
     p_res = max(abs(Az - w));
@@ -558,6 +551,15 @@ else
     p_res = inf;
     d_res = inf;
     viol = inf;
+end
+
+feas_tol = double(get_opt(opts, 'feas_tol', 1e-3));
+if exitflag > 0 && isfinite(viol) && viol <= feas_tol
+    status = 0;
+elseif exitflag == 0 && isfinite(viol) && viol <= feas_tol
+    status = 1;
+else
+    status = -1;
 end
 
 iters = 0;

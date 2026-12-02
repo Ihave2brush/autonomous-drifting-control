@@ -340,6 +340,7 @@ for k = 1:numel(c4b)
 end
 
 max_er_rmse_diff = 0; max_traj_er_diff = 0; max_u_d_diff = 0; max_u_f_diff = 0;
+base_rec_cnt = 0; mw_rec_cnt = 0;
 times_b = []; times_m = [];
 for k = 1:numel(cases)
     sim_opts = struct('T_sim', 20.0, 'mu_scale', 1.0, 'R_star', R_star, 'u_init', u_star, 'warmup_calls', 2);
@@ -347,6 +348,8 @@ for k = 1:numel(cases)
     sm = run_closed_loop_sim(cases{k}, fn_m, st_m, params, sim_opts);
     mb = evaluate_run(sb, eq_d, params, protocol, struct('controller_id','base','experiment_id','exp4','case_id',sprintf('c%d',k)));
     mm = evaluate_run(sm, eq_d, params, protocol, struct('controller_id','mw','experiment_id','exp4','case_id',sprintf('c%d',k)));
+    base_rec_cnt = base_rec_cnt + double(logical(mb.recovery_and_survival.recovered));
+    mw_rec_cnt   = mw_rec_cnt   + double(logical(mm.recovery_and_survival.recovered));
     max_er_rmse_diff = max(max_er_rmse_diff, abs(mb.path_tracking.e_r_rmse_m - mm.path_tracking.e_r_rmse_m));
     n_min = min(numel(sb.e_r), numel(sm.e_r));
     max_traj_er_diff = max(max_traj_er_diff, max(abs(sb.e_r(1:n_min) - sm.e_r(1:n_min))));
@@ -357,7 +360,9 @@ for k = 1:numel(cases)
     times_m = [times_m; sm.step_compute_ms(1:sm.n_ctrl_exec)]; %#ok<AGROW>
 end
 diff_out = struct('max_er_rmse_diff_m', max_er_rmse_diff, 'max_traj_er_diff_m', max_traj_er_diff, ...
-    'max_u_delta_diff_deg', max_u_d_diff, 'max_u_Fx_diff_N', max_u_f_diff);
+    'max_u_delta_diff_deg', max_u_d_diff, 'max_u_Fx_diff_N', max_u_f_diff, ...
+    'base_recovered_count', base_rec_cnt, 'toolbox_recovered_count', mw_rec_cnt, ...
+    'total_cases', numel(cases));
 tb = struct('mean_ms', mean(times_b), 'p95_ms', prctile_base(times_b, 95));
 tm = struct('mean_ms', mean(times_m), 'p95_ms', prctile_base(times_m, 95));
 end

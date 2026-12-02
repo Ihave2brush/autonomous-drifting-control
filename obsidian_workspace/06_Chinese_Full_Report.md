@@ -1,6 +1,6 @@
 # 自主穩態甩尾控制：基於非線性 Pacejka 輪胎動力學之模型式與學習式控制策略統一比較研究
 
-> **文件定位**：完整繁體中文正式研究報告（採用「嚴格定義＋白話物理解釋＋實測數據對照」架構，與 **Protocol v1.4 / Schema v1.1** 最新實測 JSON、圖一～圖六及 18 篇實查 DOI 文獻 100% 一致；英文雙欄 `paper/main.tex` / `paper/main.pdf` 暫留本機且待下輪依本版最新數據同步重編）<br>
+> **文件定位**：完整繁體中文正式研究報告（採用「嚴格定義＋白話物理解釋＋實測數據對照」架構，與 **Protocol v1.4 / Schema v1.1** 最新實測 JSON、圖一～圖六及 12 篇精簡核心實查 DOI 文獻 100% 一致；英文雙欄 `paper/main.tex` / `paper/main.pdf` 暫留本機且待下輪依本版最新數據同步重編）<br>
 > **作者**：學生姓名（國立臺灣大學機械工程學系）｜ **指導教授**：教授姓名<br>
 > **更新日期**：2026-12-02（ADR-020，25 項外部審查修正與 Protocol v1.4 全面更新） ｜ **回到總控台**：[00_Dashboard](00_Dashboard.md)
 
@@ -18,8 +18,10 @@
 | **2. 確立可行工況與鞍點檢查** | Exp 3 | 在設計控制器前，先找出「真的存在、位於輪胎參考域內、確實雙曲鞍點不穩定但完全能控」的目標甩尾工況，建立後續模擬的可行依據 | 通過 **7 項前置檢查**，繪出數值反打平衡存在視窗 $a_c/(\mu_r g)\in[0.805, 0.900]$ ，定案名義點 $R^{\ast}=25\thinspace \mathrm{m}, V^{\ast}=15.0\thinspace \mathrm{m/s}$ |
 | **3. 鎖定統一考場與評分尺** | Protocol v1.4 | 凍結模擬步長、控制頻率、致動器上下限、**500 Hz 子步出局紅線**、**嚴格終點 1.5 s 路徑–姿態恢復判準**（含完整 $u_0$ 平滑度）與模型組代價函數，杜絕「偏袒單一控制器」 | 500 Hz RK4 子步監控、50 Hz 控制、30 欄 Schema v1.1 遙測、模型三強共用 $(Q_5, R, P_5, N_p=25)$ |
 | **4. 實作四大代表性控制器** | Tier 1–3 | 由簡到繁實作 LQR-5D、Linear MPC（附無約束因果消融）、NMPC（Adaptive RTI-SQP）與 RL-DR-Hist（完整 2×2 消融），並支援純 JSON 乾淨重現 | 四種控制典範正交涵蓋 `LQR → LTI-MPC → LTV/NMPC → RL`；乾淨 clone 純 JSON 跑通 `65/65` MATLAB 測試 |
-| **5. 全套同場壓測與跨半徑測試** | Exp 4–8 | 從小偏離、大徑向偏軌、169 點 2D 有限時間恢復域、中段脈衝、未知濕地／高摩擦失配、分軸失抓一路測到不同彎道半徑（給定目標平衡參考） | 2D 有限時間恢復域遞增（`16.0% → 34.9% → 75.1% → 86.4%`，含域內/外插分列）；未知常數 $\mu$ 排名反轉（RL 達 `5/6` 收斂，涵蓋 $\mu=0.85$ 與 $1.15$ 並於 $0.70$ 續航） |
-| **6. 第三方官方工具箱交叉查帳** | §4.7 Audit | 補齊 MathWorks 官方 Toolbox，把自寫求解器與 `fsolve`、`dlqr`、`quadprog`（含 NMPC 內層真切換驗證）、`nlmpc` 同條件比對並記錄執行期實際後端 | LQR／LMPC 169 點零差（`27/27, 59/59`）；NMPC 內層真換 `quadprog` 差 `1.74 mm` 且自寫快 `4.45×`；如實揭露 `nlmpc` 4A 越界反例 |
+| **5. 全套同場壓測與跨半徑測試** | Exp 4–8 | 從小偏離、大徑向偏軌、169 點 2D 有限時間恢復域、中段脈衝、未知濕地／高摩擦失配、分軸失抓一路測到不同彎道半徑（給定目標平衡參考） | 2D 有限時間恢復域遞增（`16.0% → 34.9% → 75.1% → 86.4%`，含域內/外插分列）；未知常數 $\mu$ 排名反轉（RL 代表種子達 `5/6` 收斂，3 種子為 `4, 5, 4 / 6`） |
+| **6. 第三方官方工具箱交叉查帳** | §4.7 Audit | 補齊 MathWorks 官方 Toolbox，把自寫求解器與 `fsolve`、`dlqr`、`quadprog`（含 NMPC 內層真切換驗證）、`nlmpc` 同條件比對並記錄執行期實際後端 | LQR／LMPC 169 點零差（`27/27, 59/59`）；NMPC 內層真換 `quadprog` 最大徑向軌跡差 `8.19 mm` 且自寫快 `4.45×`；如實揭露 `nlmpc` 4A 越界反例 |
+
+> **研究範疇聲明**：本研究所有量化結果皆來自 3-DOF 單軌定圓模擬，部分大擾動恢復軌跡使用了超出官方輪胎純側偏參考角域（ $|\alpha|>18.56^\circ$ ）之解析延伸模型（表二與圖五均分列域內與外插恢復點）。
 
 **關鍵字**：自主甩尾控制、非線性車輛動力學、Pacejka Magic Formula、平衡點鞍點分析、模型預測控制、強化學習、有限時間恢復域、路面摩擦失配。
 
@@ -30,12 +32,12 @@
 ### 1.1 研究背景與動機
 一般市售車的電子穩定系統（ESC）核心思想是**「不讓輪胎滑過頭」**：把車輛嚴格限制在輪胎側向力隨側偏角線性上升的安全區內，此時車身偏航動態本身具有被動阻尼，只要鬆手就會自己回穩。
 
-但在緊急閃避、低附著濕滑彎道或極限操駕時，輪胎會跨越側向力峰值進入**後段飽和區**；特別是後輪驅動（RWD）車輛，若此時後輪同時施加較大驅動力，會透過**摩擦圓效應**急劇壓縮後軸可用的側向抓地力，造成車尾迅速甩出（Power Oversteer）甚至失控打轉（Spin-out）[1]–[3]。
+但在緊急閃避、低附著濕滑彎道或極限操駕時，輪胎會跨越側向力峰值進入**後段飽和區**；特別是後輪驅動（RWD）車輛，若此時後輪同時施加較大驅動力，會透過**摩擦圓效應**急劇壓縮後軸可用的側向抓地力，造成車尾迅速甩出（Power Oversteer）甚至失控打轉（Spin-out）[1], [2]。
 
-**自主穩態反打甩尾（Autonomous Steady-State Countersteer Drifting）**則是反其道而行：刻意把後驅車維持在「後輪已經過飽和、開迴路天生會失控」的平衡點上，同時還要精準沿著固定半徑圓軌道行駛 [4]–[6]。這不只是特技展示，更是檢驗主動安全系統能否在「輪胎失抓極限之外」把車救回來的最高難度基準題。
+**自主穩態反打甩尾（Autonomous Steady-State Countersteer Drifting）**則是反其道而行：刻意把後驅車維持在「後輪已經過飽和、開迴路天生會失控」的平衡點上，同時還要精準沿著固定半徑圓軌道行駛 [3], [4]。這不只是特技展示，更是檢驗主動安全系統能否在「輪胎失抓極限之外」把車救回來的最高難度基準題。
 
 ### 1.2 既有文獻缺口與本研究要回答的三個問題
-過去十餘年間，自主甩尾控制已發展出多條研究路線，包括平衡點分析與非線性回授／模型反演與輪速追蹤控制 [3], [4], [6]、穩態平衡線性化與 LQR 穩定化 [5]、結合 NMPC 與線性回饋之切換式自主甩尾停車策略 [8]、基於人類駕駛示範資料之監督式神經網路結合前饋／MPC 與路面分類器（非強化學習）[12]，以及無模型強化學習（RL）[10], [11]。另一方面，在工程基準面，將一般受限 MPC／終端穩定性理論 [7] 與即時疊代（RTI-SQP）非線性最佳化架構 [9] 移植並拓展至極限穩態甩尾，並與 LQR [5] 及拓展旋轉不變歷史觀測與摩擦域隨機化之無模型 RL（延伸自 [10], [11]）同台比較，卻長期缺乏統一實驗條件——各篇論文使用的車重、輪胎公式（如簡化 Fiala vs. Pacejka）、轉向／油門上限、路徑座標與成功定義全都不一樣，無法回答工程師最在乎的三個真實問題：
+過去十餘年間，自主甩尾控制已發展出多條研究路線，包括 3-DOF 平衡點分析與非線性雙輸入控制框架 [2], [3]、穩態平衡線性化與 LQR 穩定化 [4]、**模擬輔助強化學習甩尾（simulation-aided RL）**[7]，以及高速深度強化學習甩尾 [8]。另一方面，在工程基準面，將一般受限 MPC／終端穩定性理論 [5] 與即時疊代（RTI-SQP）非線性最佳化架構 [6] 移植並拓展至極限穩態甩尾，並與 LQR [4] 及拓展旋轉不變歷史觀測與摩擦域隨機化之 RL 策略（延伸自 [7], [8]）同台比較，卻長期缺乏統一實驗條件——各篇論文使用的車重、輪胎公式（如簡化 Fiala vs. Pacejka）、轉向／油門上限、路徑座標與成功定義全都不一樣，無法回答工程師最在乎的三個真實問題：
 
 1. **控制架構推進效益**：在模型式控制器**嚴格共用同一套權重與代價函數**下，從「純線性回授（LQR）」→「加入致動器硬約束（LTI-MPC，並以無約束線性 MPC 消融隔離約束因果增益）」→「加入沿軌跡非線性預測（NMPC）」→「改用強化學習（RL-DR-Hist）」，各自能把 2D 有限時間恢復域和瞬時衝擊能力推進多少？
 2. **未知路面摩擦失配的真實機理**：當車上**沒有路面摩擦感測器**、真實路面卻比名義乾地（ $\mu_{\mathrm{nom}}\approx 1.09$ ）變滑 15%–30% 或變黏 +15% 時，為什麼平時最強的模型最佳化控制器會失手？透過完整 2×2 RL 消融（`RL-Base / RL-Hist / RL-DR / RL-DR-Hist`），歷史觀測與域隨機化各自扮演什麼角色？
@@ -48,8 +50,8 @@
 在談控制之前，必須先把「模擬器裡的車子」建得物理合理、來源可追溯，且沒有隱藏的數值外推漏洞。
 
 ### 2.1 基準車型與 3-DOF 單軌動力學
-- **嚴格定義**：採用平面三自由度（3-DOF）單軌（Bicycle）模型描述一輛 **D-segment 中型後驅房車**（對標 BMW G20 330i RWD 含駕駛與測試儀器之滿載質量 $m = 1{,}750\thinspace \mathrm{kg}$ 、軸距 $L = 2.85\thinspace \mathrm{m}$ 、前後配重 50.9%/49.1%、動態指數 $I_z/(m l_f l_r) = 0.809$ ，並與 MathWorks 預設中型房車及 Stanford P1 試驗車參數交叉核對 [3], [13]）。
-  令車體座標系速度與偏航角速度為 $x_3 = [v_x, v_y, r]^\top$ ，合速度 $V = \sqrt{v_x^2 + v_y^2}$ ，質心側滑角 $\beta = \mathrm{atan2}(v_y, v_x)$ ；控制輸入採標準後驅雙輸入 $u = [\delta, F_{x,r}]^\top$（前輪轉向角 $\delta$ 與純正向後軸驅動力 $F_{x,r} \ge 0$ ，前輪被動 $F_{x,f}=0$ 、不含獨立煞車 [4], [5]）：
+- **嚴格定義**：採用平面三自由度（3-DOF）單軌（Bicycle）模型描述一輛 **D-segment 中型後驅房車**（對標 BMW G20 330i RWD 含駕駛與測試儀器之滿載質量 $m = 1{,}750\thinspace \mathrm{kg}$ 、軸距 $L = 2.85\thinspace \mathrm{m}$ 、前後配重 50.9%/49.1%、動態指數 $I_z/(m l_f l_r) = 0.809$ ，並與 MathWorks 預設中型房車及 Stanford P1 試驗車參數交叉核對 [2], [9]）。
+  令車體座標系速度與偏航角速度為 $x_3 = [v_x, v_y, r]^\top$ ，合速度 $V = \sqrt{v_x^2 + v_y^2}$ ，質心側滑角 $\beta = \mathrm{atan2}(v_y, v_x)$ ；控制輸入採標準後驅雙輸入 $u = [\delta, F_{x,r}]^\top$（前輪轉向角 $\delta$ 與純正向後軸驅動力 $F_{x,r} \ge 0$ ，前輪被動 $F_{x,f}=0$ 、不含獨立煞車 [3], [4]）：
 
 $$
 \dot v_x = r v_y + \frac{1}{m}\left(F_{x,r,\mathrm{eff}} - F_{y,f}\sin\delta\right) \tag{1}
@@ -75,7 +77,7 @@ $$
   - **模型邊界先講清楚**：3-DOF 單軌模型把左右兩輪合併成等效單輪，因此不包含車寬（輪距）、左右載重轉移、垂向懸吊衝擊，也不包含左右單輪不同摩擦造成的額外偏航力矩 $\Delta M_z$ ；且官方 MF52 僅提供純側偏角域 $|\alpha| \le 18.56^\circ$ 參考曲線，並未對超出此域或含 5% 底限之複合滑移假設做實車驗證，這項邊界會誠實貫穿全文並於表二、圖五與第六章明示。
 
 ### 2.2 Option B MF52 輪胎代理模型與含底限摩擦圓（實驗一）
-- **嚴格定義**：純側偏參考曲線取自本機 MATLAB R2026a MathWorks Vehicle Dynamics Blockset 官方內建的 **MF52 `235/45R18` 中型乘用車輪胎** [13]（ $V_x = 27.78\thinspace \mathrm{m/s}$ 、零外傾、胎壓 $262\thinspace \mathrm{kPa}$ 、官方有效側偏角域 $|\alpha| \le 0.3239\thinspace \mathrm{rad} = 18.56^\circ$ ）。
+- **嚴格定義**：純側偏參考曲線取自本機 MATLAB R2026a MathWorks Vehicle Dynamics Blockset 官方內建的 **MF52 `235/45R18` 中型乘用車輪胎** [9]（ $V_x = 27.78\thinspace \mathrm{m/s}$ 、零外傾、胎壓 $262\thinspace \mathrm{kPa}$ 、官方有效側偏角域 $|\alpha| \le 0.3239\thinspace \mathrm{rad} = 18.56^\circ$ ）。
   為避免「把單一載荷擬合出的輪胎參數硬外推到不同軸重」的失真，本研究採 **Option B 精確靜載荷擬合**：針對前單輪靜載荷 $F_{z,fw} = 4{,}367.2\thinspace \mathrm{N}$ 與後單輪靜載荷 $F_{z,rw} = 4{,}216.6\thinspace \mathrm{N}$ 分別擬合四係數簡化 Pacejka 模型 $(B_i, C_i, D_{wi}, E_i)$（單輪擬合 RMSE 分別為 `131.38 N` 與 `128.90 N`，原點側偏剛度相對誤差 < 0.25%；且兩輪合成的軸峰值 $2D_{wi}$ 與摩擦圓上限 $\mu_{\mathrm{nom},i}F_{z,i}$ 誤差嚴格為 `0.0 N`）。
 
   為同時支援「全車濕地失配」與「前後軸分開壓到坑洞／油漬」，定義分軸摩擦倍率 $[\mu_{\mathrm{scale},f}, \mu_{\mathrm{scale},r}]$ 、 $\mu_i = \mu_{\mathrm{scale},i}\mu_{\mathrm{nom},i}$ 、前軸峰值 $D_f = \mu_f F_{z,f}$ 、後軸總抓地圓半徑 $q_r = \mu_r F_{z,r}$ 。Plant 端強制執行物理縱向飽和 $F_{x,r,\mathrm{eff}} = \min(\max(F_{x,r},0), q_r)$ ，並以**含 5% 保護底限之摩擦圓**壓縮後軸可用側向力：
@@ -196,7 +198,7 @@ $$
 | **條件 3：致動器控制餘裕** | $\lvert\delta^{\ast}\rvert \le 35^\circ$ 且 $0 \le F_{x,r}^{\ast} \le \min(8{,}500\thinspace \mathrm{N}, 0.90\thinspace \mu_r F_{z,r})$ | 光維持平衡不能就把方向盤打死或油門踩滿，否則一受干擾就無空間救車 | $\lvert\delta^{\ast}\rvert=6.60^\circ$ ； $F_{x,r}^{\ast}$ 僅佔抓地極限 `27.0%`（**通過**） |
 | **條件 4：輪胎側偏角落於官方有效域** | $\lvert\alpha_f^{\ast}\rvert \le 18.56^\circ$ 且 $\lvert\alpha_r^{\ast}\rvert \le 18.56^\circ$（ $0.3239\thinspace \mathrm{rad}$ ） | 確認目標狀態處於官方 MF52 輪胎驗證範圍內，不拿不可信外推當基準 | $\alpha_f^{\ast}=+2.65^\circ, \alpha_r^{\ast}=+15.62^\circ$（保有 `2.94°` 餘裕； $R=20, 30\thinspace \mathrm{m}$ 亦全合格，**通過**） |
 | **條件 5：開迴路鞍點不穩定與非線性發散實測** | $\max\thinspace\mathrm{Re}(\lambda(A_3)) > 0.5\thinspace \mathrm{s^{-1}}$ 、 $\max\lvert\lambda(A_{d,3})\rvert>1$ ；非線性 Plant 沿主導不穩定特徵向量加 $10^{-4}$ 微擾跑 $0.4\thinspace \mathrm{s}$ ，實測發散與 $e^{\lambda_u T}$ 誤差 < 5% | 雙重確認（線性數學＋非線性實跑）它真的是放手即失控的鞍點，而對照組正常過彎則穩定 | $\lambda_u = +4.264\thinspace \mathrm{s^{-1}}$（離散 `1.089`）；實測發散倍率吻合 $e^{\lambda_u T} \approx 5.5\times$（**通過**） |
-| **條件 6：3D 與 5D 完全能控性** | 連續與離散時間之 3D、5D 能控性矩陣（含致動器縮放）皆滿秩： $\mathrm{rank}(\mathcal{C}_3)=3, \mathrm{rank}(\mathcal{C}_5)=5$ | 雖然開迴路會失控，但靠「方向盤＋後軸推力」兩個輸入，所有姿態與圓軌誤差都推得動、**理論上確定救得回來**；並由條件數（`1.46e4`）掌握縮放需求 | 連續／離散 3D (`3/3`)、5D (`5/5`) 全部滿秩（**通過**） |
+| **條件 6：名義點線性化局部能控性** | 連續與離散時間之 3D、5D 線性化能控性矩陣（含致動器縮放）皆滿秩： $\mathrm{rank}(\mathcal{C}_3)=3, \mathrm{rank}(\mathcal{C}_5)=5$ | 確認名義平衡點之線性化模型具**局部能控性**（小鄰域內雙輸入可鎮定；非線性大擾動的可恢復域仍須由 Exp 5A 實測驗證），並由條件數（`1.46e4`）掌握縮放需求 | 連續／離散 3D (`3/3`)、5D (`5/5`) 全部滿秩（**通過**） |
 | **條件 7：線性化、離散化與求解器精度** | 解析 Jacobian vs. 雙步長有限差分差 $<10^{-7}$ ；5D 幾何區塊誤差 $<10^{-12}$ ；ZOH 離散對照 100 子步 RK4 $<10^{-12}$ ；CW/CCW 鏡像對稱與官方 `fsolve` 交叉一致 | 確認交給後續 LQR / Linear MPC / NMPC 的基準點與 $(A_d, B_d)$ 矩陣沒有公式錯誤或數值偏差 | Jacobian 誤差 `2.035e-8`；`fsolve` 狀態差 `1.06e-12`（**通過**） |
 
 > **一句話串聯這 7 關**：依序確認「**解存不存在（條件 1–2）→ 物理與輪胎合不合理（條件 3–4）→ 是不是真會失控需要控制（條件 5）→ 靠現有輸入救不救得回來（條件 6）→ 算給控制器的數學矩陣準不準（條件 7）**」。七關全過後，才凍結成後續實驗四～八的唯一基準！
@@ -244,22 +246,22 @@ $$
    - **怎麼算**：以自寫結構保持倍增法（SDA）解離散 Riccati 方程（相對殘差 `1.06e-15`，閉迴路最大極點模長 `0.987 < 1`），線上只需做一次矩陣乘法 $u_k = u^{\ast} - K\Delta x_k$ ，輸出超出上限時由 Plant 端直接裁切。
    - **白話定位**：最輕量（`0.0015 ms`/步）的線性基準。**LQR-3D** 只看車身姿態，用來對照證明「缺路徑回授一定會圓心漂移」；**LQR-5D** 則展示「純靠平衡點切線近似、不曉得方向盤與油門有上限」能撐到哪裡。
 
-2. **Tier 1B｜Linear MPC（LTI-MPC：將一般受限 MPC 理論 [7] 拓展至穩態甩尾）**
-   - **怎麼算**：依受限線性 MPC 與離散 Riccati 終端穩定性理論 [7]，沿用平衡點固定線性化矩陣 $(A_{d,5}, B_{d,5})$ 與終端權重 $P_5$ 往未來預測 25 步（0.5 s），同時把方向盤與推力的幅值上限（ $|\delta|\le 35^\circ, F_{x,r}\in[0, 8500]\thinspace \mathrm{N}$ ）和單步速率上限（ $|\Delta\delta|\le 1.8^\circ, |\Delta F_{x,r}|\le 300\thinspace \mathrm{N}$ ）**顯式寫進凸二次規劃（QP）約束**，以自寫 ADMM 熱啟動 [14]＋Mehrotra 預測—校正主對偶內點法 [18]（`solve_qp_base.m`）即時求解。
+2. **Tier 1B｜Linear MPC（LTI-MPC：將一般受限 MPC 理論 [5] 拓展至穩態甩尾）**
+   - **怎麼算**：依受限線性 MPC 與離散 Riccati 終端穩定性理論 [5]，沿用平衡點固定線性化矩陣 $(A_{d,5}, B_{d,5})$ 與終端權重 $P_5$ 往未來預測 25 步（0.5 s），同時把方向盤與推力的幅值上限（ $|\delta|\le 35^\circ, F_{x,r}\in[0, 8500]\thinspace \mathrm{N}$ ）和單步速率上限（ $|\Delta\delta|\le 1.8^\circ, |\Delta F_{x,r}|\le 300\thinspace \mathrm{N}$ ）**顯式寫進凸二次規劃（QP）約束**，以自寫 ADMM 熱啟動 [10]＋Mehrotra 預測—校正主對偶內點法 [11]（`solve_qp_base.m`）即時求解。
    - **白話定位與無約束因果對照**：它和 LQR-5D 腦中用的是同一個線性模型；為因果驗證約束效益，本研究於 `run_exp05_lmpc.m` 額外執行**無約束線性 MPC 消融**（相同 $N_p=25, Q_5, R, P_5$ 但關閉時域約束、僅留 Plant 端事後限幅），實證無約束版 2D 恢復域與 LQR-5D 完全一致（`27/169`, `22.75/144`），證明有約束版之 `+32` 點（`59/169`, `+27.50 deg·rad/s`）增益 100% 源自顯式預測約束。
 
 3. **Tier 2｜NMPC（Adaptive RTI-SQP：沿軌跡非線性預測）**
-   - **怎麼算**：先用離線 Symbolic Math Toolbox 把 5D 非線性動力學與 4-substep 精確變分 RK4 導數編譯成純數值函式（線上完全零符號呼叫）。每一步圍繞上一步平移的熱啟動軌跡執行**自適應即時迭代 SQP（Adaptive RTI-SQP）**[9]（並完整保留求解後端選項以利 §4.7 `quadprog` 真實切換稽核）：
+   - **怎麼算**：先用離線 Symbolic Math Toolbox 把 5D 非線性動力學與 4-substep 精確變分 RK4 導數編譯成純數值函式（線上完全零符號呼叫）。每一步圍繞上一步平移的熱啟動軌跡執行**自適應即時迭代 SQP（Adaptive RTI-SQP）**[6]（並完整保留求解後端選項以利 §4.7 `quadprog` 真實切換稽核）：
      - 小中誤差（縮放誤差 $< 0.5$ ）：只做 **1 次沿軌跡線性化＋單次 QP**（數學上嚴格等價於軌跡型 **LTV-MPC**）；
      - 大擾動（縮放誤差 $\ge 2.0$ ）：自動擴展至最多 **4 輪 Levenberg-Marquardt 阻尼 Gauss-Newton SQP**（搭配 Jacobi 等距條件數保護與精確非線性回溯線搜尋）。
    - **白話定位**：不像 Linear MPC 只死記平衡點附近的直線斜率，NMPC 真正懂「輪胎大側滑後力道會飽和、油門踩太重會擠掉側向抓地力」，並透過分離的求解遙測如實記錄嚴格收斂步、達最大迭代但可行步、SQP 重試步與無解／備援步。
 
 4. **Tier 3｜RL-DR-Hist（歷史觀測堆疊＋域隨機化 PPO，完整 2×2 消融）**
-   - **怎麼設計（直接吸收前導縮尺車 RL 踩坑經驗）**：我們在前導 MuSHR 縮尺車實驗發現，無界高斯動作會導致 `99.9%` 油門死頂飽和、輸入世界座標會讓策略無法換半徑。因此本研究 PPO [15] 強制導入五項結構設計，並修復了逾時截斷（time-limit truncation）時 `next_obs_pre_reset` 與重設緩衝區共用張量導致覆寫的缺陷（附 `tests/test_ppo_truncation_bootstrap.py` 5/5 自動化回歸測試）：
+   - **怎麼設計（直接吸收前導縮尺車 RL 踩坑經驗）**：我們在前導 MuSHR 縮尺車實驗發現，無界高斯動作會導致 `99.9%` 油門死頂飽和、輸入世界座標會讓策略無法換半徑。因此本研究 PPO [12] 強制導入五項結構設計，並修復了逾時截斷（time-limit truncation）時 `next_obs_pre_reset` 與重設緩衝區共用張量導致覆寫的缺陷（附 `tests/test_ppo_truncation_bootstrap.py` 5/5 自動化回歸測試）：
      1. **旋轉不變 9D 觀測＋ $K_{\mathrm{hist}}=6$ 歷史堆疊（54D）**：每幀只輸入正規化平衡點誤差與上一步動作（完全不給世界座標），把過去 `0.12 s`（6 步）狀態與動作序列疊起來，提供足夠的短時域動力學上下文以補償未知抓地力變化（不宣稱顯式摩擦係數辨識）。
      2. **有界平滑增量動作**：2 層 128 維 `tanh` MLP 輸出 $a_t\in[-1,1]^2$ ，直接對應到每步合法的速率與幅值增量內，物理上杜絕爆表。
      3. **姿態與貼圓門控三層正值獎勵**：結合寬域救車、中域貼圓與極細鎖點三層嚴格正值 Laplace-Gaussian 核函數（避免提早撞牆止損或逃回正常抓地分支），並明確加上二階平滑懲罰 $p_{\mathrm{smooth}} = 0.015\lVert a_t\rVert^2 + 0.030\lVert a_t-a_{t-1}\rVert^2$ 。
-     4. **非對稱特權 Critic 與全場景域隨機化**：在 RTX 5090 開啟 4,096 並行環境訓練（每種子 `19.66M` 步、3 種子、約 `240–262 s/seed`），訓練時 Critic 參考一般非對稱方法概念 [16] 接收特權 $[\mu_f, \mu_r]$ ，而部署用的 Actor 全程盲測，並參考域隨機化概念 [17] 歷經常數摩擦 $\mu\in[0.65, 1.20]$ 、中途斑塊、分軸失抓、寬域初值與脈衝隨機化（兩者在本任務的實際效果由下述 2×2 消融獨立驗證）。
+     4. **訓練期特權 Critic 與全場景域隨機化**：在 RTX 5090 開啟 4,096 並行環境訓練（每種子 `19.66M` 步、3 種子、約 `240–262 s/seed`），訓練時 Critic 額外接收真實 $[\mu_f, \mu_r]$ 作為特權狀態，部署用的 Actor 則全程盲測，並歷經常數摩擦 $\mu\in[0.65, 1.20]$ 、中途斑塊、分軸失抓、寬域初值與脈衝隨機化（域隨機化與歷史窗在本任務的實際效果由下述 2×2 消融直接驗證）。
      5. **嚴格互斥驗證選模、完整 2×2 消融與純 JSON 乾淨重現**：訓練期早停與跨種子選模**全程僅在 161 點離網格獨立驗證集**（12×12 錯位網格中心與互斥摩擦／脈衝／坑洞參數，與 Exp 4A–6C 及 Exp 8 零重疊）進行；所有 Exp 4A–8 數據皆為單盲評測。補齊完整 **2×2 因子消融**：`RL-Base`（固定 $\mu, K=1$ ）、`RL-Hist`（固定 $\mu, K=6$ ）、`RL-DR`（隨機 $\mu, K=1$ ）、`RL-DR-Hist`（隨機 $\mu, K=6$ ）。匯出已納入 Git 追蹤的 `_policy.json`（含權重與 50 步 `f64`/`f32` 參考對齊向量），MATLAB/Simulink 端直接讀取 JSON 即可於乾淨 clone 零額外檔案重現全套評測與 `65/65` 單元測試。
 
 ---
@@ -326,7 +328,7 @@ $$
 ### 5.3 Exp 6A–6C：未知路面摩擦失配與前後分軸失抓強健性
 - **工況物理邊界說明**：Exp 6A 的 $\mu_{\mathrm{scale}}\in\lbrace 0.70, 0.85, 0.95, 1.00, 1.05, 1.15\rbrace$ 皆為相對於名義乾地摩擦（ $\mu_{\mathrm{nom},r}=1.0908$ ）的倍率——在 $\mu_{\mathrm{scale}}=0.70$ 時實際後軸摩擦僅 $\mu_r = 0.764$ ，其物理極限向心加速度 $\mu_r g = 7.49\thinspace \mathrm{m/s}^2$ 已低於名義值 $a_c = 9.00\thinspace \mathrm{m/s}^2$ ；即便在 $\mu_{\mathrm{scale}}=0.85$（ $\mu_r=0.927$ ）下，欲維持原速 $V^{\ast}=15.0\thinspace \mathrm{m/s}$ 與原半徑 $R^{\ast}=25\thinspace \mathrm{m}$ 需 $a_c/(\mu_r g) = 0.990 > 0.900$ ，亦嚴格超出反打平衡存在視窗。因此**在固定 $R^{\ast}=25\thinspace \mathrm{m}$ 下，物理可行的穩態甩尾車速必然隨 $\sqrt{\mu_{\mathrm{scale}}}$ 縮放（ $V_{\mathrm{phys}}(\mu)\approx V^{\ast}\sqrt{\mu_{\mathrm{scale}}}$ ）**。此外，Exp 6C 屬 3-DOF 單軌模型之純分軸摩擦階躍降損（不含垂向輪胎衝擊、懸吊壓縮或左右載重轉移）。
 - **關鍵結論與物理拆解**（見圖六）：
-  1. **$\mu = 0.85$ 與 $\mu = 1.15$（路徑–姿態恢復帶 vs. 物理車速自適應）**：三組模型式控制器於 $\mu=0.85$ 均外漂 `1.50–1.80 m`、於 $\mu=1.15$ 內偏 `1.27–1.32 m`；而在嚴格終點判準下，NMPC 連 $\mu=0.95$ 亦因終點 $e_r=+0.539\thinspace \mathrm{m}$ 超出 `0.50 m` 而判未恢復（僅 `2/6` 恢復）。反觀 **`RL-DR-Hist` 於 Exp 6A 達成 `5/6` 嚴格恢復（`0.85, 0.95, 1.00, 1.05, 1.15`）**：於 $\mu=0.85$ 達成 `e_r = 0.329 m`（同時自動降速至均速 `13.71 m/s` $\approx 15\sqrt{0.85}$，故 $V$ RMSE `1.30 m/s`）、於 $\mu=1.15$ 達成 `e_r = 0.074 m`（自動提速至均速 `16.16 m/s` $\approx 15\sqrt{1.15}$，故 $V$ RMSE `1.16 m/s`）。表二將 $e_r$ 與 $V$ RMSE 並列呈現，清楚說明此為「貼圓與姿態恢復伴隨物理必要之車速自適應」，而非維持不具物理可行性的原名義車速。
+  1. **$\mu = 0.85$ 與 $\mu = 1.15$（路徑–姿態恢復帶 vs. 物理車速自適應）**：三組模型式控制器於 $\mu=0.85$ 均外漂 `1.50–1.80 m`、於 $\mu=1.15$ 內偏 `1.27–1.32 m`；而在嚴格終點判準下，NMPC 連 $\mu=0.95$ 亦因終點 $e_r=+0.539\thinspace \mathrm{m}$ 超出 `0.50 m` 而判未恢復（僅 `2/6` 恢復）。反觀 **`RL-DR-Hist`（驗證選中代表種子；3 種子為 `4, 5, 4 / 6`）於 Exp 6A 達成 `5/6` 嚴格恢復（`0.85, 0.95, 1.00, 1.05, 1.15`）**：於 $\mu=0.85$ 達成 `e_r = 0.329 m`（同時自動降速至均速 `13.71 m/s` $\approx 15\sqrt{0.85}$，故 $V$ RMSE `1.30 m/s`）、於 $\mu=1.15$ 達成 `e_r = 0.074 m`（自動提速至均速 `16.16 m/s` $\approx 15\sqrt{1.15}$，故 $V$ RMSE `1.16 m/s`）。表二將 $e_r$ 與 $V$ RMSE 並列呈現，清楚說明此為「貼圓與姿態恢復伴隨物理必要之車速自適應」，而非維持不具物理可行性的原名義車速。
   2. **$\mu = 0.70$（嚴重濕滑）為什麼 NMPC 先出局？**：
      - 500 Hz 子步邊界監控於 $t = 3.190\thinspace \mathrm{s}$ 即時攔截 NMPC 越界（`e_r = +6.001 m > 6.0 m`，較 50 Hz 採樣提早 `10 ms`；當下 $\beta=-18.87^\circ, \delta=-12.67^\circ$ 並未打轉）。
      - **背後機理**：因標準 2-input 模型不含負煞車力（ $F_{x,r} \ge 0$ ），降速只能靠收光油門加上大側滑橫滑阻力。`RL-DR-Hist` 全程收油（`0.00 kN`），於 $t=3.18\thinspace \mathrm{s}$ 將車速壓低至 `11.37 m/s`、險守 `5.969 m` 外牆後穩態降速至 `12.61 m/s`（ $\approx 15\sqrt{0.70}$ ）並拉回 `e_r = 1.050 m`（ $V$ RMSE `2.47 m/s`）；而 NMPC 套用乾地 $\mu=1.0$ 模型過早補油（`1.70 kN`），車速仍達 `12.12 m/s` 而外推出界。
@@ -337,9 +339,9 @@ $$
 
 ### 5.4 Exp 7：完整 2×2 RL 消融、控制平順度與計算速度
 - **完整 2×2 因子消融（因果拆解歷史窗 vs. 域隨機化）**：在修復 PPO 逾時截斷覆寫缺陷並採 Protocol v1.4 與 161 點零重疊獨立驗證集選模後，完整 2×2 消融（表三）首次因果釐清兩個元件的獨立效應與交互作用：
-  1. **純歷史窗效應（`RL-Hist` vs. `RL-Base`，皆無 DR）**：`RL-Base`（ $K=1$ ）存在 1/3 種子崩潰（3 種子單盲 5A 為 `47.3 ± 33.5%`、Exp 6B 失敗）；單獨加入 6 步歷史窗（`RL-Hist`）即徹底消除種子崩潰，將 3 種子單盲 5A 推至 **`75.3 ± 1.7%`**（末輪未選模 `76.1 ± 0.7%`）並將標稱 Exp 4A 誤差壓至 **`0.042 m`**，證明短時域歷史本身就能提供隱含狀態變化率與致動器延遲上下文來大幅穩定 PPO 訓練。然而，未經域隨機化的 `RL-Hist` 在未知 $\mu=0.85$（`0.806 m`）與 $\mu=1.15$（`1.101 m`）均無法收斂（6A 僅 `3/6`），且 5A 域內恢復點僅 `44` 點。
+  1. **純歷史窗效應（`RL-Hist` vs. `RL-Base`，皆無 DR）**：`RL-Base`（ $K=1$ ）存在 1/3 種子崩潰（3 種子單盲 5A 為 `47.3 ± 33.5%`、Exp 6B 失敗）；單獨加入 6 步歷史窗（`RL-Hist`）後，本次 3 個種子的表現較穩定（3/3 均未崩潰），將 3 種子單盲 5A 推至 **`75.3 ± 1.7%`**（末輪未選模 `76.1 ± 0.7%`）並將標稱 Exp 4A 誤差壓至 **`0.042 m`**，顯示短時域歷史本身就能提供隱含狀態變化率與致動器延遲上下文來穩定 PPO 訓練。然而，未經域隨機化的 `RL-Hist` 在未知 $\mu=0.85$（`0.806 m`）與 $\mu=1.15$（`1.101 m`）均無法收斂（6A 僅 `3/6`），且 5A 域內恢復點僅 `44` 點。
   2. **純域隨機化無歷史效應（`RL-DR`， $K=1$ ）**：在隨機摩擦 $\mu\in[0.65, 1.20]$ 下缺乏歷史觀測形成部分可觀測 POMDP，無記憶策略被迫保守對沖，導致標稱 Exp 4A 穩態偏圓達 `0.660–0.739 m > 0.50 m`，於嚴格終點整定下 3 種子單盲 5A 僅 **`0.6 ± 0.8%`**（驗證選中種子 `3/169`，Exp 5B `0/2`、6B 失敗、6C `0/2`）。
-  3. **歷史窗 × 域隨機化交互綜效（`RL-DR-Hist`，DR + $K=6$）**：唯有兩者兼備才能同時保有低變異名義 2D 恢復域（3 種子單盲 **`75.7 ± 1.7%`**，末輪未選模亦為 `75.7 ± 1.7%`，選中種子 `127/169` 且**域內恢復點達 `74` 點，比 `RL-Hist` 多 `+30` 點**）、全種子通過 Exp 5B / 6B / 6C，並將常數 $\mu$ 恢復數推升至 **`5/6`**（涵蓋 `0.85` 與 `1.15`）。
+  3. **歷史窗 × 域隨機化交互綜效（`RL-DR-Hist`，DR + $K=6$）**：唯有兩者兼備才能同時保有低變異名義 2D 恢復域（3 種子單盲 **`75.7 ± 1.7%`**，末輪未選模亦為 `75.7 ± 1.7%`，選中種子 `127/169` 且**域內恢復點達 `74` 點，比 `RL-Hist` 多 `+30` 點**）、全種子通過 Exp 5B / 6B / 6C，並於驗證選中代表種子將常數 $\mu$ 恢復數推升至 **`5/6`**（3 種子為 `4, 5, 4 / 6`；涵蓋 `0.85` 與 `1.15`）。
 
 #### 表三｜Tier 3 PPO 完整 2×2 消融實驗（RTX 5090，4,096 環境、`19.66M` 步／種子、3 種子；161 點獨立驗證選模；Protocol v1.4）
 
@@ -353,12 +355,12 @@ $$
 | 驗證選中種子 MATLAB 5A（域內點 / 面積） | `118/169` (`31` / `106.0`) | `124/169` (`44` / `111.0`) | `3/169` (`0` / `2.5`) | **`127/169` (`74` / `113.5`)** |
 | Exp 4A Max $e_r$ [m] / $e_\beta$ [°] | `0.122 / 0.16` | **`0.042`** / `0.05` | `0.739 / 0.40` | `0.135` / **`0.04`** |
 | Exp 5B 脈衝恢復數 | `2/2` | `2/2` | `0/2` | **`2/2`** |
-| Exp 6A 恢復數 / $\mu=0.85$ $e_r$ ($V$ RMSE) | `2/6` / `1.36 (0.96)` | `3/6` / `0.81 (1.12)` | `2/6` / `1.79 (0.77)` | **`5/6` / `0.33 (1.30)`** |
+| Exp 6A 恢復數（選中種子）/ $\mu=0.85$ $e_r$ ($V$ RMSE) | `2/6` / `1.36 (0.96)` | `3/6` / `0.81 (1.12)` | `2/6` / `1.79 (0.77)` | **`5/6`**（3 種子 `4,5,4`）/ **`0.33 (1.30)`** |
 | Exp 6B 斑塊 / 6C 失抓 | 失敗 / `2/2` | 通過 / `2/2` | 失敗 / `0/2` | **通過 / `2/2`** |
 | 平均 $\delta$ / $F_{x,r}$ 飽和率（17 案）[%] | `0.04 / 1.69` | `0.05 / 2.17` | `1.23 / 7.00` | **`0.04` / `2.85`** |
 | PyTorch↔MATLAB `f64` 差： $\delta$ [rad] / $F_{x,r}$ [N] | `5.6e-17 / 1.8e-12` | `5.6e-17 / 9.1e-13` | `2.8e-17 / 9.1e-13` | **`2.8e-17 / 9.1e-13`** |
 | PyTorch↔MATLAB `f32` 差： $\delta$ [rad] / $F_{x,r}$ [N] | `7.5e-09 / 3.7e-05` | `5.1e-09 / 5.6e-05` | `4.6e-09 / 4.5e-05` | **`5.4e-09 / 3.3e-05`** |
-| Simulink 8D 閉迴路對齊誤差 | — | — | — | **`1.44e-15`** |
+| Simulink 重播相同命令之 8D 軌跡誤差 | — | — | — | **`1.44e-15`** |
 | 桌面 CPU 耗時（17 案 / 186 案 Mean）[ms] | `0.0065 / 0.0061` | `0.0070 / 0.0070` | `0.0064 / 0.0063` | `0.0070 / 0.0071` |
 
 - **控制平順度關鍵發現（含初始指令 $u_0 \to u_1$ ，表二第 7 類）**：
@@ -388,7 +390,7 @@ $$
 - **為什麼重跑並加嚴稽核**：早期版本 `nmpc_controller.m` 曾誤將呼叫端傳入之 `qp_opts.solver_backend='mathworks_toolbox'` 覆寫回 `'base_matlab'`，且 `skip_lmpc_roa=true` 曾硬寫預設值。本版已全面修復兩項缺陷：保留呼叫端指定後端、於 `run_exp09_toolbox_audit.m` 執行期斷言驗證實際後端名稱（`base_matlab` vs. `mathworks_toolbox`）、並以 `roa_recomputed` 旗標誠實記錄是否重算 169 點網格（表五）。
 - **查帳結論（精確分層）**：
   1. **平衡點（`fsolve`）、LQR（`dlqr`）與 Linear MPC（`quadprog`）**：平衡點差 `1.06e-12`；LQR 與 Linear MPC 分別達 `4.48e-13 m` 與 `2.04e-5 m`（`0.02 mm`）Exp 4 軌跡一致，且皆完成真實 169 點恢復域重算並取得**零點位差異**（`27 vs 27`、`59 vs 59`，`roa_recomputed: true`），自寫版分別快 `1.9×`、`19.1×` 與 **`140×`**。
-  2. **NMPC 內層 QP 真實替換官方 `quadprog`**：於執行期確認後端分別為 `base_matlab` 與 `mathworks_toolbox` 後，Exp 4 全部 6 案例兩者皆 100% 嚴格恢復，但因兩者內點精度與主動集路徑在非凸 SQP 回溯線搜尋中放大微差，產生非零差異：**最大穩態 $e_r$ RMSE 差 `0.00174 m`（1.74 mm）、最大軌跡 $e_r$ 差 `0.00819 m`（8.19 mm）、暫態最大輸入差 `5.089°` / `678.7 N`**；計算速度上，自寫 `solve_qp_base`（`1.611 ms` Mean, P95 `2.538 ms`）比內嵌官方 `quadprog`（`7.171 ms` Mean, P95 `8.874 ms`）快 **`4.45×`**。
+  2. **NMPC 內層 QP 真實替換官方 `quadprog`**：於執行期確認後端分別為 `base_matlab` 與 `mathworks_toolbox` 後，因兩者內點精度與主動集路徑在非凸 SQP 回溯線搜尋中放大微差，Exp 4 產生非零差異：**最大徑向軌跡差 `8.19 mm`（`0.00819 m`）、最大穩態 $e_r$ RMSE 差 `1.74 mm`（`0.00174 m`）、暫態最大輸入差 `5.089°` / `678.7 N`**；計算速度上，自寫 `solve_qp_base`（`1.611 ms` Mean, P95 `2.538 ms`）比內嵌官方 `quadprog`（`7.171 ms` Mean, P95 `8.874 ms`）快 **`4.45×`**（註：現行 `solve_qp_base.m` 與 `run_exp09_toolbox_audit.m` 亦已補齊 `quadprog` 達迭代上限時之約束檢查與逐案恢復紀錄）。
   3. **整題 NMPC 對照官方 `nlmpc`（`fmincon`, `MaxIter=40`）**：在公平縮放 `MV.ScaleFactor=[0.6, 8500]` 與精確解析 Jacobian 下，官方 `nlmpc` 於 Exp 4B `+3 m` 在嚴格終點判準下至 `T_rec = 8.02 s` 才整定（自寫 `2.70 s`；穩態 $e_r$ `0.2459` vs. `0.0226 m`；`226.15` vs. `1.83 ms/step`，自寫快 `123.6×`），9 點單步中位數代價差 `4.11%`；但在 **Exp 4A 反例 `4A_p3deg_p05m`** 中，自寫 RTI-SQP 於 `0.44 s` 恢復，官方 `nlmpc` 則觸發 500 Hz 越界紅線（`max |e_r| = 6.006 m`、`987.68 ms/step`）。
 
 #### 表五｜自寫 Base MATLAB 求解器 vs. 官方 MathWorks Toolbox 真實後端交叉審計結果
@@ -398,7 +400,7 @@ $$
 | **平衡點** | 阻尼牛頓＋Symbolic | `fsolve` | $\lVert\Delta x^{\ast}\rVert_\infty=1.06\times 10^{-12}$ | — | — | **`10.84`** vs `20.76 ms`（快 `1.9×`） |
 | **LQR-5D** | SDA DARE | `dlqr` | $\mathrm{rel}\lvert\Delta K\rvert = 8.33\times 10^{-14}$ | `4.48e-13 m` | **`27 vs 27`（0 差）** | DARE: **`0.120`** vs `2.287 ms`（快 `19.1×`） |
 | **Linear MPC** | ADMM+IPM QP | `quadprog`（快取設定） | $\lvert\Delta\delta\rvert = 1.97\times 10^{-5\circ}$ | **`2.04e-5 m`** | **`59 vs 59`（0 差，已重算）** | **`0.0405`** vs `5.668 ms`（快 **`140×`**） |
-| **NMPC（內層 QP）** | RTI-SQP＋`solve_qp_base`（`base_matlab`） | RTI-SQP＋官方 `quadprog`（`mathworks_toolbox`） | 暫態 $\lvert\Delta\delta\rvert = 5.089^\circ$<br>$\lvert\Delta F_x\rvert = 678.7\thinspace \mathrm{N}$ | **6/6 皆恢復**<br>RMSE 差 **`0.00174 m`**<br>軌跡差 **`0.00819 m`** | —（內層實測對照） | **`1.611`** vs `7.171 ms`（快 **`4.45×`**）<br>P95: `2.538` vs `8.874 ms` |
+| **NMPC（內層 QP）** | RTI-SQP＋`solve_qp_base`（`base_matlab`） | RTI-SQP＋官方 `quadprog`（`mathworks_toolbox`） | 暫態 $\lvert\Delta\delta\rvert = 5.089^\circ$<br>$\lvert\Delta F_x\rvert = 678.7\thinspace \mathrm{N}$ | **最大軌跡差 `8.19 mm`**<br>RMSE 差 `1.74 mm` | —（內層實測對照） | **`1.611`** vs `7.171 ms`（快 **`4.45×`**）<br>P95: `2.538` vs `8.874 ms` |
 | **NMPC（整題）** | Adaptive RTI-SQP | `nlmpc` (`fmincon`, `MaxIter=40`, 含縮放與解析 Jacobian) | 9 點單步中位數代價差 `4.11%` | **4B 皆恢復**（`2.70` vs `8.02 s`；`0.023` vs `0.246 m`）<br>**4A 反例**：自寫恢復、`nlmpc` **越界失敗（max $\lvert e_r\rvert = 6.006\thinspace \mathrm{m}$ ）** | 未跑 169 點（單步過慢） | 4B: **`1.83`** vs `226.15 ms`（快 `123.6×`）<br>4A: **`1.54`** vs `987.68 ms`<br>合併平均快 **`158.8×`** |
 
 ---
@@ -409,7 +411,7 @@ $$
 實驗證明**沒有單一控制器通吃所有指標**，而是各自有明確的適用定位：
 
 - **選 NMPC（Adaptive RTI-SQP）**：當路面摩擦條件已知（或外掛線上估測器）、運算平台能負擔數毫秒級最佳化並處理最壞步尖峰（桌面 186 案 Max `21.14 ms` 尚無硬即時保證），且首要目標是**最大名義 2D 恢復域（`86.4%`；域內 `87` 點）、毫米級貼線精度（`4.8 mm`）與最速脈衝救回（`1.74 s`）**時最優。實車落地時務必在代價函數加上顯式輸入變化率權重 $R_{\dot u}$ 來消除暫態修盤震盪。
-- **選 RL-DR-Hist**：當需面對**未知路面摩擦變化**（常數 $\mu$ 達 `5/6` 恢復，涵蓋 $\mu=0.85$ `0.329 m` 與 $\mu=1.15$ `0.074 m` 並於 $\mu=0.70$ 存活壓至 `1.050 m`）、要求**全場最柔和轉向與油門操控**（4B `1.73°/s`、5B-B1 `12.32°/s`、轉向飽和僅 `0.04%`）與極低桌面推論耗時（`0.0070 ms`，無超時；惟實際嵌入式 ECU 延遲須另於目標硬體實測），且應用可接受約 `0.14–0.28 m` 穩態路徑餘裕與高速大圓暫態整定較慢（ $R=30\thinspace \mathrm{m}$ `8/10` 嚴格整定、`10/10` 存活）時，綜合強健性最具優勢。
+- **選 RL-DR-Hist**：當需面對**未知路面摩擦變化**（驗證選中代表種子常數 $\mu$ 達 `5/6` 恢復，3 種子為 `4, 5, 4 / 6`；涵蓋 $\mu=0.85$ `0.329 m` 與 $\mu=1.15$ `0.074 m` 並於 $\mu=0.70$ 存活壓至 `1.050 m`）、要求**全場最柔和轉向與油門操控**（4B `1.73°/s`、5B-B1 `12.32°/s`、轉向飽和僅 `0.04%`）與極低桌面推論耗時（`0.0070 ms`，無超時；惟實際嵌入式 ECU 延遲須另於目標硬體實測），且應用可接受約 `0.14–0.28 m` 穩態路徑餘裕與高速大圓暫態整定較慢（ $R=30\thinspace \mathrm{m}$ `8/10` 嚴格整定、`10/10` 存活）時，綜合強健性最具優勢。
 - **選 Linear MPC（LTI-MPC）**：當專案無法維護線上非線性導數或 GPU 訓練管線時，仍是一個輕量（17 案 `0.087 ms` / 186 案 `0.339 ms`）、名義工況次公分精度（`4.7 mm`）且跨半徑滿分通關（`20/20`）的務實中階方案，只是名義恢復域（`34.9%`）低於 NMPC 與 RL 一半以上。
 
 ### 6.2 誠實的模型邊界與未來延伸
@@ -431,27 +433,21 @@ $$
 
 本研究圍繞「先建立可追溯的物理與數學可行依據，再於單一真值考場公平比較跨典範控制器」的原則，針對 D-segment 中型後驅房車在 Pacejka MF52 輪胎與 5D 旋轉不變極座標下的自主穩態甩尾控制，於嚴格 **Protocol v1.4 / Schema v1.1**（500 Hz 子步邊界監控、嚴格終點 1.5 s 恢復帶、含 $u_0$ 平順度）下完成了從輪胎擬合（Exp 1）、開迴路動力驗證（Exp 2）、平衡點存在視窗與 7 項前置／3D 雙曲鞍點檢查（Exp 3），到 LQR-5D、LTI Linear MPC（含無約束因果消融）、Adaptive RTI-SQP NMPC 與 2×2 消融 PPO（`RL-Base / RL-Hist / RL-DR / RL-DR-Hist`）的全套對比（Exp 4–8）及官方 MathWorks Toolbox 真實後端審計（§4.7）。
 
-核心結論清楚勾勒出模型最佳化與學習控制在操駕極限上的互補邊界：名義條件下的 2D 有限時間恢復域依 `16.0% → 34.9%（全 +32 點源自顯式約束）→ 75.1% → 86.4%` 攀升，由 NMPC 稱冠並獲毫米級追蹤精度；但當路面摩擦未知且劇烈偏離時，固定乾地模型 NMPC 在 $\mu=0.70$ 於 `3.19 s` 推出外牆，反觀結合域隨機化與 6 步歷史窗的 `RL-DR-Hist` 透過物理車速自適應達成 **5/6 常數 $\mu$ 恢復**（含 $\mu=0.85$ `0.329 m` 與 $\mu=1.15$ `0.074 m`）並於 $\mu=0.70$ 壓低至 `1.050 m` 續航，同時在 4B 與 5B-B1 拿下全場最柔和之轉向／推力平順度與 `0.0070 ms` 桌面推論速度。
+核心結論清楚勾勒出模型最佳化與學習控制在操駕極限上的互補邊界：名義條件下的 2D 有限時間恢復域依 `16.0% → 34.9%（全 +32 點源自顯式約束）→ 75.1% → 86.4%` 攀升，由 NMPC 稱冠並獲毫米級追蹤精度；但當路面摩擦未知且劇烈偏離時，固定乾地模型 NMPC 在 $\mu=0.70$ 於 `3.19 s` 推出外牆，反觀結合域隨機化與 6 步歷史窗的 `RL-DR-Hist` 透過物理車速自適應於驗證選中代表種子達成 **5/6 常數 $\mu$ 恢復**（3 種子為 `4, 5, 4 / 6`；含 $\mu=0.85$ `0.329 m` 與 $\mu=1.15$ `0.074 m`）並於 $\mu=0.70$ 壓低至 `1.050 m` 續航，同時在 4B 與 5B-B1 拿下全場最柔和之轉向／推力平順度與 `0.0070 ms` 桌面推論速度。所有結論均以 3-DOF 單軌定圓模擬為前提，且部分大擾動軌跡使用了超出官方輪胎純側偏參考角域（ $|\alpha|>18.56^\circ$ ）之解析延伸模型，後續實車遷移須配合四輪載重轉移模型與實測驗證。
 
 ---
 
-## 參考文獻（18 篇全數實查 DOI 與引用範疇界定，詳見 [05_Verified_References](05_Verified_References.md)）
+## 參考文獻（12 篇精簡核心實查 DOI 與引用範疇界定，詳見 [05_Verified_References](05_Verified_References.md)）
 
-1. E. Bakker, L. Nyborg, and H. B. Pacejka, "Tyre modelling for use in vehicle dynamics studies," *SAE Technical Paper Series*, no. 870421, 1987. DOI: `10.4271/870421`
-2. H. B. Pacejka, *Tire and Vehicle Dynamics*, 3rd ed. Oxford, U.K.: Butterworth-Heinemann, 2012. ISBN: `978-0-08-097016-5`
-3. R. Y. Hindiyeh and J. C. Gerdes, "Equilibrium analysis of drifting vehicles for control design," in *Proc. ASME Dynamic Systems and Control Conference (DSCC)*, 2009, pp. 181–188. DOI: `10.1115/DSCC2009-2626`
-4. R. Y. Hindiyeh and J. C. Gerdes, "A controller framework for autonomous drifting: Design, stability, and experimental validation," *ASME J. Dyn. Syst., Meas., Control*, vol. 136, no. 5, p. 051015, 2014. DOI: `10.1115/1.4027471`
-5. E. Velenis, D. Katzourakis, E. Frazzoli, P. Tsiotras, and R. Happee, "Steady-state drifting stabilization of RWD vehicles," *Control Engineering Practice*, vol. 19, no. 11, pp. 1363–1376, 2011. DOI: `10.1016/j.conengprac.2011.07.010`
-6. J. Y. M. Goh, T. Goel, and J. C. Gerdes, "Toward automated vehicle control beyond the stability limits: Drifting along a general path," *ASME J. Dyn. Syst., Meas., Control*, vol. 142, no. 2, p. 021004, 2020. DOI: `10.1115/1.4045320`
-7. J. B. Rawlings, D. Q. Mayne, and M. M. Diehl, *Model Predictive Control: Theory, Computation, and Design*, 2nd ed. Madison, WI, USA: Nob Hill Publishing, 2017. ISBN: `978-0-9759377-3-0`
-8. E. Jelavić, J. J. Gonzales, and F. Borrelli, "Autonomous drift parking using a switched control strategy with onboard sensors," *IFAC-PapersOnLine*, vol. 50, no. 1, pp. 3714–3719, 2017. DOI: `10.1016/j.ifacol.2017.08.568`
-9. M. Diehl, H. G. Bock, and J. P. Schlöder, "A real-time iteration scheme for nonlinear optimization in optimal feedback control," *SIAM J. Control Optim.*, vol. 43, no. 5, pp. 1714–1736, 2005. DOI: `10.1137/S0363012902400713`
-10. M. Cutler and J. P. How, "Autonomous drifting using simulation-aided reinforcement learning," in *Proc. IEEE ICRA*, 2016, pp. 5442–5448. DOI: `10.1109/ICRA.2016.7487756`
-11. P. Cai, X. Mei, L. Tai, Y. Sun, and M. Liu, "High-speed autonomous drifting with deep reinforcement learning," *IEEE Robotics and Automation Letters*, vol. 5, no. 2, pp. 1247–1254, 2020. DOI: `10.1109/LRA.2020.2967299`
-12. M. Acosta and S. Kanarachos, "Teaching a vehicle to autonomously drift: A data-based approach using neural networks," *Knowledge-Based Systems*, vol. 153, pp. 12–28, 2018. DOI: `10.1016/j.knosys.2018.04.015`
-13. The MathWorks, Inc., "Vehicle Dynamics Blockset — Built-In Tire Models (MF52 235/45R18 Mid-Size Passenger Car), MATLAB R2026a," 2026. https://www.mathworks.com/help/vdynblks/ug/tiremodel.builtin.html
-14. S. Boyd, N. Parikh, E. Chu, B. Peleato, and J. Eckstein, "Distributed optimization and statistical learning via the alternating direction method of multipliers," *Foundations and Trends in Machine Learning*, vol. 3, no. 1, pp. 1–122, 2011. DOI: `10.1561/2200000016`
-15. J. Schulman, F. Wolski, P. Dhariwal, A. Radford, and O. Klimov, "Proximal policy optimization algorithms," *arXiv preprint arXiv:1707.06347*, 2017. https://arxiv.org/abs/1707.06347
-16. L. Pinto, M. Andrychowicz, P. Welinder, W. Zaremba, and P. Abbeel, "Asymmetric actor critic for image-based robot learning," in *Proc. Robotics: Science and Systems (RSS)*, 2018. DOI: `10.15607/RSS.2018.XIV.008`
-17. J. Tobin, R. Fong, A. Ray, J. Schneider, W. Zaremba, and P. Abbeel, "Domain randomization for transferring deep neural networks from simulation to the real world," in *Proc. IEEE/RSJ IROS*, 2017, pp. 23–30. DOI: `10.1109/IROS.2017.8202133`
-18. S. Mehrotra, "On the implementation of a primal-dual interior point method," *SIAM Journal on Optimization*, vol. 2, no. 4, pp. 575–601, 1992. DOI: `10.1137/0802028`
+1. H. B. Pacejka, *Tire and Vehicle Dynamics*, 3rd ed. Oxford, U.K.: Butterworth-Heinemann, 2012. ISBN: `978-0-08-097016-5`
+2. R. Y. Hindiyeh and J. C. Gerdes, "Equilibrium analysis of drifting vehicles for control design," in *Proc. ASME Dynamic Systems and Control Conference (DSCC)*, 2009, pp. 181–188. DOI: `10.1115/DSCC2009-2626`
+3. R. Y. Hindiyeh and J. C. Gerdes, "A controller framework for autonomous drifting: Design, stability, and experimental validation," *ASME J. Dyn. Syst., Meas., Control*, vol. 136, no. 5, p. 051015, 2014. DOI: `10.1115/1.4027471`
+4. E. Velenis, D. Katzourakis, E. Frazzoli, P. Tsiotras, and R. Happee, "Steady-state drifting stabilization of RWD vehicles," *Control Engineering Practice*, vol. 19, no. 11, pp. 1363–1376, 2011. DOI: `10.1016/j.conengprac.2011.07.010`
+5. J. B. Rawlings, D. Q. Mayne, and M. M. Diehl, *Model Predictive Control: Theory, Computation, and Design*, 2nd ed. Madison, WI, USA: Nob Hill Publishing, 2017. ISBN: `978-0-9759377-3-0`
+6. M. Diehl, H. G. Bock, and J. P. Schlöder, "A real-time iteration scheme for nonlinear optimization in optimal feedback control," *SIAM J. Control Optim.*, vol. 43, no. 5, pp. 1714–1736, 2005. DOI: `10.1137/S0363012902400713`
+7. M. Cutler and J. P. How, "Autonomous drifting using simulation-aided reinforcement learning," in *Proc. IEEE ICRA*, 2016, pp. 5442–5448. DOI: `10.1109/ICRA.2016.7487756`
+8. P. Cai, X. Mei, L. Tai, Y. Sun, and M. Liu, "High-speed autonomous drifting with deep reinforcement learning," *IEEE Robotics and Automation Letters*, vol. 5, no. 2, pp. 1247–1254, 2020. DOI: `10.1109/LRA.2020.2967299`
+9. The MathWorks, Inc., "Vehicle Dynamics Blockset — Built-In Tire Models (MF52 235/45R18 Mid-Size Passenger Car), MATLAB R2026a," 2026. https://www.mathworks.com/help/vdynblks/ug/tiremodel.builtin.html
+10. S. Boyd, N. Parikh, E. Chu, B. Peleato, and J. Eckstein, "Distributed optimization and statistical learning via the alternating direction method of multipliers," *Foundations and Trends in Machine Learning*, vol. 3, no. 1, pp. 1–122, 2011. DOI: `10.1561/2200000016`
+11. S. Mehrotra, "On the implementation of a primal-dual interior point method," *SIAM Journal on Optimization*, vol. 2, no. 4, pp. 575–601, 1992. DOI: `10.1137/0802028`
+12. J. Schulman, F. Wolski, P. Dhariwal, A. Radford, and O. Klimov, "Proximal policy optimization algorithms," *arXiv preprint arXiv:1707.06347*, 2017. https://arxiv.org/abs/1707.06347

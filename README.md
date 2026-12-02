@@ -2,9 +2,9 @@
 
 針對 **D-segment 中型後驅房車（1,750 kg）** 於固定半徑 Skidpad 圓軌上的自主穩態甩尾控制研究。專案以單一物理真值來源（3-DOF 非線性單軌模型 ＋ Option B 精確靜載荷擬合 Pacejka MF52 `235/45R18` 輪胎 ＋ 含 5% 保護底限之摩擦圓 ＋ 旋轉不變 5D 極座標路徑誤差）在統一 **Protocol v1.4 / Schema v1.1**（500 Hz RK4 子步邊界監控、嚴格終點持續整定 $\ge 1.5\thinspace \mathrm{s}$ 至 $t=20\thinspace \mathrm{s}$ 、含初始指令 $u_0$ 平滑度計算、30 欄分軸摩擦遙測）下同場評測四種代表性控制策略：**LQR-5D**、**LTI Linear MPC**（附無約束因果消融）、**Adaptive RTI-SQP NMPC** 與 **歷史堆疊域隨機化 PPO（RL-DR-Hist，完整 2×2 消融）**，並完成 MATLAB / Simulink / PyTorch GPU 精度分離驗證與官方 MathWorks Toolbox 真實後端交叉審計。
 
-> **快速閱讀入口**：完整研究脈絡、嚴格定義、白話物理解釋、Exp 3 鞍點與 7 項前置檢查、全實驗圖表與 18 篇實查 DOI 文獻，請直接閱讀 **[完整繁體中文研究報告](obsidian_workspace/06_Chinese_Full_Report.md)**（另附 **[一頁總覽與 Q&A](obsidian_workspace/01_Executive_Summary_and_QA.md)** 與 **[互動軌跡重播網頁](web/index.html)**）。
+> **快速閱讀入口**：完整研究脈絡、嚴格定義、白話物理解釋、Exp 3 鞍點與 7 項前置檢查、全實驗圖表與 12 篇精簡核心實查 DOI 文獻，請直接閱讀 **[完整繁體中文研究報告](obsidian_workspace/06_Chinese_Full_Report.md)**（另附 **[一頁總覽與 Q&A](obsidian_workspace/01_Executive_Summary_and_QA.md)** 與 **[互動軌跡重播網頁](web/index.html)**）。
 >
-> **上傳範圍與論文進度備註**：英文雙欄論文原稿與編譯 PDF（`paper/`、`obsidian_workspace/paper/`）目前暫不納入 GitHub 推送，且本輪（Protocol v1.4 / 25 項審查修正）尚未同步重編英文 PDF（已標注於 `docs/progress.md` 待下輪處理）。
+> **研究範疇說明**：本研究結果皆來自 3-DOF 單軌定圓模擬，部分大擾動軌跡使用了超出官方輪胎純側偏參考角域（ $|\alpha|>18.56^\circ$ ）之解析延伸模型；英文雙欄論文原稿與編譯 PDF（`paper/`、`obsidian_workspace/paper/`）暫不納入 GitHub 推送且待下輪依本版最新數據同步重編（已標注於 `docs/progress.md`）。
 
 ---
 
@@ -25,9 +25,9 @@
 | **186 案全套桌面 CPU 耗時**（Mean / P95 / Max） | **`0.0015 / 0.0020 / 0.198 ms`** | `0.339 / 0.717 / 4.311 ms` | `2.016 / 4.622 / 21.14 ms` (`0.001%` 超時) | `0.0071 / 0.0080 / 0.046 ms` |
 
 - **自動化測試與乾淨 Clone 重現性**：8 套 MATLAB 單元測試於**完全不含 gitignored `.mat` 權重檔之純 JSON 乾淨環境下全數 `65 / 65 PASS`**（`run_exp07_rl.m`、`rl_policy_controller.m` 與 `test_rl_policy.m` 優先載入已納入版本控制的 `_policy.json`）；Python 端另附 `tests/test_ppo_truncation_bootstrap.py` **5 / 5 PASS**（驗證 PPO 逾時截斷非共享張量與 500 Hz 子步終止）。
-- **RL 完整 2×2 消融與嚴格獨立驗證選模**：早停與跨種子選模全程僅用與 Exp 4A–6C 及 Exp 8 零重疊之 161 點離網格驗證集，於修復 PPO 逾時重設緩衝區覆寫缺陷後重訓四組（`RL-Base` / `RL-Hist` / `RL-DR` / `RL-DR-Hist` × 3 種子）：純歷史 `RL-Hist` 將單盲 5A 推至 `75.3 ± 1.7%`（證明歷史單獨即可穩定 PPO 訓練，但 `μ=0.85/1.15` 仍 `0` 收斂）；無歷史 `RL-DR` 陷入記憶缺失對沖（`0.6 ± 0.8%` 嚴格終點恢復）；僅 `RL-DR-Hist` 同時達 `75.7 ± 1.7%` 單盲 5A、**5/6 常數 $\mu$ 恢復**（含 `0.85` 與 `1.15`）與最高域內恢復點（`74` vs. `RL-Hist` `44`）。
-- **跨平台分精度分通道對齊**：Simulink 8D 差 `2.49e-13`；PyTorch `float64` 物理差 `2.31e-13`；`RL-DR-Hist` 匯出精度 `f64` 差 $\delta = 2.8\times 10^{-17}\thinspace \mathrm{rad}$ 、 $F_{x,r} = 9.1\times 10^{-13}\thinspace \mathrm{N}$ ，訓練推論 `f32` 差 $\delta = 5.4\times 10^{-9}\thinspace \mathrm{rad}$ 、 $F_{x,r} = 3.3\times 10^{-5}\thinspace \mathrm{N}$ ；Simulink 8D 閉迴路差 **`1.44e-15`**。
-- **官方 Toolbox 真實後端審計（§4.7）**：LQR（`dlqr`）與 Linear MPC（`quadprog`）169 點恢復域零差異（`27/27`, `59/59`，`roa_recomputed: true`）；修正 `nmpc_controller.m` 內層後端傳遞並於執行期斷言實際求解器後，NMPC 內層 QP 替換官方 `quadprog` 在 Exp 4 產生 `max_er_rmse_diff = 0.00174 m`、`max_traj_er_diff = 0.00819 m`（皆 6/6 恢復，自寫 `solve_qp_base` `1.611 ms` 較 `quadprog` `7.171 ms` 快 **`4.45×`**）；官方 `nlmpc`（`fmincon`, `MaxIter=40`）於 Exp 4B 較慢整定（`8.02 s` vs. `2.70 s`，`226.15 ms`），且於 Exp 4A 反例 `4A_p3deg_p05m` 未恢復（`max |e_r| = 6.006 m`、`987.68 ms/step`）。
+- **RL 完整 2×2 消融與嚴格獨立驗證選模**：早停與跨種子選模全程僅用與 Exp 4A–6C 及 Exp 8 零重疊之 161 點離網格驗證集，於修復 PPO 逾時重設緩衝區覆寫缺陷後重訓四組（`RL-Base` / `RL-Hist` / `RL-DR` / `RL-DR-Hist` × 3 種子）：加入 6 步歷史窗後，本次 3 個種子的表現較穩定（`RL-Hist` 3/3 未崩潰、單盲 5A `75.3 ± 1.7%`，但 `μ=0.85/1.15` 仍 `0` 收斂）；無歷史 `RL-DR` 陷入記憶缺失對沖（`0.6 ± 0.8%` 嚴格終點恢復）；僅 `RL-DR-Hist` 同時達 `75.7 ± 1.7%` 單盲 5A、驗證選中代表種子達 **5/6 常數 $\mu$ 恢復**（3 種子為 `4, 5, 4 / 6`；含 `0.85` 與 `1.15`）與最高域內恢復點（`74` vs. `RL-Hist` `44`）。
+- **跨平台分精度分通道對齊**：Simulink 8D 開迴路差 `2.49e-13`；PyTorch `float64` 物理差 `2.31e-13`；`RL-DR-Hist` 匯出精度 `f64` 差 $\delta = 2.8\times 10^{-17}\thinspace \mathrm{rad}$ 、 $F_{x,r} = 9.1\times 10^{-13}\thinspace \mathrm{N}$ ，訓練推論 `f32` 差 $\delta = 5.4\times 10^{-9}\thinspace \mathrm{rad}$ 、 $F_{x,r} = 3.3\times 10^{-5}\thinspace \mathrm{N}$ ；Simulink 重播相同 RL 控制命令之 8D 軌跡差 **`1.44e-15`**。
+- **官方 Toolbox 真實後端審計（§4.7）**：LQR（`dlqr`）與 Linear MPC（`quadprog`）169 點恢復域零差異（`27/27`, `59/59`，`roa_recomputed: true`）；修正 `nmpc_controller.m` 內層後端傳遞並於執行期斷言實際求解器後，NMPC 內層 QP 替換官方 `quadprog` 在 Exp 4 產生 `max_er_rmse_diff = 0.00174 m`、**最大徑向軌跡差 `8.19 mm`（`0.00819 m`）**，自寫 `solve_qp_base`（`1.611 ms`）較官方 `quadprog`（`7.171 ms`）快 **`4.45×`**；官方 `nlmpc`（`fmincon`, `MaxIter=40`）於 Exp 4B 較慢整定（`8.02 s` vs. `2.70 s`，`226.15 ms`），且於 Exp 4A 反例 `4A_p3deg_p05m` 未恢復（`max |e_r| = 6.006 m`、`987.68 ms/step`）。
 
 ---
 
@@ -45,7 +45,7 @@ autonomous-drifting/
 │   ├── 02_Master_Task_Plan.md        # DOC-01 總體任務計畫
 │   ├── 03_Methodology_and_Decisions.md # DOC-02 方法論與架構決策日誌（ADR-001~020）
 │   ├── 04_Verification_and_Experiment_Log.md # DOC-03 全實驗數據與檢核總帳
-│   ├── 05_Verified_References.md     # 18 篇實查 DOI 參考文獻與範疇界定
+│   ├── 05_Verified_References.md     # 12 篇精簡核心實查 DOI 參考文獻與範疇界定
 │   └── figures/                      # 論文與報告使用之 6 張高解析 PNG 圖表（Fig. 1–6）
 │
 ├── web/                       # 【互動展示網頁】純靜態 Skidpad 軌跡重播與 169 點恢復域探測器

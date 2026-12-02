@@ -7,6 +7,7 @@
 ### 本次驗證狀態
 - **乾淨 Clone 純 JSON 全套測試（#5）**：移除全部 gitignored `results/exp07_rl/policies/*.mat` 後，8 套 MATLAB 單元測試 **65 / 65 PASS, 0 Failed**（`Simulink 8D` 閉迴路誤差 `1.44e-15`）；Docker PyTorch `tests/test_ppo_truncation_bootstrap.py` **5 / 5 PASS**。
 - **核心實驗與審計**：無約束 Linear MPC `27/169` vs. 受限 `59/169`（因果隔離 `+32` 點）；NMPC 內層真換官方 `quadprog` 差 `1.74 mm` RMSE / `8.19 mm` 軌跡且自寫快 `4.45×`；2×2 RL 消融 `RL-Base 47.3% / RL-Hist 75.3% / RL-DR 0.6% / RL-DR-Hist 75.7%`（選中 `127/169`, 域內 `74` 點, Exp 6A `5/6` 恢復含 `0.85: 0.329 m` 與 `1.15: 0.074 m`, 4B/5B 雙雙拿下最平順排名）；Exp 8 `RL-DR-Hist`（凍結權重＋目標平衡參考）達 `18/20` 嚴格整定／`20/20` 存活（`Linear MPC` 與 `NMPC` 皆 `20/20`）。
+- **最終收尾精簡**：已補齊 `solve_qp_base.m` 達迭代上限之約束檢查（`test_linear_mpc` + `test_nmpc` 13/13 PASS）、收緊 Simulink 重播／局部能控性／3 種子穩定性三處措辭、加註 `5/6` 代表種子（3 種子 `4, 5, 4 / 6`）、清除舊圖說殘留數字、於摘要與結論補齊定圓模擬與輪胎外插總括說明，並將參考文獻由 18 篇精簡至直接相關之 **12 篇核心實查文獻**。
 - **GitHub 呈現與隱私稽核**：線上 `gh api /markdown` 驗證全套追蹤 `.md` 文件 0 數學錯誤、0 殘留 `$`、0 禁用詞、0 斷裂連結；`paper/` 與 `obsidian_workspace/paper/` 維持 `.gitignore` 排除。
 
 ### 下一個明確動作（待辦標注）

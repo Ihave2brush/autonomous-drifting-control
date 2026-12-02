@@ -30,7 +30,7 @@
 | **P2（實驗三＆雙平台等價）** | S3 平衡點求解、3D/5D 線性化＋Simulink 評測台＋PyTorch RTX 5090 複刻 | **已通過（Gate P2）** | `L3` | `test_equilibrium.m` 6/6、Simulink 8D 誤差 `2.487e-13`、`test_eval_harness.m` 8/8、PyTorch `float64` 誤差 `2.309e-13`（332k steps/s） |
 | **P3（Tier 1）** | **LQR (3D/5D) vs Linear MPC（含無約束消融）** 完成實驗四～六 | **已通過（Protocol v1.4 更新）** | `L3` | 恢復域由 `27/169`（無約束 LMPC 亦精確 `27/169`）擴張至 `59/169`（`+32` 點全源自約束）；17 案同組耗時 `0.0016 / 0.0872 ms` |
 | **P4（Tier 2）** | **NMPC** 完成實驗四～六與模型式三方對比 | **已通過（Protocol v1.4 更新）** | `L3` | `test_nmpc.m` 7/7 通過；恢復域 **146/169 (86.4%，域內 87)**；`163,282` 步嚴格收斂 `99.994%`（`20` MaxIter、`2` 重試、`0` 無解／備援）；17 案 `2.300 ms` / 186 案 `2.016 ms`（Max `21.14 ms`） |
-| **P5（Tier 3）** | **RL（實驗七，完整 2×2 消融）** RTX 5090 重訓＋純 JSON 匯入 Simulink | **已通過（Protocol v1.4 更新）** | `L3` | 乾淨 clone 純 JSON **65/65 MATLAB＋5/5 PPO 測試通過**；`RL-DR-Hist` 3 種子單盲 `75.7 ± 1.7%`（選中 **127/169, 域內 74**），Exp 6A `5/6` 恢復（`0.85: 0.329 m`, `1.15: 0.074 m`），Simulink 8D 差 `1.44e-15`，桌面推論 `0.0070 ms` |
+| **P5（Tier 3）** | **RL（實驗七，完整 2×2 消融）** RTX 5090 重訓＋純 JSON 匯出驗證 | **已通過（Protocol v1.4 更新）** | `L3` | 乾淨 clone 純 JSON **65/65 MATLAB＋5/5 PPO 測試通過**；`RL-DR-Hist` 3 種子單盲 `75.7 ± 1.7%`（選中 **127/169, 域內 74**），選中代表種子 Exp 6A `5/6` 恢復（3 種子 `4,5,4`；`0.85: 0.329 m`, `1.15: 0.074 m`），Simulink 重播相同命令 8D 軌跡差 `1.44e-15`，桌面推論 `0.0070 ms` |
 | **P6 & §4.7** | 中文完整報告、互動網頁與官方 Toolbox 真實後端審計（**英文 PDF 待下輪同步**） | **§4.7 / 報告 / 網頁已完成；英文 PDF 待辦** | `L3` | §4.7 `fsolve`/`dlqr`/`quadprog`（含 NMPC 內層真切換 `1.74 mm` 差且快 `4.45×`）/`nlmpc` 審計全數更新；**本機 `paper/main.tex` / `paper/main.pdf` 目前為 ADR-019 舊版，已標注待下輪依最新數據同步重編** |
 
 ---
@@ -159,7 +159,7 @@
 | `RL-Base`（無 DR, $K=1$） | `240.5±0.5 s` | `49.5±35.0%` | `47.3±33.5%` (`47.3%`) | `118/169` (`31` / `106.0`) | `0.122 m / 0.16°` | `2/2` · `2/6` · Fail · `2/2` | `5.6e-17 / 1.8e-12`<br>`f32`: `7.5e-09 / 3.7e-05` | `0.0065 / 0.0061` |
 | `RL-Hist`（無 DR, $K=6$） | `256.0±5.7 s` | **`79.6±2.3%`** | `75.3±1.7%` (**`76.1%`**) | `124/169` (`44` / `111.0`) | **`0.042 m`** / `0.05°` | `2/2` · `3/6` · Pass · `2/2` | `5.6e-17 / 9.1e-13`<br>`f32`: `5.1e-09 / 5.6e-05` | `0.0070 / 0.0070` |
 | `RL-DR`（有 DR, $K=1$） | `262.2±2.0 s` | `0.5±0.7%` | `0.6±0.8%` (`2.2%`) | `3/169` (`0` / `2.5`) | `0.739 m / 0.40°` | `0/2` · `2/6` · Fail · `0/2` | `2.8e-17 / 9.1e-13`<br>`f32`: `4.6e-09 / 4.5e-05` | `0.0064 / 0.0063` |
-| **`RL-DR-Hist`（有 DR, $K=6$）** | `261.3±10.3 s` | `79.2±1.0%` | **`75.7±1.7%`** (`75.7%`) | **`127/169` (`74` / `113.5`)** | `0.135 m` / **`0.04°`** | **`2/2` · `5/6` · Pass · `2/2`** | `2.8e-17 / 9.1e-13`<br>`f32`: `5.4e-09 / 3.3e-05`<br>Simulink 8D: **`1.44e-15`** | `0.0070 / 0.0071` |
+| **`RL-DR-Hist`（有 DR, $K=6$）** | `261.3±10.3 s` | `79.2±1.0%` | **`75.7±1.7%`** (`75.7%`) | **`127/169` (`74` / `113.5`)** | `0.135 m` / **`0.04°`** | **`2/2` · `5/6`（代表種子；3 種子 `4,5,4`） · Pass · `2/2`** | `2.8e-17 / 9.1e-13`<br>`f32`: `5.4e-09 / 3.3e-05`<br>Simulink 重播 8D: **`1.44e-15`** | `0.0070 / 0.0071` |
 
 ---
 
@@ -172,7 +172,7 @@
 | 平衡點求解（S3） | 阻尼牛頓法＋Symbolic | `fsolve` (Optimization) | $\lVert\Delta x^{\ast}\rVert_\infty = 1.06\times 10^{-12}$ | N/A | N/A | **`10.84` vs `20.76 ms`** | **完全一致（ $<10^{-11}$ ）**；自寫快 `1.9×` 且殘差小 3 個量級 |
 | LQR 增益（S4） | Base MATLAB SDA DARE | `dlqr` (Control System) | $\mathrm{rel}\lvert\Delta K\rvert = 8.33\times 10^{-14}$ | `4.48e-13 m` | **27 vs 27（0 差）** | DARE: **`0.120` vs `2.287 ms`** | **機器精度等價**；自寫 DARE 快 **`19.1×`** |
 | Linear MPC（S5） | ADMM+IPM QP (`solve_qp_base`) | `quadprog`（快取設定） | $\lvert\Delta\delta\rvert = 1.97\times 10^{-5\circ}$ | **`2.04e-5 m`** | **59 vs 59（0 差，`roa_recomputed: true`）** | **`0.0405` vs `5.668 ms`** | **169 點零差異**；自寫 QP 快 **`140×`** |
-| **NMPC 內層 QP（真切換）** | RTI-SQP＋`solve_qp_base`（`base_matlab`） | RTI-SQP＋官方 `quadprog`（`mathworks_toolbox`） | 暫態 $\lvert\Delta\delta\rvert = 5.089^\circ$<br>$\lvert\Delta F_x\rvert = 678.7\text{ N}$ | **6/6 皆恢復**<br>RMSE 差 **`0.00174 m`**<br>軌跡差 **`0.00819 m`** | —（內層真切換驗證） | **`1.611` vs `7.171 ms`**（P95 `2.538` vs `8.874`） | **執行期斷言確認雙後端獨立運行**；兩者均 6/6 恢復，自寫內層 QP 快 **`4.45×`** |
+| **NMPC 內層 QP（真切換）** | RTI-SQP＋`solve_qp_base`（`base_matlab`） | RTI-SQP＋官方 `quadprog`（`mathworks_toolbox`） | 暫態 $\lvert\Delta\delta\rvert = 5.089^\circ$<br>$\lvert\Delta F_x\rvert = 678.7\text{ N}$ | **最大軌跡差 `8.19 mm`**<br>RMSE 差 `1.74 mm` | —（內層真切換驗證） | **`1.611` vs `7.171 ms`**（P95 `2.538` vs `8.874`） | **執行期斷言確認雙後端獨立運行**；自寫內層 QP 快 **`4.45×`**（`solve_qp_base.m` 已補齊 `quadprog` 達迭代上限約束檢查） |
 | NMPC 整題對照（S6） | Symbolic 變分 RK4 + 自適應 RTI-SQP | `nlmpc` (`fmincon`, `MaxIter=40`, 含縮放與解析 Jacobian) | 9 點單步中位數代價差 `4.11%` | **4B `+3 m` 皆恢復**（`2.70` vs `8.02 s`；`0.023` vs `0.246 m`）<br>**4A 反例**：自寫恢復、`nlmpc` **越界失敗（`6.006 m`）** | 未跑 169 點（單步過慢） | 4B: **`1.83` vs `226.15 ms`**<br>4A: **`1.54` vs `987.68 ms`**<br>合併快 **`158.8×`** | 內建 Jacobi 縮放與 LM 阻尼較 `fmincon` (`MaxIter=40`) 更穩定且快兩個量級 |
 
 ---
@@ -215,20 +215,20 @@
 | **Fig. 2** | 雙欄（`7.16 in`） | (a) Skidpad 5 維極座標誤差幾何示意圖；(b–c) $(V, R, \mu)$ 平衡點存在曲線與 3D 特徵值分布 | `P2`（**已產出** [fig2_equilibrium.png](figures/fig2_equilibrium.png) / [PDF](../web/assets/fig2_equilibrium.pdf)） | 解釋平衡點鞍點特性與圓軌誤差幾何定義 |
 | **Fig. 3** | 單欄（`3.5 in`） | $e_{r,0} = \pm 3\text{ m}$ 偏離回歸軌跡對比：**LQR-3D（圓心漂移）vs LQR-5D & Linear MPC（精準回歸定圓）** | `P3`（**已產出** [fig3_circle_correction.png](figures/fig3_circle_correction.png) / [PDF](../web/assets/fig3_circle_correction.pdf)） | 直接回應「偏離圓形路線如何修正」與「基本控制器比較」 |
 | **Fig. 4** | 雙欄（`7.16 in`） | 全四控制器 Exp 4B（ $e_{r,0}=+3\text{ m}$ ）與 Exp 5B（B1 加劇自旋）時域波形對比（ $\beta, r, e_r, \delta, F_{x,r}$ ） | `P3–P5`（**已產出並視覺驗證** [fig4_all_waveforms.png](figures/fig4_all_waveforms.png) / [PDF](../web/assets/fig4_all_waveforms.pdf)） | 視覺化四控制器之穩態精度、反打／控力協同與控制平滑度 |
-| **Fig. 5** | 雙欄（`7.16 in`） | **四控制器 2D `(Δβ₀, Δr₀)` 穩定恢復區域（RoA）熱圖＋邊界疊圖＋169 點失效分類堆疊條圖** | `P3–P5`（**已產出並視覺驗證** [fig5_all_roa.png](figures/fig5_all_roa.png) / [PDF](../web/assets/fig5_all_roa.pdf)） | 展現四階層擴張的 RoA（27 → 59 → 130 → 146 / 169） |
-| **Fig. 6** | 雙欄（`7.16 in`） | 四控制器摩擦強健性對比：(a) Exp 6A 固定 $\mu_{\mathrm{scale}}$ 掃描（標註 NMPC `0.70` 退出與 RL `0.85` `0.058 m` 恢復）；(b) Exp 6B 中途斑塊；(c) Exp 6C-2 純後軸 `-50%` 降 $\mu$ | `P3–P5`（**已產出並視覺驗證** [fig6_robustness.png](figures/fig6_robustness.png) / [PDF](../web/assets/fig6_robustness.pdf)） | 呈現固定參數模型與歷史感知 DR-RL 之強健性權衡 |
-| **Table II** | 雙欄（`table*`） | **四控制器九大類控制性能量化指標總對照表**（Exp 4A/4B、5A RoA、5B、6A/6B/6C、平滑度、飽和與可行性、CPU 計算耗時與離線訓練成本） | `P3–P5`（**自動生成** [table2_controller_comparison.tex](../results/ieee_tables/table2_controller_comparison.tex)） | 零手抄直出 JSON 總表，完整回應原計畫全部評估指標 |
-| **Table III** | 單欄（`table`） | RL 訓練成本、三組消融（`RL-Base` / `RL-DR` / `RL-DR-Hist`）、3 種子 RoA 統計與 PyTorch↔MATLAB / Simulink 對齊精度 | `P5`（**自動生成** [table3_rl_ablation.tex](../results/ieee_tables/table3_rl_ablation.tex)） | 補齊第 9 項指標「RL 訓練成本」與消融嚴謹性 |
-| **Table IV** | 雙欄（`table*`） | **跨半徑泛化測試總表**（ $R^{\ast}=20\text{ m}, 30\text{ m}$ ，含 `RL-DR-Hist` 零樣本 20/20 通關實測） | `Exp 8`（**自動生成** [table4_radius_generalization.tex](../results/ieee_tables/table4_radius_generalization.tex)） | 直接回應前導 WheeledLab 換半徑失敗之教訓，證實 5D 極座標泛化力 |
+| **Fig. 5** | 雙欄（`7.16 in`） | **四控制器 2D `(Δβ₀, Δr₀)` 有限時間恢復域熱圖（含 $\lvert\alpha_r\rvert>18.56^\circ$ 白點外插標記）＋邊界疊圖＋169 點失效分類條圖** | `P3–P5`（**已產出並視覺驗證** [fig5_all_roa.png](figures/fig5_all_roa.png) / [PDF](../web/assets/fig5_all_roa.pdf)） | 展現四階層擴張的 2D 有限時間恢復域（27 → 59 → 127 → 146 / 169，含域內點數） |
+| **Fig. 6** | 雙欄（`7.16 in`） | 四控制器摩擦強健性對比：(a) Exp 6A 固定 $\mu_{\mathrm{scale}}$ 掃描（標註 NMPC `0.70` 於 `3.19 s` 退出與 RL `0.85` `0.329 m` / `V RMSE 1.30 m/s` 及 `1.15` `0.074 m` 恢復）；(b) Exp 6B 中途斑塊；(c) Exp 6C-2 純後軸 `-50%` 降 $\mu$ | `P3–P5`（**已產出並視覺驗證** [fig6_robustness.png](figures/fig6_robustness.png) / [PDF](../web/assets/fig6_robustness.pdf)） | 呈現固定參數模型與歷史感知 DR-RL 之強健性權衡 |
+| **Table II** | 雙欄（`table*`） | **四控制器九大類控制性能量化指標總對照表**（Protocol v1.4：域內/外插、 $V$ RMSE、含 $u_0$ 平順度、求解遙測、17 案 vs. 186 案計時） | `P3–P5`（**自動生成** [table2_controller_comparison.tex](../results/ieee_tables/table2_controller_comparison.tex)） | 零手抄直出 JSON 總表，完整回應原計畫全部評估指標 |
+| **Table III** | 單欄（`table`） | RL 訓練成本、完整 2×2 消融（`RL-Base / RL-Hist / RL-DR / RL-DR-Hist`）、3 種子統計與分精度對齊誤差 | `P5`（**自動生成** [table3_rl_ablation.tex](../results/ieee_tables/table3_rl_ablation.tex)） | 補齊第 9 項指標「RL 訓練成本」與 2×2 消融因果嚴謹性 |
+| **Table IV** | 雙欄（`table*`） | **跨半徑泛化測試總表**（ $R^{\ast}=20\text{ m}, 30\text{ m}$ ，`RL-DR-Hist` 凍結權重給定平衡參考達 `18/20` 嚴格整定、`20/20` 存活） | `Exp 8`（**自動生成** [table4_radius_generalization.tex](../results/ieee_tables/table4_radius_generalization.tex)） | 實測 5D 極座標於匹配 $a_c$ 跨半徑之表現與邊界 |
 
 ---
 
-## 六、審稿防禦檢查清單（撰寫 IEEE 論文前必核）
+## 六、審稿防禦檢查清單（撰寫報告前必核）
 
-- [x] **公平性核對（全四控制器已達成）**：LQR-3D、LQR-5D、Linear MPC、NMPC 及三組 RL 消融全部使用相同 50 Hz 控制週期、相同 $(\delta, \dot\delta, F_{x,r}, \dot F_{x,r})$ 限制、相同 500 Hz RK4 Plant（`eval/run_closed_loop_sim.m`），且模型式三者（LQR-5D / Linear MPC / NMPC）嚴格共享同一份 `config/tier1_weights.json` 權重 $(Q_5, R, P_5, N_p=25)$ 。
+- [x] **公平性核對（全四控制器已達成）**：LQR-3D、LQR-5D、Linear MPC（含無約束消融）、NMPC 及 2×2 四組 RL 消融全部使用相同 50 Hz 控制週期、相同 $(\delta, \dot\delta, F_{x,r}, \dot F_{x,r})$ 限制、相同 500 Hz RK4 子步監控 Plant（`eval/run_closed_loop_sim.m`），且模型式三者嚴格共享同一份 `config/tier1_weights.json` 權重 $(Q_5, R, P_5, N_p=25)$ 。
 - [x] **物理自洽核對（P0 已達成）**： $D_i(\mu_{\mathrm{nom}})$ 與摩擦圓 $\mu_{\mathrm{nom}} F_{z,i}$ 誤差為 `0.0 N`，前後單輪分別依精確靜載荷（4,367.2 N / 4,216.6 N）獨立擬合，零載荷外推。
-- [x] **計算時間與跨平台等價核對（P3–P5 已達成）**：所有單步計算時間均於同一 CPU（AMD Ryzen 9 9950X, MATLAB R2026a）實測並同時報告 Mean / Median / P95 / Max；RL 匯出策略通過 3 種子統計、PyTorch↔MATLAB（`4.55e-13`）與 Simulink 8D 閉迴路（`6.66e-16`）精確驗證。
-- [ ] **宣稱界線核對**：撰寫論文 Section VI 時須誠實說明固定載荷 3-DOF 單車假設限制（不含左右輪距與左右單側輪非對稱偏航力矩 $\Delta M_z$ ，單軸坑洞測試為 Exp 6C，四輪獨立坑洞列為未來延伸），且不混用 WheeledLab MuSHR 數據。
+- [x] **計算時間與跨平台對齊核對（ADR-020 已更新）**：所有桌面單步計算時間均於同一 CPU（AMD Ryzen 9 9950X, MATLAB R2026a）實測並分列 17 案同組與 186 案全套；RL 匯出策略通過 3 種子統計、PyTorch↔MATLAB 分精度分通道驗證（`f64`: `2.8e-17 rad / 9.1e-13 N`；`f32`: `5.4e-09 rad / 3.3e-05 N`）與 Simulink 重播相同控制命令之 8D 軌跡比對（`1.44e-15`）。
+- [x] **宣稱界線核對**：全文已明示所有結果皆來自 3-DOF 單軌定圓模擬、部分大擾動恢復軌跡使用超出官方輪胎純側偏參考角域（ $|\alpha|>18.56^\circ$ ）之解析延伸模型，且不混用 WheeledLab MuSHR 數據。
 
 ---
 
@@ -258,7 +258,7 @@
    - 關鍵指標：RoA **146/169 (86.39%)**、163,282 步 0 無解 / 0 備援、CPU Mean `1.911 ms` / P95 `4.406 ms` / Max `51.76 ms`（超時比例 `0.0006%`）；Exp 6A `μ=0.70` 提早退出（`t=3.20 s`）已如實呈現。
 4. **Tier 3 RL（P5）交付物**：
    - `python/train_rl_ppo.py`、`python/export_rl_policy.py`、`controllers/rl_policy_controller.m`、`experiments/exp07_rl/run_exp07_rl.m`、`tests/test_rl_policy.m`、`results/exp07_rl/{training_summary,rl_tier3_summary,simulink_rl_parity}.json`、`results/exp07_rl/policies/*.{mat,json}`。
-   - 關鍵指標（歷史 Batch 2 初版快照，2026-12-02 已依 ADR-019 改採 161 點獨立驗證集重訓並更新上方 §4.6）：最新單盲 `RL-DR-Hist` 3 種子 RoA `75.5% ± 1.2%`（末輪未選模 `75.1% ± 1.7%`；驗證選中種子 **130/169, 76.92%**），Exp 6A `μ=0.85` 主表唯一恢復（`e_r=0.058 m`）、`μ=0.70` 存活最低偏圓（`1.020 m`），PyTorch↔MATLAB 誤差 `4.55e-13`、Simulink 8D 閉迴路誤差 `6.66e-16`、CPU 推論 Mean `0.0072 ms` / P95 `0.0080 ms`。
+   - 關鍵指標（歷史 Batch 2 初版快照，已於 2026-12-02 依 ADR-020 升級為 Protocol v1.4 與 2×2 完整消融並更新於上方 §4.6）：最新單盲 `RL-DR-Hist` 3 種子 5A 為 `75.7% ± 1.7%`（末輪同 `75.7% ± 1.7%`；選中種子 **127/169, 域內 74**），驗證選中代表種子 Exp 6A `5/6` 恢復（3 種子 `4,5,4`；`μ=0.85` `0.329 m`、`μ=1.15` `0.074 m`）、`μ=0.70` 存活（`1.050 m`），`f64` 差 `2.8e-17 rad / 9.1e-13 N`、Simulink 重播相同命令 8D 軌跡差 `1.44e-15`、桌面 CPU 推論 17 案 Mean `0.0070 ms` / P95 `0.0080 ms`。
 5. **IEEE 向量圖與自動生成 LaTeX 表格**：
    - `plotting/{plot_fig4_all_waveforms,plot_fig5_all_roa,plot_fig6_robustness,generate_ieee_tables}.m`
    - `results/ieee_figures/{fig4_all_waveforms,fig5_all_roa,fig6_robustness}.{pdf,png}`（已全數高解析度視覺檢查無重疊／無裁切；既有 `fig1–fig3`、`fig4_tier1_waveforms`、`fig5_tier1_roa` 完好保留）
