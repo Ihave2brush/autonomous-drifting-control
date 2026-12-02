@@ -1,0 +1,9 @@
+ M config/tire_parameters.m
+ M experiments/exp01_tire/fit_official_lateral.m
+ M tests/test_tire_model.m
+?? config/exp01_settings.m
+?? docs/s1_validation_protocol.md
+?? experiments/exp01_tire/file_sha256.m
+?? experiments/exp01_tire/official_lateral_reference.m
+?? experiments/exp01_tire/run_exp01.m
+?? models/linear_tire.m

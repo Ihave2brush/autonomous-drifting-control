@@ -1,0 +1,108 @@
+# Handoff
+
+## 2026-12-02 GitHub 推送整備完成（本地雙分支：`main` 保留全歷史 ＋ `github-main` 乾淨發布分支）
+
+更新 2026-12-02，已完成 GitHub 推送前歸檔整理、隱私清理、README 更新與乾淨發布分支 `github-main` 建置。嚴格遵守規則**未建立遠端、未執行 `git push`、未刪除本機任何 `paper/` 檔案、未啟動 MATLAB**。
+
+### 分支配置說明
+- **`main`（本機完整開發歷史）**：已提交本次 `.gitignore` 排除、隱私清理、README 與文件同步，完整保留所有歷史 commit 與本機 `paper/`、`obsidian_workspace/paper/` 原檔。
+- **`github-main`（乾淨單一初始 commit，推薦推送至 GitHub）**：由整理後的乾淨工作樹建立 orphan 分支，歷史紀錄中完全不含 `paper/`（最終英文 PDF / TeX）、私人 Tailscale IP 或本機帳號資訊。
+
+### 下一個明確動作（使用者開完 GitHub 空 Repo 後）
+1. 在 GitHub 建立一個**空白**新 repository（先不勾選 README / `.gitignore` / License）。
+2. 於本機執行（或提供 repo URL 由人工確認後執行）：
+   ```bash
+   git remote add origin <YOUR_GITHUB_REPO_URL>
+   git push -u origin github-main:main
+   ```
+3. 未來待最終英文論文 PDF 確認可公開後，再將 `.gitignore` 中的 `/paper/` 移除並新增 commit 推送即可。
+
+---
+
+## 2026-12-01 中文完整報告重寫與本地文件提交交接
+
+更新 2026-12-01，最後完成 **Obsidian 中文完整研究報告改寫與相關專案文件同步**，並依使用者明確授權建立本次本地 `docs` commit（不 push、不建遠端、不建 stage tag）。
+
+### 本次更新與審閱交付物
+- **中文完整研究報告重寫**：`obsidian_workspace/06_Chinese_Full_Report.md`（與 `paper/main.pdf` 全部公式、數據、圖一～圖六、17 篇文獻 100% 同步；全面改為「嚴格定義＋白話物理解釋＋實測數據」雙軌表達，詳列 Exp 3 一階 Jacobian 鞍點檢查、7 項前置可行依據與 Exp 4–8 考場成功／失敗規則）。
+- **Obsidian 總覽與口試 Q&A 同步**：`obsidian_workspace/01_Executive_Summary_and_QA.md`（補齊 7 項前置檢查與新增 Q0 鞍點判別／控制器難度兩層邏輯）、`obsidian_workspace/00_Dashboard.md`（同步日期與導覽說明）。
+- **專案管理紀錄**：`docs/progress.md`、`docs/handoff.md`、`docs/decisions.md`（新增 `D029`）與 `docs/logs/2026-12-01_chinese_report_rewrite.md`。
+
+### 驗證與工作區狀態說明
+- **文件檢查全部通過**：8 張表格 0 欄數錯位、9/9 Obsidian 連結與圖片檔存在、禁止用語 0 命中、`git diff --check` 0 警告。未啟動 MATLAB，未改動任何 `.m`/`.py`/`.json`/`.tex` 或數值結果。
+- **保留既有未提交狀態**：工作區原已存在的 `D paper/OBSIDIAN_SETUP.md`、`D paper/build_pdf.sh` 與未追蹤 `obsidian_workspace/.obsidian/` 原封保留，未納入本次 commit。
+
+### 下一個明確動作
+- 若使用者需於 Obsidian 檢視或匯出中文 PDF，直接開啟 `obsidian_workspace/06_Chinese_Full_Report.md` 即可；如需進一步同步調整英文 `paper/main.tex` 敘事或清理前述兩個已刪除的舊腳本檔，待人工明確指示後再處理。
+
+---
+
+## 2026-11-29 Batch 2 → Batch 3 交接（Gate P4 + Gate P5 停靠點）
+
+更新 2026-11-29，最後完成 **Batch 2（P4 Tier 2 NMPC + P5 Tier 3 RL + 獨立稽核 + IEEE 圖表與 LaTeX 總表）**。依明確指示停止於未提交狀態（未執行 `git commit` / `git push`），等待人工審閱後決定提交與啟動 Batch 3（P6 IEEE 雙欄論文撰寫）。
+
+### 本次已驗證交付物
+- **全套測試（62/62 PASS, 0 Failed）**：單一全新 MATLAB R2026a 工作階段通過 `test_tire_model` (14)、`test_vehicle_model` (11)、`test_equilibrium` (6)、`test_eval_harness` (9)、`test_lqr` (5)、`test_linear_mpc` (6)、`test_nmpc` (6)、`test_rl_policy` (5)。
+- **檔案完整性稽核**：既有 S1 檔案與 5 份凍結 JSON 零修改；無 `__pycache__`/`.pyc`/暫存檔；無未授權 Toolbox 呼叫；所有新增／更新檔案禁止用語檢查 0 命中。
+- **NMPC (Tier 2)**：`controllers/{generate_nmpc_dynamics,nmpc_controller}.m`、`controllers/generated/`、`experiments/exp06_nmpc/run_exp06_nmpc.m`、`tests/test_nmpc.m`、`results/exp06_nmpc/nmpc_tier2_summary.json`（RoA **146/169, 86.39%**，0 無解，Mean `1.911 ms`）。
+- **RL (Tier 3)**：`python/{train_rl_ppo,export_rl_policy}.py`、`controllers/rl_policy_controller.m`、`experiments/exp07_rl/run_exp07_rl.m`、`tests/test_rl_policy.m`、`results/exp07_rl/{training_summary,rl_tier3_summary,simulink_rl_parity}.json`、`results/exp07_rl/policies/*.{mat,json}`（`RL-DR-Hist` 3 種子 RoA `75.7 ± 1.3%`、最佳 **130/169, 76.92%**、Exp 6A $\mu=0.85$ `0.058 m` 唯一恢復、Simulink 8D 差 `6.66e-16`、CPU `0.0072 ms`）。
+- **IEEE 圖表與 LaTeX 表格**：`plotting/{plot_fig4_all_waveforms,plot_fig5_all_roa,plot_fig6_robustness,generate_ieee_tables}.m`、`results/ieee_figures/{fig4_all_waveforms,fig5_all_roa,fig6_robustness}.{pdf,png}`（皆完成高解析度 PNG 視覺檢查）、`results/ieee_tables/{table2_controller_comparison,table3_rl_ablation}.tex`。
+- **研究日誌與活文件**：[2026-11-29_batch2_p4_p5.md](logs/2026-11-29_batch2_p4_p5.md)、`docs/{progress,handoff,decisions}.md`，以及 `/data/wheeledlab/drift_control_project/{02_methodology_and_tool_decisions,03_verification_and_experiment_log}.md`。
+
+### 下一個明確動作
+1. 人工審閱 `git status` / diff、三張 IEEE PNG 圖表與兩份 `.tex` 表格，確認後再執行本地 Git commit。
+2. 獲准後進入 **Batch 3（P6）**：使用現成向量圖 `Fig. 1–6` 與自動生成 `Table II–III` 撰寫 IEEE 雙欄論文（含 3-DOF 單車假設邊界與 WheeledLab 隔離說明）；若未來補裝 MathWorks Control / Optimization / MPC Toolbox，則以預留之 `opts.solver_backend = 'mathworks_toolbox'` 執行 §4.7 求解器交叉審計。
+
+---
+
+## S1 歷史交接（2026-11-18 – 2026-11-19，保留原紀錄）
+
+更新 2026-11-18，最後完成 S1 Tire Model Development and Validation，待人工驗收。本次提交 hash 以 git log / 交付回報為準。
+
+## 下一個明確動作
+
+等待人工審閱 [S1 驗收摘要](s1_validation_summary.md)、來源表與 [重現性結果](../results/exp01_tire/20261117T160612199Z_58c6a8a6/reproducibility.json)。人工接受誤差預算、固定單輪域與摩擦圓假設後，另行授權 S2。不得因 S1 通過自動實作車體或控制器。
+
+正式 run `20261117T160612199Z_58c6a8a6` 包含完整配置、metadata、14 tests、14 metrics、MAT 與 PNG；獨立基準 `20261117T160530638Z_1d6ba464` 差異為零。MATLAB R2026a Update 5，Extended Tire Features 26.1.3，須沿用可用的沙箱外 CLI。已知圖形加速警告未阻止 PNG 輸出。
+
+S2 前確認 m/Iz/lf/lr/g、前後單輪載重與輪胎來源，不能將固定 4300 N 擬合外推到不同載重。確認軸力分配、低速域、前軸縱向力假設、Fx_r / delta 限制。S1 的 pressure API 文件單位歧義與 MF52 輸出不變性已記錄，轉 MF62 時重查。
+
+## 2026-11-19 文件補充
+
+已新增 [S1 技術報告](s1_technical_report.md)。先讀第 1–3 節理解任務及官方模型流程，第 6–7 節查看圖表與既有驗證，第 9–10 節查看後續 NMPC 用途與建議分析。後續分析表不表示已執行或新增階段授權，仍依 research_plan 與人工確認推進。
+
+本次僅整理 Markdown 及研究管理紀錄，未重新執行 MATLAB；沒有新數值結果或 commit。接下來仍是人工審閱 S1 與確認 S2 前的車體參數與輪載設定。
+
+## 2026-11-19 修訂後的審閱重點
+
+優先讀技術報告第 10.1 節，確認 S1 誤差、使用工況、摩擦圓假設及 IP 說明是否可接受。第 10.2 節列出可要求補強的輪胎分析，第 10.3–10.4 節說明 S2、S3 與 NMPC 的後續需求。這些分析仍待對應範圍確認，S1 狀態維持待人工驗收。
+
+## S0 歷史交接（以下等待 S1 文字已由本次明確授權取代）
+
+
+更新：2026-11-17。最後完成任務：S0 Research Project Harness and Planning。
+
+## 現在的狀態
+
+文件與研究管理架構完成；現行計畫為 research_plan.md，S1–S9 未由本次啟動。沒有啟動 MATLAB、安裝軟體、改模型、建立遠端、push 或 stage tag。本次本地 commit 結果請查看 git log 與最終回報，避免把 commit 自身 hash 回寫造成循環。
+
+既有輪胎程式、設定、測試、擬合函數及產物原封保留，未驗證 / 未採認；詳見 progress.md 的衝突表與 history/s0_intake/manifest.json。歷史文件快照只供追溯，不能當續作授權。
+
+## 下一個明確任務
+
+**等待人工確認 S0 與明確授權 S1，停止自動工作。**
+
+獲准後先做 research_plan.md 的 S1 工作包 A / B：查核既有原始碼與 initial_fit 產物的來源及可重現性，確認可取得的 MathWorks 乘用車資料 / 官方模型、MF 版本與 R2026a 相容性。只確認該階段必要環境能力；不得自行安裝或修復系統。若來源不足先報告具體缺口，不用既有數字或假設補齊。
+
+之後才核定輪胎符號、公式 / 單位、適用域、單輪 / 軸與力輸入規則及容差，再審核 / 實作函數與 run_exp01.m。不能跳到 S2 或控制器。
+
+## 未解問題
+
+- 目標車種 / 輪胎、側向 B/C/D/E、Fz、mu 與工況，既有數字是否能由官方來源重現。
+- 原始曲線偏移與無偏移簡化模型如何取捨；摩擦圓等向假設是否適用。
+- 固定載重與前後軸合成；低速有效域、超限處理、驗收容差。
+- 半徑、車體參數、限制與後軸力可達性；各後續階段工具需求。
+
+## 接手流程
+
+閱讀 AGENTS → research_plan → progress / handoff → git status / diff → 確認本次階段與授權。完成時做適用測試，更新進度 / 交接 / 決策 / 日期 log，檢查 diff，按授權 commit，回報結果與限制並停止。未執行的測試不得報通過。

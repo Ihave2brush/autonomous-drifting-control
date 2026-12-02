@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "record_kind": "template_not_executed",
+  "experiment_id": "pending",
+  "run_id": "pending",
+  "timestamp": null,
+  "started_at": null,
+  "finished_at": null,
+  "git": {
+    "commit_hash": null,
+    "dirty": null,
+    "dirty_snapshot_location": null,
+    "unborn_reason": null
+  },
+  "matlab_version": null,
+  "toolboxes_used": [],
+  "execution_command": null,
+  "execution_hardware": null,
+  "random_seed": null,
+  "randomness_reason": "pending",
+  "termination_reason": null,
+  "test_status": "not_run",
+  "result_file_locations": {
+    "config": "config.json",
+    "metrics": "metrics.json",
+    "numerical": null,
+    "figures": [],
+    "summary": "summary.md"
+  },
+  "known_limitations": [
+    "Template only; no experiment executed."
+  ]
+}

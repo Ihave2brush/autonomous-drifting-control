@@ -1,0 +1,25 @@
+symbol,description,value,unit,source_locator,assumptions,status,source_version,operating_conditions
+m,vehicle_mass,,kg,,,pending,,
+Iz,yaw_moment_of_inertia,,kg*m^2,,,pending,,
+lf,cg_to_front_axle,,m,,,pending,,
+lr,cg_to_rear_axle,,m,,,pending,,
+g,gravity_acceleration,,m/s^2,,,pending,,
+Fzf,front_axle_normal_load,,N,,,pending,,
+Fzr,rear_axle_normal_load,,N,,,pending,,
+mu,road_tire_friction_coefficient,1.0883691764174832,1,mu=Dy/Fz_ref; config/tire_parameters.m,Effective lateral coefficient; equal longitudinal capacity is an assumption,derived_envelope_assumption,R2026a Update 5; Extended Tire Features 26.1.3; MF52,single tire; Fz=4300 N; gamma=0 rad; Vx=27.78 m/s; API IP=262000; abs(alpha)<=0.3239 rad
+Re,effective_rolling_radius,,m,,,pending,,
+Bx,longitudinal_MF_stiffness_factor,,,,,pending_model_definition,,
+Cx,longitudinal_MF_shape_factor,,,,,pending_model_definition,,
+Dx,longitudinal_MF_peak_factor,,,,,pending_model_definition,,
+Ex,longitudinal_MF_curvature_factor,,,,,pending_model_definition,,
+By,lateral_MF_stiffness_factor,14.398373969811502,rad^-1,fit_official_lateral: MF52 raw lateral output at Fz=4300 N,Odd four-coefficient fit; exact fixed condition only,derived_from_official_output,R2026a Update 5; Extended Tire Features 26.1.3; MF52,single tire; Fz=4300 N; gamma=0 rad; Vx=27.78 m/s; API IP=262000; abs(alpha)<=0.3239 rad
+Cy,lateral_MF_shape_factor,1.4640070848760274,1,fit_official_lateral: MF52 raw lateral output at Fz=4300 N,Odd four-coefficient fit,derived_from_official_output,R2026a Update 5; Extended Tire Features 26.1.3; MF52,single tire; Fz=4300 N; gamma=0 rad; Vx=27.78 m/s; API IP=262000; abs(alpha)<=0.3239 rad
+Dy,lateral_MF_peak_factor,4679.9874585951775,N,fit_official_lateral: MF52 raw lateral output at Fz=4300 N,Single tire force scale,derived_from_official_output,R2026a Update 5; Extended Tire Features 26.1.3; MF52,single tire; Fz=4300 N; gamma=0 rad; Vx=27.78 m/s; API IP=262000; abs(alpha)<=0.3239 rad
+Ey,lateral_MF_curvature_factor,-1.6270929866324009,1,fit_official_lateral: MF52 raw lateral output at Fz=4300 N,Odd four-coefficient fit,derived_from_official_output,R2026a Update 5; Extended Tire Features 26.1.3; MF52,single tire; Fz=4300 N; gamma=0 rad; Vx=27.78 m/s; API IP=262000; abs(alpha)<=0.3239 rad
+combined_slip_params,method_specific_parameters,,1,docs/model_specification.md simplified force-circle equation,Force-input reduction; no kappa dynamics,formula_selected,R2026a Update 5; Extended Tire Features 26.1.3; MF52,single tire; Fz=4300 N; gamma=0 rad; Vx=27.78 m/s; API IP=262000; abs(alpha)<=0.3239 rad
+R,skidpad_cg_path_radius,,m,,,pending,,
+Fz_ref,reference_single_tire_load,4300,N,Selected nominal synthetic operating condition; checked against official FZMIN/FZMAX,No extrapolation to other positive loads,selected_S1_condition,R2026a Update 5; Extended Tire Features 26.1.3; MF52,Same fixed condition as tire_parameters.m
+alpha_max,symmetric_fitted_domain,0.3239,rad,min(-model.ALPMIN;model.ALPMAX) from tireModel.builtin,ISO alpha sign reversed; symmetric subset,selected_S1_condition,R2026a Update 5; Extended Tire Features 26.1.3; MF52,Same fixed condition as tire_parameters.m
+gamma_ref,reference_camber,0,rad,Selected zero-camber operating condition,No camber sensitivity validation,selected_S1_condition,R2026a Update 5; Extended Tire Features 26.1.3; MF52,Same fixed condition as tire_parameters.m
+Vx_ref,reference_forward_speed,27.78,m/s,Selected synthetic operating condition; checked against model.VXLOW,No speed sensitivity validation,selected_S1_condition,R2026a Update 5; Extended Tire Features 26.1.3; MF52,Same fixed condition as tire_parameters.m
+pressure_ref,API_inflation_pressure_input,262000,Pa,MathWorks tireModel.compute example uses Pa-valued IP; local MF52 invariance check,Public property docs also say kPa; pressure effect not inferred,selected_S1_condition,R2026a Update 5; Extended Tire Features 26.1.3; MF52,Same fixed condition as tire_parameters.m

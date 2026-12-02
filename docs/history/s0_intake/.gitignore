@@ -1,0 +1,30 @@
+# 工作階段提供的本機設定及敏感資料
+/.agents/
+/.codex/
+/.aws/
+.env
+.env.*
+!.env.example
+
+# MATLAB / Simulink 暫存及產生物
+*.asv
+*.m~
+*.slxc
+*.mex*
+slprj/
+*_ert_rtw/
+*_grt_rtw/
+codegen/
+matlab_crash_dump*
+java.log.*
+
+# 本機編輯器 / 作業系統
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*~
+
+# 所有執行結果預設可重建；保留說明
+/results/*
+!/results/README.md

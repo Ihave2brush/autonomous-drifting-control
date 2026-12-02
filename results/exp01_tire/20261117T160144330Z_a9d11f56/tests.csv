@@ -1,0 +1,15 @@
+name,passed,failed,incomplete,duration_s
+test_tire_model/testZeroSlip,1,0,0,0.130884
+test_tire_model/testSignAndOddSymmetry,1,0,0,0.010725
+test_tire_model/testSmallAngleStiffness,1,0,0,0.026832
+test_tire_model/testLinearModel,1,0,0,0.017868
+test_tire_model/testContinuityAndBoundary,1,0,0,0.002818
+test_tire_model/testPureLimit,1,0,0,0.002623
+test_tire_model/testIncreasingUtilization,1,0,0,0.01029
+test_tire_model/testFrictionCircleBothDirections,1,0,0,0.002307
+test_tire_model/testFiniteRealAndShape,1,0,0,0.011161
+test_tire_model/testZeroAndUnsupportedLoad,1,0,0,0.050475
+test_tire_model/testLongitudinalRejection,1,0,0,0.009721
+test_tire_model/testInvalidAlphaAndForce,1,0,0,0.023632
+test_tire_model/testInvalidParameters,1,0,0,0.004272
+test_tire_model/testPeakAndGridConvergence,1,0,0,0.01224

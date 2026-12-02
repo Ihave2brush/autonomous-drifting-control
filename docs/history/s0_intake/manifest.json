@@ -1,0 +1,125 @@
+{
+  "status": "intake_inventory_not_validation",
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 392,
+      "sha256": "0d9e199d26b2815b99c6788ac90a96fe6a180fb14bcc3864d49f68a1f523fe93"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 1926,
+      "sha256": "fd0af78b5b2946cad200e9a9684079ca52f90b2b808c4ed737f3f386d5ce208e"
+    },
+    {
+      "path": "README.md",
+      "bytes": 2691,
+      "sha256": "69058c2eb4994d70f3f3c292cdb2f4e2b5cb71d873cbe4691ae0e5a0499c1708"
+    },
+    {
+      "path": "config/README.md",
+      "bytes": 775,
+      "sha256": "875eed7ef6189bef0f32b9cd02cd933296a09c510cc4a933093bb3061ddeeb01"
+    },
+    {
+      "path": "config/parameter_registry.csv",
+      "bytes": 1004,
+      "sha256": "bd955077fa4c475d898ab6c6308669ce2b06f38eed0ce08d5c6653ee149a56b0"
+    },
+    {
+      "path": "config/tire_parameters.m",
+      "bytes": 1470,
+      "sha256": "6d38b2e84711175e76211484c9fe7850681d4236580f914ac16f7f5096a35433"
+    },
+    {
+      "path": "docs/implementation_plan.md",
+      "bytes": 4534,
+      "sha256": "110766906405062716f1915363474cd1af3666d345ef9f0b43e87d1e265e0f28"
+    },
+    {
+      "path": "docs/proposal.md",
+      "bytes": 5454,
+      "sha256": "7b8c501fc5921aa68c408e2fef0e3f8075caeca421ac5c2c639a20335c31037b"
+    },
+    {
+      "path": "docs/stage1_status.md",
+      "bytes": 2422,
+      "sha256": "308bc424797e6f19604924ce676de17cf2dc1d49b6a7a07efb256834c1beda33"
+    },
+    {
+      "path": "docs/tire_model_specification.md",
+      "bytes": 2590,
+      "sha256": "9e211f4fd5a36dddf6145f8c6a7f06a157510b667439699a0292db7022e122cc"
+    },
+    {
+      "path": "docs/vehicle_parameter_sources.md",
+      "bytes": 4621,
+      "sha256": "e659db63d4acca82dae6173c0da82a686d34a5f4c0d56c17e86d9c922e45242f"
+    },
+    {
+      "path": "experiments/exp01_tire/README.md",
+      "bytes": 4023,
+      "sha256": "2ffe3842a86dc853b5ce62b3973db5d993ef383deacea696b76b21e147b058f2"
+    },
+    {
+      "path": "experiments/exp01_tire/fit_official_lateral.m",
+      "bytes": 4010,
+      "sha256": "3c487820d270ffd85637978ad516b92b39b3d0ed4687393333202c257e83c9ec"
+    },
+    {
+      "path": "models/README.md",
+      "bytes": 304,
+      "sha256": "4c22db04bb9da7577682bf832cf3df7514f8c77a173e31f329bc4ce011b034b5"
+    },
+    {
+      "path": "models/combined_slip.m",
+      "bytes": 1123,
+      "sha256": "493ab1b4053490096aa62c94c1323004435c0907b2ec82d8bd509bf7759c7411"
+    },
+    {
+      "path": "models/pacejka_lateral.m",
+      "bytes": 1597,
+      "sha256": "0e39994502a8489895717e9a74921a30e1bd5d2d297494508bb71b9ff213135e"
+    },
+    {
+      "path": "results/README.md",
+      "bytes": 324,
+      "sha256": "9a216c1a44be842d94ec70a6eef8cb46a4add5e1df5b282a7c5d5234be56af06"
+    },
+    {
+      "path": "results/exp01_tire/README.md",
+      "bytes": 237,
+      "sha256": "06a5dd4b1d73d503f31568b9de8c82b020238e9e003cef743e9868b4f5c552c8"
+    },
+    {
+      "path": "results/exp01_tire/cli_probe.json",
+      "bytes": 273,
+      "sha256": "9d2eb212a362e7774c4fd8b4f1f722d7e1a3567bec24decf45f517f7bb4f9b8f"
+    },
+    {
+      "path": "results/exp01_tire/initial_fit.json",
+      "bytes": 1216,
+      "sha256": "dbd36f7a02694d8603f9e6e1833bcdc9f1d8e55b931bf6b306c85fc3bb50fb2b"
+    },
+    {
+      "path": "results/exp01_tire/initial_fit.mat",
+      "bytes": 53332,
+      "sha256": "d77a8fda121a6baa54bcef6041e118d334e1096bbb65e3046fdc94a5b2cc3011"
+    },
+    {
+      "path": "results/exp01_tire/official_probe.mat",
+      "bytes": 65028,
+      "sha256": "72158bf42dc67793829d96db7fcc15e2b71a84911dc783ab637e3da146804678"
+    },
+    {
+      "path": "tests/README.md",
+      "bytes": 307,
+      "sha256": "aab39431ff30bc394f28774c76daa2b5ad581faa35fd9a1eb945412fcec7d180"
+    },
+    {
+      "path": "tests/test_tire_model.m",
+      "bytes": 4543,
+      "sha256": "c56c86eaebf5e92c9dacfd0e47b5eb844388d918db6c85f8aa67a9fe32ce4dcb"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "first_run": "20261117T160530638Z_1d6ba464",
+  "second_run": "20261117T160612199Z_58c6a8a6",
+  "definition": "abs(second-first)/max(1,abs(first))",
+  "threshold": 1E-6,
+  "threshold_basis": "Predeclared deterministic independent-process reproducibility tolerance",
+  "metric_names": [
+    "official_rmse",
+    "official_max_error",
+    "validation_rmse",
+    "validation_max_error",
+    "slope_relative_error",
+    "official_slope_convergence",
+    "coefficient_reproduction",
+    "linear_small_angle_error",
+    "dense_rmse_change",
+    "dense_max_error_change",
+    "friction_circle_excess",
+    "pure_envelope_excess",
+    "pressure_api_discrepancy",
+    "peak_force"
+  ],
+  "metric_scaled_difference": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "array_names": [
+    "alpha",
+    "pure",
+    "linearAlpha",
+    "linearForce",
+    "combined",
+    "circleFx",
+    "circleFy"
+  ],
+  "array_scaled_difference": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "reference_max_abs_difference_n": 0,
+  "dense_reference_max_abs_difference_n": 0,
+  "status": "pass"
+}

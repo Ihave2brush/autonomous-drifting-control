@@ -1,0 +1,13 @@
+ M config/parameter_registry.csv
+ M config/tire_parameters.m
+ M experiments/exp01_tire/fit_official_lateral.m
+ M tests/test_tire_model.m
+?? config/exp01_settings.m
+?? docs/s1_intake_review.md
+?? docs/s1_validation_protocol.md
+?? experiments/exp01_tire/compare_exp01_runs.m
+?? experiments/exp01_tire/file_sha256.m
+?? experiments/exp01_tire/official_lateral_reference.m
+?? experiments/exp01_tire/run_exp01.m
+?? models/linear_tire.m
+?? results/exp01_tire/20261117T155244876Z_tp193a4929_51ae_49a7_96f1_85baf84a90fa/

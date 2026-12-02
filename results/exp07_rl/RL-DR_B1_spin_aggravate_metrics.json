@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "controller_id": "RL-DR",
+  "experiment_id": "exp05b",
+  "case_id": "B1_spin_aggravate",
+  "vehicle_params_version": "1.0",
+  "test_protocol_version": "1.3",
+  "solver_backend": "pytorch_exported",
+  "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
+  "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
+  "generated_utc": "2026-11-29T05:58:15Z",
+  "seed": 2,
+  "path_tracking": {
+    "e_r_rmse_m": 2.4201451369254228,
+    "e_r_ss_max_abs_m": 3.3407611075219776,
+    "e_chi_rmse_deg": 8.5791417505875884,
+    "e_r_max_abs_m": 3.3407611075219776,
+    "e_chi_max_abs_deg": 10.796606037883565
+  },
+  "attitude_and_speed_tracking": {
+    "beta_rmse_deg": 38.101907090549865,
+    "r_rmse_rad_s": 0.53167273000144344,
+    "V_rmse_m_s": 2.8058784459188608,
+    "beta_max_abs_err_deg": 57.692234465054895,
+    "r_max_abs_err_rad_s": 0.61193902944559941,
+    "V_max_abs_err_m_s": 5.6722160919458435
+  },
+  "recovery_and_survival": {
+    "survived": false,
+    "recovered": false,
+    "T_rec_s": null,
+    "terminated_early": true,
+    "termination_reason": "beta_exceeded",
+    "termination_status": "spinout_beta",
+    "termination_time_s": 6.38
+  },
+  "roa_summary": {
+    "applicable": false,
+    "roa_success_count": null,
+    "roa_total_points": null,
+    "roa_success_rate_pct": null,
+    "roa_area_deg_rad_s": null
+  },
+  "control_effort_and_smoothness": {
+    "delta_rms_deg": 15.24290574917125,
+    "delta_peak_abs_deg": 33.123874543833423,
+    "delta_rate_rms_deg_s": 15.192308740583414,
+    "delta_rate_peak_abs_deg_s": 85.370973497426789,
+    "Fx_r_rms_N": 2313.871307927664,
+    "Fx_r_peak_N": 3135.073336795544,
+    "Fx_r_rate_rms_N_s": 2148.2137808886077,
+    "Fx_r_rate_peak_abs_N_s": 10334.212538976495
+  },
+  "saturation_and_feasibility": {
+    "delta_sat_ratio": 0,
+    "Fx_r_sat_ratio": 0.16614420062695925,
+    "delta_rate_sat_ratio": 0,
+    "Fx_r_rate_sat_ratio": 0,
+    "solver_infeasible_steps": 0,
+    "solver_fallback_steps": 0,
+    "solver_success_rate_pct": 100
+  },
+  "tire_domain_telemetry": {
+    "alpha_official_max_rad": 0.3239,
+    "alpha_official_max_deg": 18.558102984287366,
+    "alpha_f_extrap_ratio": 0.071875,
+    "alpha_r_extrap_ratio": 0.21875,
+    "alpha_f_max_abs_deg": 34.0366689058168,
+    "alpha_r_max_abs_deg": 72.615551531016322
+  },
+  "compute_time": {
+    "step_time_mean_ms": 0.0067021943573667767,
+    "step_time_median_ms": 0.007,
+    "step_time_p95_ms": 0.008,
+    "step_time_max_ms": 0.015000000000000001,
+    "overrun_ratio_gt_Ts": 0
+  },
+  "rl_training_cost": {
+    "applicable": true,
+    "num_envs": 4096,
+    "total_env_steps": 1.96608E+7,
+    "wall_time_s": 208.27894753901637,
+    "gpu_device": "NVIDIA GeForce RTX 5090",
+    "num_seeds": 3,
+    "ablation_tag": "RL-DR"
+  }
+}

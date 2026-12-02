@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "controller_id": "Linear-MPC",
+  "experiment_id": "exp06a",
+  "case_id": "6A_mu_085",
+  "vehicle_params_version": "1.0",
+  "test_protocol_version": "1.3",
+  "solver_backend": "base_matlab",
+  "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
+  "hardware_cpu": "AMD Ryzen 9 9950X 16-Core Processor",
+  "generated_utc": "2026-11-29T01:50:37Z",
+  "seed": null,
+  "path_tracking": {
+    "e_r_rmse_m": 1.5010862703941106,
+    "e_r_ss_max_abs_m": 1.5870273077555246,
+    "e_chi_rmse_deg": 0.074616785943684663,
+    "e_r_max_abs_m": 1.6443008353139577,
+    "e_chi_max_abs_deg": 3.47055071627069
+  },
+  "attitude_and_speed_tracking": {
+    "beta_rmse_deg": 1.8524092968547274,
+    "r_rmse_rad_s": 0.06584346588917149,
+    "V_rmse_m_s": 0.83509954209010062,
+    "beta_max_abs_err_deg": 1.9973229999033697,
+    "r_max_abs_err_rad_s": 0.067569090343686522,
+    "V_max_abs_err_m_s": 1.3399378190214666
+  },
+  "recovery_and_survival": {
+    "survived": true,
+    "recovered": false,
+    "T_rec_s": null,
+    "terminated_early": false,
+    "termination_reason": "none",
+    "termination_status": "completed",
+    "termination_time_s": null
+  },
+  "roa_summary": {
+    "applicable": false,
+    "roa_success_count": null,
+    "roa_total_points": null,
+    "roa_success_rate_pct": null,
+    "roa_area_deg_rad_s": null
+  },
+  "control_effort_and_smoothness": {
+    "delta_rms_deg": 8.6805392082815782,
+    "delta_peak_abs_deg": 8.7839858208581134,
+    "delta_rate_rms_deg_s": 0.91401331985634637,
+    "delta_rate_peak_abs_deg_s": 23.98263457318852,
+    "Fx_r_rms_N": 2235.4642644668165,
+    "Fx_r_peak_N": 2637.7211203134179,
+    "Fx_r_rate_rms_N_s": 1027.9225148040725,
+    "Fx_r_rate_peak_abs_N_s": 11940.24134456813
+  },
+  "saturation_and_feasibility": {
+    "delta_sat_ratio": 0,
+    "Fx_r_sat_ratio": 0,
+    "delta_rate_sat_ratio": 0,
+    "Fx_r_rate_sat_ratio": 0,
+    "solver_infeasible_steps": 0,
+    "solver_fallback_steps": 0,
+    "solver_success_rate_pct": 100
+  },
+  "tire_domain_telemetry": {
+    "alpha_official_max_rad": 0.3239,
+    "alpha_official_max_deg": 18.558102984287366,
+    "alpha_f_extrap_ratio": 0,
+    "alpha_r_extrap_ratio": 0,
+    "alpha_f_max_abs_deg": 2.7971689623265181,
+    "alpha_r_max_abs_deg": 17.495088032871127
+  },
+  "compute_time": {
+    "step_time_mean_ms": 0.046978999999999889,
+    "step_time_median_ms": 0.025,
+    "step_time_p95_ms": 0.050049999999999956,
+    "step_time_max_ms": 0.829,
+    "overrun_ratio_gt_Ts": 0
+  },
+  "rl_training_cost": {
+    "applicable": false,
+    "num_envs": null,
+    "total_env_steps": null,
+    "wall_time_s": null,
+    "gpu_device": null,
+    "num_seeds": null,
+    "ablation_tag": null
+  }
+}

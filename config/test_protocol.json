@@ -1,0 +1,221 @@
+{
+  "version": "1.3",
+  "freeze_date": "2026-11-29",
+  "changelog_v1_1": "ADR-009: Updated nominal Skidpad drift speed from V*=12.0 m/s to V*=14.9 m/s (r*=0.596 rad/s, a_c=0.905g) at R*=25.0 m, mu_scale=1.0 after S3 bifurcation proof showed steady countersteer drifting on Option B dry 235/45R18 tires (mu_nom_r=1.0908) exists in a_c/(mu_r*g) in [0.805, 0.900]. At V*=14.9 m/s both alpha_f* and alpha_r* remain strictly inside the +/-18.56 deg official MF52 domain. Exp 2 unchanged (V0=12.0 m/s); matched-a_c R_generalization pairs and Exp 6A diagnostic_mu_scales [0.95, 1.05] added.",
+  "changelog_v1_2": "ADR-012: Refined nominal Skidpad drift speed from V*=14.9 m/s to V*=15.0 m/s (r*=0.600 rad/s, a_c=9.00 m/s^2 = 0.917g, a_c/(mu_r*g)=0.841) at R*=25.0 m, mu_scale=1.0. Provides nearly 3x wider margin inside the official MF52 +/-18.56 deg domain (alpha_r*=15.62 deg, headroom 2.94 deg vs 1.03 deg at 14.9 m/s), a more centered position in the [0.805, 0.900] bifurcation window, cleaner round IEEE reporting specs, and matched-a_c generalization pairs (R=20 m, V=13.42 m/s) and (R=30 m, V=16.43 m/s).",
+  "changelog_v1_3": "ADR-013: Added Exp 6C (exp06c_axle_pothole_drop) for physically self-consistent per-axle localized pothole / expansion-joint friction drop in the 3-DOF bicycle model: (1) staggered front-then-rear drop with exact wheelbase transit delay L/V*=2.85/15.0=0.19 s (front [6.00, 6.20] s, rear [6.19, 6.39] s, -50% grip), and (2) pure rear-axle drop ([6.00, 6.30] s, -50% grip, front nominal) simulating rear drive-axle grip loss. Left/right single-wheel yaw moment asymmetry is explicitly documented as a 4-wheel (7-DOF) future extension.",
+  "description": "Frozen unified simulation and evaluation protocol for autonomous steady-state circular drifting (D-segment Mid-Size RWD Sedan).",
+  "simulation": {
+    "integrator": "RK4",
+    "dt_sim": 0.002,
+    "dt_sim_hz": 500,
+    "Ts_ctrl": 0.02,
+    "Ts_ctrl_hz": 50,
+    "substeps": 10,
+    "T_sim": 20.0,
+    "ctrl_steps": 1000,
+    "ss_window": [5.0, 20.0],
+    "control_hold": "ZOH"
+  },
+  "skidpad": {
+    "R_star": 25.0,
+    "R_generalization": [20.0, 30.0],
+    "R_generalization_matched_ac": [
+      {"R_m": 20.0, "V_m_s": 13.42},
+      {"R_m": 30.0, "V_m_s": 16.43}
+    ],
+    "V_star": 15.0,
+    "r_star_nominal_rad_s": 0.6,
+    "mu_scale_nominal": 1.0,
+    "direction": "CCW",
+    "direction_sign": 1,
+    "center_m": [0.0, 0.0]
+  },
+  "termination": {
+    "beta_max_deg": 70.0,
+    "beta_max_rad": 1.2217304763960306,
+    "e_r_max_m": 6.0,
+    "vx_min_m_s": 2.0,
+    "rule": "Terminate episode as failed if |beta| > beta_max_rad OR |e_r| > e_r_max_m OR vx < vx_min_m_s."
+  },
+  "recovery_band": {
+    "hold_s": 1.5,
+    "e_beta_deg": 2.0,
+    "e_beta_rad": 0.03490658503988659,
+    "e_r_m": 0.5,
+    "e_chi_deg": 3.0,
+    "e_chi_rad": 0.05235987755982989,
+    "e_yaw_rate_rad_s": 0.08,
+    "rule": "Recovery succeeds if all four tolerances (|e_beta|<=2.0 deg, |e_r|<=0.50 m, |e_chi|<=3.0 deg, |r-r*|<=0.08 rad/s) hold continuously for >= 1.5 s without any termination violation; T_rec is the entry time of that continuous window relative to perturbation start."
+  },
+  "experiments": {
+    "exp02_plant": {
+      "name": "Open-loop 3-DOF nonlinear dynamics validation",
+      "V0_m_s": 12.0,
+      "beta0_deg": 0.0,
+      "r0_rad_s": 0.0,
+      "delta_deg": 8.0,
+      "delta_rad": 0.13962634015954636,
+      "Fx_r_mu_fz_ratios": [0.1, 0.4, 0.7, 0.9],
+      "T_sim_s": 10.0,
+      "mu_scale": 1.0,
+      "step_convergence_dt_coarse_s": 0.002,
+      "step_convergence_dt_fine_s": 0.0005,
+      "step_convergence_max_state_err_tol": 1e-4,
+      "polar_equivalence_tol": 1e-6
+    },
+    "exp03_equilibrium": {
+      "name": "Steady-state drift equilibrium and 3D/5D local linearization",
+      "nominal": {
+        "R_m": 25.0,
+        "V_m_s": 15.0,
+        "mu_scale": 1.0,
+        "direction": "CCW"
+      },
+      "sweeps": {
+        "V_m_s": {
+          "min": 8.0,
+          "max": 16.5,
+          "step": 1.0,
+          "fine_window": [14.5, 15.6],
+          "fine_step": 0.05,
+          "values": [8.0, 9.0, 10.0, 11.0, 12.0, 13.0, 14.0, 14.5, 14.9, 15.0, 15.5, 16.0, 16.5]
+        },
+        "R_m": {
+          "min": 15.0,
+          "max": 35.0,
+          "step": 2.5,
+          "fine_window": [22.5, 26.0],
+          "fine_step": 0.25,
+          "values": [15.0, 17.5, 20.0, 22.5, 25.0, 27.5, 30.0, 32.5, 35.0]
+        },
+        "mu_scale": {
+          "min": 0.5,
+          "max": 1.15,
+          "step": 0.1,
+          "values": [0.5, 0.6, 0.65, 0.7, 0.8, 0.9, 0.95, 1.0, 1.05, 1.1, 1.15],
+          "reference_V_curves_m_s": [15.0, 12.0]
+        }
+      },
+      "residual_inf_tol": 1e-8,
+      "Fx_r_max_eq_ratio": 0.9,
+      "simulink_parity_tol": 1e-6,
+      "pytorch_parity_tol": 1e-5
+    },
+    "exp04a_steady_tracking": {
+      "name": "Small-perturbation steady-state drift tracking",
+      "T_sim_s": 20.0,
+      "ss_window_s": [5.0, 20.0],
+      "mu_scale": 1.0,
+      "d_beta0_deg_values": [-3.0, 3.0],
+      "d_er0_m_values": [-0.5, 0.5],
+      "cases": [
+        {"id": "4A_p3deg_p05m", "d_beta0_deg": 3.0, "d_er0_m": 0.5, "d_r0_rad_s": 0.0, "d_echi0_deg": 0.0},
+        {"id": "4A_m3deg_m05m", "d_beta0_deg": -3.0, "d_er0_m": -0.5, "d_r0_rad_s": 0.0, "d_echi0_deg": 0.0},
+        {"id": "4A_p3deg_m05m", "d_beta0_deg": 3.0, "d_er0_m": -0.5, "d_r0_rad_s": 0.0, "d_echi0_deg": 0.0},
+        {"id": "4A_m3deg_p05m", "d_beta0_deg": -3.0, "d_er0_m": 0.5, "d_r0_rad_s": 0.0, "d_echi0_deg": 0.0}
+      ],
+      "state_mapping": "vx0 = V_star*cos(beta_star + d_beta0); vy0 = V_star*sin(beta_star + d_beta0); r0 = r_star + d_r0; e_r0 = d_er0; e_chi0 = d_echi0"
+    },
+    "exp04b_radial_recovery": {
+      "name": "Large radial offset circular-path recovery (including LQR-3D vs 5D comparison)",
+      "T_sim_s": 20.0,
+      "mu_scale": 1.0,
+      "e_r0_m_values": [3.0, -3.0],
+      "cases": [
+        {"id": "4B_outer_p3m", "e_r0_m": 3.0, "d_beta0_deg": 0.0, "d_r0_rad_s": 0.0, "d_echi0_deg": 0.0},
+        {"id": "4B_inner_m3m", "e_r0_m": -3.0, "d_beta0_deg": 0.0, "d_r0_rad_s": 0.0, "d_echi0_deg": 0.0}
+      ],
+      "include_lqr_3d_comparison": true
+    },
+    "exp05a_roa_grid": {
+      "name": "2D Region of Attraction (RoA) initial perturbation sweep",
+      "T_sim_s": 20.0,
+      "mu_scale": 1.0,
+      "d_beta0_deg_min": -30.0,
+      "d_beta0_deg_max": 30.0,
+      "d_beta0_deg_step": 5.0,
+      "d_beta0_deg_grid": [-30.0, -25.0, -20.0, -15.0, -10.0, -5.0, 0.0, 5.0, 10.0, 15.0, 20.0, 25.0, 30.0],
+      "d_r0_rad_s_min": -1.2,
+      "d_r0_rad_s_max": 1.2,
+      "d_r0_rad_s_step": 0.2,
+      "d_r0_rad_s_grid": [-1.2, -1.0, -0.8, -0.6, -0.4, -0.2, 0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2],
+      "grid_dims": [13, 13],
+      "total_points": 169,
+      "e_r0_m": 0.0,
+      "e_chi0_rad": 0.0,
+      "state_mapping": "vx0 = V_star*cos(beta_star + d_beta0); vy0 = V_star*sin(beta_star + d_beta0); r0 = r_star + d_r0; e_r0 = 0; e_chi0 = 0"
+    },
+    "exp05b_midrun_impulse": {
+      "name": "Mid-run impulsive disturbance recovery",
+      "T_sim_s": 20.0,
+      "mu_scale": 1.0,
+      "t_impulse_s": 5.0,
+      "cases": [
+        {
+          "id": "B1_spin_aggravate",
+          "label": "Spin-aggravating impulse",
+          "d_beta_deg": -12.0,
+          "d_beta_rad": -0.20943951023931953,
+          "d_r_rad_s": 0.5
+        },
+        {
+          "id": "B2_drift_knockout",
+          "label": "Drift-knockout impulse",
+          "d_beta_deg": 12.0,
+          "d_beta_rad": 0.20943951023931953,
+          "d_r_rad_s": -0.4
+        }
+      ],
+      "impulse_rule": "At t = t_impulse_s, preserve speed V = sqrt(vx^2 + vy^2), update beta_new = atan2(vy, vx) + d_beta, set vx = V*cos(beta_new), vy = V*sin(beta_new), and r = r + d_r; e_r and e_chi update consistently with velocity vector rotation (e_chi_new = wrap(e_chi + d_beta))."
+    },
+    "exp06a_mu_mismatch": {
+      "name": "Constant road friction mismatch robustness",
+      "T_sim_s": 20.0,
+      "ss_window_s": [5.0, 20.0],
+      "mu_scale_values": [0.7, 0.85, 1.0, 1.15],
+      "diagnostic_mu_scales": [0.95, 1.05],
+      "controller_assumed_mu_scale": 1.0
+    },
+    "exp06b_mu_step_drop": {
+      "name": "Mid-run low-friction patch step drop and recovery",
+      "T_sim_s": 20.0,
+      "t_drop_s": [6.0, 7.5],
+      "mu_scale_nominal": 1.0,
+      "mu_scale_drop": 0.7,
+      "controller_assumed_mu_scale": 1.0
+    },
+    "exp06c_axle_pothole_drop": {
+      "name": "Per-axle localized pothole / expansion-joint friction drop (3-DOF self-consistent)",
+      "T_sim_s": 20.0,
+      "wheelbase_delay_s": 0.19,
+      "mu_scale_nominal": 1.0,
+      "controller_assumed_mu_scale": 1.0,
+      "modeling_note": "In a 3-DOF single-track bicycle model (no track width), left/right single-wheel yaw-moment asymmetry is deferred to 4-wheel (7-DOF) future work; Exp 6C captures physically self-consistent per-axle localized grip drops with exact wheelbase transit delay dt = L / V* = 2.85 / 15.0 = 0.190 s.",
+      "cases": [
+        {
+          "id": "6C_staggered_pothole",
+          "label": "Staggered front-then-rear pothole / expansion joint (3.0 m strip, -50% grip, 0.19 s axle delay)",
+          "front_drop_s": [6.0, 6.2],
+          "rear_drop_s": [6.19, 6.39],
+          "mu_scale_drop_f": 0.5,
+          "mu_scale_drop_r": 0.5
+        },
+        {
+          "id": "6C_rear_axle_drop",
+          "label": "Pure rear-axle localized grip drop (4.5 m patch, -50% rear grip, front nominal)",
+          "front_drop_s": [],
+          "rear_drop_s": [6.0, 6.3],
+          "mu_scale_drop_f": 1.0,
+          "mu_scale_drop_r": 0.5
+        }
+      ]
+    },
+    "exp07_rl_comparison": {
+      "name": "Exported PyTorch RL policies evaluated in identical Simulink/MATLAB benchmark",
+      "ablations": ["RL-Base", "RL-DR", "RL-DR-Hist"],
+      "pytorch_simulink_action_tol": 1e-6,
+      "inference_time_target_ms": 0.5
+    }
+  }
+}

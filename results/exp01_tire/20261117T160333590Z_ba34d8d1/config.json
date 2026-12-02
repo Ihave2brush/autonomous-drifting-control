@@ -1,0 +1,362 @@
+{
+  "schema_version": "1.0",
+  "record_kind": "executed_config",
+  "model": {
+    "name": "Mid-size passenger car 235/45R18",
+    "version": "R2026a / Extended Tire Features 26.1.3 / MF52",
+    "coordinate_convention": "x forward, y left, z up; alpha=-atan2(vy,vx)",
+    "wheel_or_axle": "single_tire"
+  },
+  "parameters": {
+    "model_name": "Mid-size passenger car 235/45R18",
+    "model_type": "MF52",
+    "B": 14.398373969811502,
+    "C": 1.4640070848760274,
+    "D": 4679.9874585951775,
+    "E": -1.6270929866324009,
+    "Fz": 4300,
+    "mu": 1.0883691764174832,
+    "alpha_max": 0.3239,
+    "gamma": 0,
+    "Vx": 27.78,
+    "pressure_pa": 262000,
+    "fit_intervals": 800,
+    "derivative_step": 1E-6,
+    "utilization": [
+      0,
+      0.25,
+      0.5,
+      0.75,
+      0.9,
+      1
+    ],
+    "source_url": "https://www.mathworks.com/help/vdynblks/ug/tiremodel.builtin.html",
+    "linear_alpha_max": 0.01,
+    "source_version": "R2026a / Extended Tire Features 26.1.3 / MF52"
+  },
+  "numerics": {
+    "fit_rmse_fz_fraction": 0.04,
+    "fit_max_error_fz_fraction": 0.06,
+    "fit_slope_relative": 0.01,
+    "linear_error_fraction": 0.02,
+    "official_slope_convergence_relative": 1E-6,
+    "coefficient_relative": 1E-5,
+    "force_squared_eps_multiplier": 128,
+    "grid_metric_abs_n": 0.5,
+    "repeat_relative": 1E-6,
+    "reference_dense_points": 3201,
+    "circle_alpha_points": 301,
+    "circle_utilization_points": 121,
+    "protocol": "docs/s1_validation_protocol.md",
+    "method": "Static evaluation; fminsearch for reference fitting",
+    "step_size_s": null,
+    "controller_period_s": null,
+    "time_not_applicable_reason": "No time integration or controller in S1",
+    "solver_settings": {
+      "solver": "fminsearch",
+      "MaxIter": 4000,
+      "MaxFunEvals": 12000,
+      "TolX": 1E-10,
+      "TolFun": 1E-12,
+      "starts_B_C_E": [
+        [
+          8,
+          1.3,
+          -1
+        ],
+        [
+          12,
+          1.5,
+          0
+        ],
+        [
+          18,
+          1.7,
+          0.5
+        ]
+      ]
+    }
+  },
+  "scenario": "Fixed-condition pure lateral and specified longitudinal force sweep",
+  "initial_conditions": "Not applicable: static algebraic force evaluation",
+  "inputs_and_limits": {
+    "alpha_rad": [
+      -0.3239,
+      0.3239
+    ],
+    "Fz_N": 4300,
+    "Fx_N": [
+      -4679.9874585951775,
+      4679.9874585951775
+    ]
+  },
+  "random_seed": null,
+  "randomness_reason": "Deterministic grids and optimization starts",
+  "parameter_sources": [
+    {
+      "symbol": "m",
+      "description": "vehicle_mass",
+      "value": null,
+      "unit": "kg",
+      "source_locator": null,
+      "assumptions": null,
+      "status": "pending",
+      "source_version": null,
+      "operating_conditions": null
+    },
+    {
+      "symbol": "Iz",
+      "description": "yaw_moment_of_inertia",
+      "value": null,
+      "unit": "kg*m^2",
+      "source_locator": null,
+      "assumptions": null,
+      "status": "pending",
+      "source_version": null,
+      "operating_conditions": null
+    },
+    {
+      "symbol": "lf",
+      "description": "cg_to_front_axle",
+      "value": null,
+      "unit": "m",
+      "source_locator": null,
+      "assumptions": null,
+      "status": "pending",
+      "source_version": null,
+      "operating_conditions": null
+    },
+    {
+      "symbol": "lr",
+      "description": "cg_to_rear_axle",
+      "value": null,
+      "unit": "m",
+      "source_locator": null,
+      "assumptions": null,
+      "status": "pending",
+      "source_version": null,
+      "operating_conditions": null
+    },
+    {
+      "symbol": "g",
+      "description": "gravity_acceleration",
+      "value": null,
+      "unit": "m/s^2",
+      "source_locator": null,
+      "assumptions": null,
+      "status": "pending",
+      "source_version": null,
+      "operating_conditions": null
+    },
+    {
+      "symbol": "Fzf",
+      "description": "front_axle_normal_load",
+      "value": null,
+      "unit": "N",
+      "source_locator": null,
+      "assumptions": null,
+      "status": "pending",
+      "source_version": null,
+      "operating_conditions": null
+    },
+    {
+      "symbol": "Fzr",
+      "description": "rear_axle_normal_load",
+      "value": null,
+      "unit": "N",
+      "source_locator": null,
+      "assumptions": null,
+      "status": "pending",
+      "source_version": null,
+      "operating_conditions": null
+    },
+    {
+      "symbol": "mu",
+      "description": "road_tire_friction_coefficient",
+      "value": 1.0883691764174832,
+      "unit": "1",
+      "source_locator": "mu=Dy/Fz_ref; config/tire_parameters.m",
+      "assumptions": "Effective lateral coefficient; equal longitudinal capacity is an assumption",
+      "status": "derived_envelope_assumption",
+      "source_version": "R2026a Update 5; Extended Tire Features 26.1.3; MF52",
+      "operating_conditions": "single tire; Fz=4300 N; gamma=0 rad; Vx=27.78 m/s; API IP=262000; abs(alpha)<=0.3239 rad"
+    },
+    {
+      "symbol": "Re",
+      "description": "effective_rolling_radius",
+      "value": null,
+      "unit": "m",
+      "source_locator": null,
+      "assumptions": null,
+      "status": "pending",
+      "source_version": null,
+      "operating_conditions": null
+    },
+    {
+      "symbol": "Bx",
+      "description": "longitudinal_MF_stiffness_factor",
+      "value": null,
+      "unit": null,
+      "source_locator": null,
+      "assumptions": null,
+      "status": "pending_model_definition",
+      "source_version": null,
+      "operating_conditions": null
+    },
+    {
+      "symbol": "Cx",
+      "description": "longitudinal_MF_shape_factor",
+      "value": null,
+      "unit": null,
+      "source_locator": null,
+      "assumptions": null,
+      "status": "pending_model_definition",
+      "source_version": null,
+      "operating_conditions": null
+    },
+    {
+      "symbol": "Dx",
+      "description": "longitudinal_MF_peak_factor",
+      "value": null,
+      "unit": null,
+      "source_locator": null,
+      "assumptions": null,
+      "status": "pending_model_definition",
+      "source_version": null,
+      "operating_conditions": null
+    },
+    {
+      "symbol": "Ex",
+      "description": "longitudinal_MF_curvature_factor",
+      "value": null,
+      "unit": null,
+      "source_locator": null,
+      "assumptions": null,
+      "status": "pending_model_definition",
+      "source_version": null,
+      "operating_conditions": null
+    },
+    {
+      "symbol": "By",
+      "description": "lateral_MF_stiffness_factor",
+      "value": 14.398373969811502,
+      "unit": "rad^-1",
+      "source_locator": "fit_official_lateral: MF52 raw lateral output at Fz=4300 N",
+      "assumptions": "Odd four-coefficient fit; exact fixed condition only",
+      "status": "derived_from_official_output",
+      "source_version": "R2026a Update 5; Extended Tire Features 26.1.3; MF52",
+      "operating_conditions": "single tire; Fz=4300 N; gamma=0 rad; Vx=27.78 m/s; API IP=262000; abs(alpha)<=0.3239 rad"
+    },
+    {
+      "symbol": "Cy",
+      "description": "lateral_MF_shape_factor",
+      "value": 1.4640070848760274,
+      "unit": "1",
+      "source_locator": "fit_official_lateral: MF52 raw lateral output at Fz=4300 N",
+      "assumptions": "Odd four-coefficient fit",
+      "status": "derived_from_official_output",
+      "source_version": "R2026a Update 5; Extended Tire Features 26.1.3; MF52",
+      "operating_conditions": "single tire; Fz=4300 N; gamma=0 rad; Vx=27.78 m/s; API IP=262000; abs(alpha)<=0.3239 rad"
+    },
+    {
+      "symbol": "Dy",
+      "description": "lateral_MF_peak_factor",
+      "value": 4679.9874585951775,
+      "unit": "N",
+      "source_locator": "fit_official_lateral: MF52 raw lateral output at Fz=4300 N",
+      "assumptions": "Single tire force scale",
+      "status": "derived_from_official_output",
+      "source_version": "R2026a Update 5; Extended Tire Features 26.1.3; MF52",
+      "operating_conditions": "single tire; Fz=4300 N; gamma=0 rad; Vx=27.78 m/s; API IP=262000; abs(alpha)<=0.3239 rad"
+    },
+    {
+      "symbol": "Ey",
+      "description": "lateral_MF_curvature_factor",
+      "value": -1.6270929866324009,
+      "unit": "1",
+      "source_locator": "fit_official_lateral: MF52 raw lateral output at Fz=4300 N",
+      "assumptions": "Odd four-coefficient fit",
+      "status": "derived_from_official_output",
+      "source_version": "R2026a Update 5; Extended Tire Features 26.1.3; MF52",
+      "operating_conditions": "single tire; Fz=4300 N; gamma=0 rad; Vx=27.78 m/s; API IP=262000; abs(alpha)<=0.3239 rad"
+    },
+    {
+      "symbol": "combined_slip_params",
+      "description": "method_specific_parameters",
+      "value": null,
+      "unit": "1",
+      "source_locator": "docs/model_specification.md simplified force-circle equation",
+      "assumptions": "Force-input reduction; no kappa dynamics",
+      "status": "formula_selected",
+      "source_version": "R2026a Update 5; Extended Tire Features 26.1.3; MF52",
+      "operating_conditions": "single tire; Fz=4300 N; gamma=0 rad; Vx=27.78 m/s; API IP=262000; abs(alpha)<=0.3239 rad"
+    },
+    {
+      "symbol": "R",
+      "description": "skidpad_cg_path_radius",
+      "value": null,
+      "unit": "m",
+      "source_locator": null,
+      "assumptions": null,
+      "status": "pending",
+      "source_version": null,
+      "operating_conditions": null
+    },
+    {
+      "symbol": "Fz_ref",
+      "description": "reference_single_tire_load",
+      "value": 4300,
+      "unit": "N",
+      "source_locator": "Selected nominal synthetic operating condition; checked against official FZMIN/FZMAX",
+      "assumptions": "No extrapolation to other positive loads",
+      "status": "selected_S1_condition",
+      "source_version": "R2026a Update 5; Extended Tire Features 26.1.3; MF52",
+      "operating_conditions": "Same fixed condition as tire_parameters.m"
+    },
+    {
+      "symbol": "alpha_max",
+      "description": "symmetric_fitted_domain",
+      "value": 0.3239,
+      "unit": "rad",
+      "source_locator": "min(-model.ALPMIN;model.ALPMAX) from tireModel.builtin",
+      "assumptions": "ISO alpha sign reversed; symmetric subset",
+      "status": "selected_S1_condition",
+      "source_version": "R2026a Update 5; Extended Tire Features 26.1.3; MF52",
+      "operating_conditions": "Same fixed condition as tire_parameters.m"
+    },
+    {
+      "symbol": "gamma_ref",
+      "description": "reference_camber",
+      "value": 0,
+      "unit": "rad",
+      "source_locator": "Selected zero-camber operating condition",
+      "assumptions": "No camber sensitivity validation",
+      "status": "selected_S1_condition",
+      "source_version": "R2026a Update 5; Extended Tire Features 26.1.3; MF52",
+      "operating_conditions": "Same fixed condition as tire_parameters.m"
+    },
+    {
+      "symbol": "Vx_ref",
+      "description": "reference_forward_speed",
+      "value": 27.78,
+      "unit": "m/s",
+      "source_locator": "Selected synthetic operating condition; checked against model.VXLOW",
+      "assumptions": "No speed sensitivity validation",
+      "status": "selected_S1_condition",
+      "source_version": "R2026a Update 5; Extended Tire Features 26.1.3; MF52",
+      "operating_conditions": "Same fixed condition as tire_parameters.m"
+    },
+    {
+      "symbol": "pressure_ref",
+      "description": "API_inflation_pressure_input",
+      "value": 262000,
+      "unit": "Pa",
+      "source_locator": "MathWorks tireModel.compute example uses Pa-valued IP; local MF52 invariance check",
+      "assumptions": "Public property docs also say kPa; pressure effect not inferred",
+      "status": "selected_S1_condition",
+      "source_version": "R2026a Update 5; Extended Tire Features 26.1.3; MF52",
+      "operating_conditions": "Same fixed condition as tire_parameters.m"
+    }
+  ],
+  "parameter_source_evidence": "source_snapshot/config/parameter_registry.csv"
+}

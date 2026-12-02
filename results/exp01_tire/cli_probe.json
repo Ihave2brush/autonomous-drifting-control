@@ -1,0 +1,14 @@
+{
+  "command": [
+    "/usr/local/MATLAB/R2026a/bin/matlab",
+    "-batch",
+    "disp(version); disp('STAGE1_CLI_OK')"
+  ],
+  "returncode": 1,
+  "stdout": "",
+  "stderr": "",
+  "success_marker": false,
+  "timeout": false,
+  "elapsed_seconds": 0.635,
+  "date": "2026-11-17"
+}

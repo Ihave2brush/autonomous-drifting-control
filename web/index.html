@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Autonomous Steady-State Drifting Control | Interactive Research Showcase</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>Autonomous Drifting Control</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#replay">即時甩尾回放</a>
+        <a href="#roa">2D RoA 探索</a>
+        <a href="#tables">量化總表</a>
+        <a href="#figures">IEEE 圖集</a>
+        <a href="#findings">核心結論</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="eyebrow">NTU Vehicle Dynamics &amp; Control Research Showcase</div>
+        <h1>Autonomous Steady-State Drifting Control &amp; Comparative Analysis</h1>
+        <p class="hero-zh">非線性動力學單車模型與 Pacejka 輪胎模型下之自動穩態甩尾控制比較：LQR · Linear MPC · NMPC · RL</p>
+        <div class="spec-pills">
+          <span class="pill">D-segment 中型後驅房車 (1,750 kg)</span>
+          <span class="pill">Option B MF52 235/45R18 輪胎</span>
+          <span class="pill">基準工況 R* = 25 m, V* = 15.0 m/s</span>
+          <span class="pill">500 Hz RK4 / 50 Hz ZOH 統一評測</span>
+          <span class="pill pill-pass">62 / 62 自動化測試通過</span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">最大 2D 穩定恢復域 (NMPC)</div>
+            <div class="kpi-value" style="color:#009E73;">86.4%</div>
+            <div class="kpi-sub">146 / 169 點恢復 · B2 衝擊僅 1.74 s</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">零樣本跨半徑 &amp; 低 μ 唯一收斂</div>
+            <div class="kpi-value" style="color:#CC79A7;">20 / 20</div>
+            <div class="kpi-sub">RL-DR-Hist 跨 R=20/30 m · μ=0.85 僅 0.058 m</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">微秒級 CPU 推論速度</div>
+            <div class="kpi-value" style="color:#0072B2;">0.0072 ms</div>
+            <div class="kpi-sub">RL-DR-Hist 比 NMPC (1.91 ms) 快 265 倍</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">雙平台機器精度對齊</div>
+            <div class="kpi-value" style="color:#E69F00;">10⁻¹³</div>
+            <div class="kpi-sub">PyTorch RTX 5090 (2.31e-13) · Simulink (6.66e-16)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Flagship 1: Interactive Multi-Car Drift Replay -->
+    <section id="replay" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>1. 即時多車 2D Skidpad 甩尾互動播放器</h2>
+            <p class="section-desc">100% 載入真實 50 Hz 模擬軌跡數據，可切換 9 組關鍵實驗情境、自由勾選同場比拼的控制器、調整慢動作與跟車特寫視角，觀察前輪反打角 δ(t) 與四通道即時波形。</p>
+          </div>
+        </div>
+
+        <!-- Scenario Selector -->
+        <div id="scenario-tabs" class="scenario-tabs" role="tablist"></div>
+
+        <div class="replay-card">
+          <div class="replay-header">
+            <div>
+              <h3 id="sc-title">Loading...</h3>
+              <p id="sc-subtitle" class="muted"></p>
+            </div>
+            <div id="event-badge" class="event-badge hidden"></div>
+          </div>
+
+          <!-- Controls Bar -->
+          <div class="controls-bar">
+            <div class="controls-left">
+              <button id="btn-play" class="btn btn-primary" title="空白鍵 Play/Pause">⏸ 暫停</button>
+              <button id="btn-reset" class="btn" title="重播">↺ 重置</button>
+              <div class="speed-group" aria-label="播放速度">
+                <button class="btn btn-sm speed-btn" data-speed="0.25">0.25×</button>
+                <button class="btn btn-sm speed-btn" data-speed="0.5">0.5×</button>
+                <button class="btn btn-sm speed-btn active" data-speed="1">1×</button>
+                <button class="btn btn-sm speed-btn" data-speed="2">2×</button>
+              </div>
+              <div class="camera-group" aria-label="鏡頭視角">
+                <button id="btn-cam-overview" class="btn btn-sm active">全景 Skidpad</button>
+                <button id="btn-cam-zoom" class="btn btn-sm">跟車特寫</button>
+              </div>
+            </div>
+            <div class="time-scrubber">
+              <span id="time-display" class="mono">t = 0.00 s</span>
+              <input id="time-slider" type="range" min="0" max="20" step="0.02" value="0" />
+              <span class="mono muted">/ 20.0 s</span>
+            </div>
+          </div>
+
+          <!-- Controller Visibility Toggles -->
+          <div id="ctrl-toggles" class="ctrl-toggles"></div>
+
+          <!-- Main Split View: Skidpad Canvas + Telemetry Charts -->
+          <div class="replay-grid">
+            <div class="skidpad-panel">
+              <canvas id="skidpad-canvas" width="760" height="700"></canvas>
+              <div class="canvas-legend">
+                <span><i class="swatch-dashed"></i> 目標圓 R*</span>
+                <span><i class="swatch-band"></i> ±0.50 m 恢復帶</span>
+                <span><i class="swatch-limit"></i> ±6.0 m 出界線</span>
+                <span><i class="swatch-vec"></i> 速度方向 V (顯示 β)</span>
+              </div>
+            </div>
+
+            <div class="telemetry-panel">
+              <div id="live-readouts" class="live-readouts"></div>
+              <div class="charts-stack">
+                <div class="chart-box">
+                  <div class="chart-label">側滑角 β [deg] <span class="chart-hint">（點擊曲線可跳轉時間）</span></div>
+                  <canvas id="chart-beta" width="540" height="125"></canvas>
+                </div>
+                <div class="chart-box">
+                  <div class="chart-label">徑向誤差 e_r [m] <span class="chart-hint">（綠帶 ±0.50 m）</span></div>
+                  <canvas id="chart-er" width="540" height="125"></canvas>
+                </div>
+                <div class="chart-box">
+                  <div class="chart-label">前輪轉向角 δ [deg] <span class="chart-hint">（橘虛線 ±35° 上限）</span></div>
+                  <canvas id="chart-delta" width="540" height="125"></canvas>
+                </div>
+                <div class="chart-box">
+                  <div class="chart-label">後軸驅動力 F_x,r [kN] <span class="chart-hint">（橘虛線 0–8.5 kN）</span></div>
+                  <canvas id="chart-fx" width="540" height="125"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Flagship 2: Interactive 2D RoA Explorer -->
+    <section id="roa" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>2. 互動式 2D 穩定吸引域（RoA）探索器 — Exp 5A（13×13 = 169 點）</h2>
+            <p class="section-desc">將滑鼠移到任一初始擾動格點 (Δβ₀, Δr₀)，即可同步對比四組控制器在該點是否成功恢復、整定時間 T_rec 與確切失效模式。</p>
+          </div>
+          <div class="roa-colorbar-wrap">
+            <span>快 0 s</span>
+            <div class="roa-colorbar"></div>
+            <span>12 s 慢</span>
+            <span class="roa-gray-chip">灰 = 未恢復</span>
+          </div>
+        </div>
+
+        <div class="roa-layout">
+          <div class="roa-grids-2x2">
+            <div class="roa-panel">
+              <div class="roa-panel-title"><span class="dot" style="background:#0072B2"></span>LQR-5D：<strong>27 / 169 (16.0%)</strong></div>
+              <canvas class="roa-canvas" data-ctrl="LQR-5D" width="320" height="290"></canvas>
+            </div>
+            <div class="roa-panel">
+              <div class="roa-panel-title"><span class="dot" style="background:#E69F00"></span>Linear MPC：<strong>59 / 169 (34.9%)</strong></div>
+              <canvas class="roa-canvas" data-ctrl="Linear-MPC" width="320" height="290"></canvas>
+            </div>
+            <div class="roa-panel">
+              <div class="roa-panel-title"><span class="dot" style="background:#009E73"></span>NMPC：<strong>146 / 169 (86.4%)</strong></div>
+              <canvas class="roa-canvas" data-ctrl="NMPC" width="320" height="290"></canvas>
+            </div>
+            <div class="roa-panel">
+              <div class="roa-panel-title"><span class="dot" style="background:#CC79A7"></span>RL-DR-Hist：<strong>130 / 169 (76.9%)</strong></div>
+              <canvas class="roa-canvas" data-ctrl="RL-DR-Hist" width="320" height="290"></canvas>
+            </div>
+          </div>
+
+          <aside class="roa-inspector">
+            <h3>初值格點即時稽核</h3>
+            <div id="roa-coord-banner" class="roa-coord-banner">Δβ₀ = 0° , Δr₀ = 0.0 rad/s</div>
+            <p class="muted small">移動滑鼠或點擊任一格點鎖定檢視（點擊可鎖定／解鎖）。</p>
+            <div id="roa-detail-cards" class="roa-detail-cards"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Benchmark Tables -->
+    <section id="tables" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>3. 四控制器量化總表、RL 消融與跨半徑泛化</h2>
+            <p class="section-desc">所有數據皆與自動產生的 IEEE LaTeX 表格（Table I–IV）完全同步，零手抄誤差。</p>
+          </div>
+          <div class="table-tabs" role="tablist">
+            <button class="tab-btn active" data-tab="tab-t2">Table II｜四控制器總表</button>
+            <button class="tab-btn" data-tab="tab-t3">Table III｜RL 三組消融</button>
+            <button class="tab-btn" data-tab="tab-t4">Table IV｜跨半徑泛化</button>
+            <button class="tab-btn" data-tab="tab-t1">Table I｜車體與輪胎規格</button>
+          </div>
+        </div>
+
+        <!-- Table II -->
+        <div id="tab-t2" class="table-pane active">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>評估類別</th>
+                  <th>量化指標</th>
+                  <th>LQR-5D</th>
+                  <th>Linear MPC</th>
+                  <th>NMPC (Tier 2)</th>
+                  <th>RL-DR-Hist (Tier 3)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>1. Exp 4A 名義穩態</td><td>最大穩態 e_r / e_β RMSE</td><td>0.0047 m / 0.0012°</td><td>0.0047 m / 0.0012°</td><td class="best">0.0048 m / 0.0012°</td><td>0.2183 m / 0.1283° (4/4)</td></tr>
+                <tr><td>2. Exp 4B 偏圓 ±3 m</td><td>T_rec (+3 m / -3 m)</td><td>2.74 / 3.46 s</td><td>2.74 / <span class="best">2.38 s</span></td><td><span class="best">2.70</span> / 2.40 s</td><td>5.18 / 2.56 s</td></tr>
+                <tr><td>3. Exp 5A 2D RoA</td><td>成功恢復點數 (比率)</td><td>27/169 (16.0%)</td><td>59/169 (34.9%)</td><td class="best">146/169 (86.4%)</td><td>130/169 (76.9%)</td></tr>
+                <tr><td>4. Exp 5B-B1 自旋衝擊</td><td>T_rec / Max |e_r|</td><td>5.96 s / 5.56 m</td><td>5.20 s / 4.84 m</td><td><span class="best">4.58 s</span> / 4.03 m</td><td>6.56 s / <span class="best">3.30 m</span></td></tr>
+                <tr><td>4. Exp 5B-B2 打散衝擊</td><td>T_rec / Max |e_r|</td><td>8.30 s / 5.98 m</td><td>5.42 s / 2.02 m</td><td class="best">1.74 s / 0.99 m</td><td>8.48 s / 3.41 m</td></tr>
+                <tr><td>5. Exp 6A μ=0.70 (-30%)</td><td>穩態 e_r RMSE</td><td>3.340 m</td><td>3.563 m</td><td class="warn">出界失效 (t=3.2 s)</td><td class="best">1.020 m (存活最低)</td></tr>
+                <tr><td>5. Exp 6A μ=0.85 (-15%)</td><td>穩態 e_r RMSE</td><td>1.501 m</td><td>1.501 m</td><td>1.798 m</td><td class="best">0.058 m (唯一達標收斂)</td></tr>
+                <tr><td>5. Exp 6A μ=1.15 (+15%)</td><td>穩態 e_r RMSE</td><td>1.317 m</td><td>1.317 m</td><td>1.273 m</td><td class="best">0.960 m</td></tr>
+                <tr><td>6. Exp 6B 濕滑斑塊</td><td>T_rec / Max |e_r|</td><td>5.08 s / 3.39 m</td><td class="best">5.06 s / 3.37 m</td><td>5.24 s / 3.56 m</td><td>7.04 s / 3.40 m</td></tr>
+                <tr><td>6. Exp 6C-2 純後軸降 μ</td><td>T_rec / Max |e_r|</td><td>3.02 s / 1.17 m</td><td>3.00 s / 1.16 m</td><td><span class="best">2.92 s</span> / 1.19 m</td><td>5.04 s / <span class="best">1.02 m</span></td></tr>
+                <tr><td>7. 平滑度 (4B +3 m)</td><td>轉向速率 / 驅動力變化率 RMS</td><td>3.93 °/s / 2.15 kN/s</td><td><span class="best">0.71 °/s</span> / 2.05 kN/s</td><td>31.01 °/s / 3.39 kN/s</td><td>1.07 °/s / <span class="best">1.77 kN/s</span></td></tr>
+                <tr><td>8. 飽和率與求解可行性</td><td>平均 δ / F_x,r 飽和 (17 案) · 無解數</td><td>1.20 / 3.06% · 0</td><td>0.05 / 2.86% · 0</td><td>0.09 / <span class="best">0.08%</span> · 0</td><td><span class="best">0.00%</span> / 3.43% · 0</td></tr>
+                <tr><td>9. 單步 CPU 耗時</td><td>Mean / P95 / Max (Ryzen 9 9950X)</td><td class="best">0.0015 / 0.0020 / 0.19 ms</td><td>0.321 / 0.678 / 4.20 ms</td><td>1.911 / 4.406 / 51.76 ms</td><td>0.0072 / 0.0080 / 0.55 ms</td></tr>
+                <tr><td>9. 離線訓練成本</td><td>RTX 5090 (4,096 平行環境)</td><td>無</td><td>無</td><td>無 (離線 Symbolic)</td><td>1,966 萬步 (208.5 s / 種子)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Table III -->
+        <div id="tab-t3" class="table-pane">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>消融指標（RTX 5090 × 3 種子）</th>
+                  <th>RL-Base（固定 μ, K=1）</th>
+                  <th>RL-DR（隨機 μ, K=1 無歷史）</th>
+                  <th>RL-DR-Hist（隨機 μ, K=6 主戰）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>觀測維度 / 歷史步數</td><td>9D (K=1)</td><td>9D (K=1)</td><td class="best">54D (K=6 步歷史)</td></tr>
+                <tr><td>單種子訓練時間 (19.66M 步)</td><td>207.2 ± 0.3 s</td><td>207.9 ± 0.3 s</td><td>208.5 ± 0.6 s</td></tr>
+                <tr><td>3 種子 2D RoA 統計</td><td>34.9 ± 26.1%</td><td class="warn">29.0 ± 6.5% (POMDP 混淆)</td><td class="best">75.7 ± 1.3% (低方差高穩定)</td></tr>
+                <tr><td>最佳種子 MATLAB RoA</td><td>71 / 169 (42.0%)</td><td>48 / 169 (28.4%)</td><td class="best">130 / 169 (76.9%)</td></tr>
+                <tr><td>Exp 4A 最大穩態 e_r / e_β</td><td>0.335 m / 0.06°</td><td>0.702 m / 0.61°</td><td class="best">0.218 m / 0.13°</td></tr>
+                <tr><td>Exp 5B 中段衝擊恢復</td><td>2 / 2</td><td class="warn">0 / 2</td><td class="best">2 / 2</td></tr>
+                <tr><td>Exp 6A 恢復數 / μ=0.85 e_r</td><td>2/6 (0.489 m)</td><td>3/6 (1.506 m)</td><td class="best">4/6 (0.058 m)</td></tr>
+                <tr><td>Exp 6B 斑塊 / Exp 6C 坑洞</td><td>Pass / 2/2</td><td class="warn">Fail / 2/2</td><td class="best">Pass / 2/2</td></tr>
+                <tr><td>平均 δ / F_x,r 飽和率</td><td>0.08% / 4.73%</td><td>0.00% / 10.18%</td><td class="best">0.00% / 3.43%</td></tr>
+                <tr><td>PyTorch↔MATLAB / Simulink 誤差</td><td>4.5e-13 / —</td><td>9.1e-13 / —</td><td class="best">4.5e-13 / 6.66e-16</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Table IV -->
+        <div id="tab-t4" class="table-pane">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>目標半徑 / 車速</th>
+                  <th>控制器</th>
+                  <th>總通關 (10 案)</th>
+                  <th>4A 最大 e_r</th>
+                  <th>4B +3 / -3 m T_rec</th>
+                  <th>5B B1 / B2 T_rec (Max |e_r|)</th>
+                  <th>6B 低 μ 斑塊</th>
+                  <th>6C-2 純後軸降 μ</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td rowspan="4"><strong>R* = 20 m</strong><br>V* = 13.42 m/s<br>β* = -11.21°</td><td>LQR-5D</td><td class="warn">8 / 10</td><td>0.0031 m</td><td>2.72 / 2.36 s</td><td class="warn">Fail / Fail (4.70 / 4.20 m)</td><td>4.88 s (3.09 m)</td><td>2.82 s (1.12 m)</td></tr>
+                <tr><td>Linear MPC</td><td class="best">10 / 10</td><td>0.0031 m</td><td>2.72 / 2.38 s</td><td>4.84 / 5.10 s (3.92 / 1.75 m)</td><td>4.86 s (3.08 m)</td><td>2.78 s (1.10 m)</td></tr>
+                <tr><td>NMPC</td><td class="best">10 / 10</td><td>0.0032 m</td><td><span class="best">2.48</span> / 2.42 s</td><td class="best">3.98 / 1.82 s (3.36 / 0.79 m)</td><td><span class="best">4.70 s</span> (3.24 m)</td><td><span class="best">2.70 s</span> (1.13 m)</td></tr>
+                <tr><td><strong>RL-DR-Hist (Zero-Shot)</strong></td><td class="best">10 / 10</td><td>0.1809 m</td><td>4.86 / 2.48 s</td><td>6.86 / 8.00 s (3.80 / 3.73 m)</td><td>6.72 s (3.12 m)</td><td>4.48 s (<span class="best">1.01 m</span>)</td></tr>
+                <tr><td rowspan="4"><strong>R* = 30 m</strong><br>V* = 16.43 m/s<br>β* = -13.24°</td><td>LQR-5D</td><td class="warn">8 / 10</td><td>0.0062 m</td><td>2.70 / 2.40 s</td><td class="warn">Fail / Fail (6.02 / 6.02 m)</td><td>5.24 s (3.65 m)</td><td>3.22 s (1.23 m)</td></tr>
+                <tr><td>Linear MPC</td><td class="best">10 / 10</td><td>0.0062 m</td><td>2.70 / 2.36 s</td><td>5.48 / 5.82 s (5.68 / 2.28 m)</td><td><span class="best">5.20 s</span> (3.62 m)</td><td>3.18 s (1.21 m)</td></tr>
+                <tr><td>NMPC</td><td class="best">10 / 10</td><td>0.0061 m</td><td>3.14 / 2.36 s</td><td><span class="best">4.84 / 1.66 s</span> (4.66 / <span class="best">1.04 m</span>)</td><td>5.40 s (3.85 m)</td><td><span class="best">3.10 s</span> (1.25 m)</td></tr>
+                <tr><td><strong>RL-DR-Hist (Zero-Shot)</strong></td><td class="best">10 / 10</td><td>0.2536 m</td><td>5.56 / 2.66 s</td><td>7.00 / 8.86 s (<span class="best">3.98 m</span> / 2.88 m)</td><td>7.48 s (<span class="best">3.58 m</span>)</td><td>5.58 s (<span class="best">1.04 m</span>)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Table I -->
+        <div id="tab-t1" class="table-pane">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr><th>參數名稱</th><th>符號</th><th>凍結數值</th><th>單位</th><th>物理依據與出處</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>整車整備含駕質量</td><td>m</td><td>1,750.0</td><td>kg</td><td>D-segment 中型後驅房車（對標 BMW G20 330i RWD ＋ 駕駛）</td></tr>
+                <tr><td>繞質心偏航轉動慣量</td><td>I_z</td><td>2,875.0</td><td>kg·m²</td><td>D-segment 標準經驗公式（k_z² ≈ l_f l_r）</td></tr>
+                <tr><td>前軸距 / 後軸距（總軸距）</td><td>l_f / l_r (L)</td><td>1.400 / 1.450 (2.850)</td><td>m</td><td>50.9 / 49.1 靜態配重，保留輕微正常轉向不足特性</td></tr>
+                <tr><td>前／後單輪靜載荷</td><td>F_z,fw / F_z,rw</td><td>4,367.2 / 4,216.6</td><td>N</td><td>Option B 各自以 MATLAB R2026a 官方 MF52 235/45R18 獨立擬合（零載荷外推）</td></tr>
+                <tr><td>前軸簡化 Pacejka (B, C, E, μ_nom)</td><td>front</td><td>14.341, 1.464, -1.661, 1.0865</td><td>rad⁻¹, —, —, —</td><td>官方 MF52 有效域 |α| ≤ 18.56° 擬合 RMSE 131.4 N</td></tr>
+                <tr><td>後軸簡化 Pacejka (B, C, E, μ_nom)</td><td>rear</td><td>14.469, 1.464, -1.585, 1.0908</td><td>rad⁻¹, —, —, —</td><td>官方 MF52 有效域 |α| ≤ 18.56° 擬合 RMSE 128.9 N；平滑摩擦圓 ε_F = 0.05</td></tr>
+                <tr><td>轉向幅值與速率限制</td><td>|δ| / |δ̇|</td><td>≤ 35.0° / ≤ 90.0°/s</td><td>deg, deg/s</td><td>四組控制器統一由共用評測台嚴格執行</td></tr>
+                <tr><td>後軸驅動力與變化率限制</td><td>F_x,r / |Ḟ_x,r|</td><td>[0, 8,500] N / ≤ 15,000 N/s</td><td>N, N/s</td><td>反映後驅動力總成輸出上限與響應速率</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- IEEE Figure Gallery -->
+    <section id="figures" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>4. IEEE 雙欄論文出版級向量圖集（Fig. 1 – Fig. 6）</h2>
+            <p class="section-desc">所有圖表皆依 IEEE 單／雙欄尺寸與 Okabe-Ito 色盲友善配色自動繪製，點擊可高清放大檢視或下載向量 PDF。</p>
+          </div>
+        </div>
+
+        <div class="fig-grid">
+          <article class="fig-card">
+            <img src="assets/fig1_tire.png" alt="Fig. 1 Tire Model" loading="lazy" data-caption="Fig. 1 — MF52 235/45R18 Option B 純側偏擬合與後軸平滑摩擦圓耦合曲線" />
+            <div class="fig-body">
+              <h4>Fig. 1｜輪胎純側偏與平滑摩擦圓</h4>
+              <p>前後軸依精確靜載荷獨立擬合（RMSE &lt; 132 N），展示驅動力壓縮後輪側向抓地力之物理耦合。</p>
+              <div class="fig-actions">
+                <button class="btn btn-sm zoom-btn" data-src="assets/fig1_tire.png" data-cap="Fig. 1｜MF52 235/45R18 Option B 純側偏與平滑摩擦圓">放大檢視</button>
+                <a class="btn btn-sm" href="assets/fig1_tire.pdf" target="_blank">向量 PDF</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="fig-card">
+            <img src="assets/fig2_equilibrium.png" alt="Fig. 2 Equilibrium & Eigenvalues" loading="lazy" data-caption="Fig. 2 — 5D 極座標幾何、V 掃描分岔曲線與 3D 開迴路特徵值" />
+            <div class="fig-body">
+              <h4>Fig. 2｜5D 極座標幾何與鞍結分岔</h4>
+              <p>揭示乾地甩尾窄窗 a_c/(μ_r g) ∈ [0.805, 0.900] 與基準點 V* = 15.0 m/s 之強不穩定鞍點特徵值 (+4.264 s⁻¹)。</p>
+              <div class="fig-actions">
+                <button class="btn btn-sm zoom-btn" data-src="assets/fig2_equilibrium.png" data-cap="Fig. 2｜5D 極座標幾何、分岔曲線與 3D 特徵值">放大檢視</button>
+                <a class="btn btn-sm" href="assets/fig2_equilibrium.pdf" target="_blank">向量 PDF</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="fig-card">
+            <img src="assets/fig3_circle_correction.png" alt="Fig. 3 Circle Correction" loading="lazy" data-caption="Fig. 3 — Exp 4B ±3 m 偏圓修正：LQR-3D 圓心漂移 vs 5D 極座標收斂" />
+            <div class="fig-body">
+              <h4>Fig. 3｜圓軌跡偏離修正（3D vs 5D）</h4>
+              <p>實證僅穩姿態的 LQR-3D 會發生永久圓心漂移（±3 m 震盪），加入 5D 極座標誤差即可精準回歸 R* = 25 m。</p>
+              <div class="fig-actions">
+                <button class="btn btn-sm zoom-btn" data-src="assets/fig3_circle_correction.png" data-cap="Fig. 3｜圓軌跡偏離修正對比（LQR-3D vs 5D）">放大檢視</button>
+                <a class="btn btn-sm" href="assets/fig3_circle_correction.pdf" target="_blank">向量 PDF</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="fig-card">
+            <img src="assets/fig4_all_waveforms.png" alt="Fig. 4 All 4 Controllers Waveforms" loading="lazy" data-caption="Fig. 4 — 四控制器於 Exp 4B 與 Exp 5B-B1 之五通道時域波形對比" />
+            <div class="fig-body">
+              <h4>Fig. 4｜四控制器閉迴路時域波形</h4>
+              <p>清楚對照 LQR-5D 撞擊 +35° 飽和牆、Linear MPC 提前避開飽和、NMPC 強效反打與 RL-DR-Hist 最小過衝。</p>
+              <div class="fig-actions">
+                <button class="btn btn-sm zoom-btn" data-src="assets/fig4_all_waveforms.png" data-cap="Fig. 4｜四控制器於 Exp 4B 與 Exp 5B-B1 時域波形">放大檢視</button>
+                <a class="btn btn-sm" href="assets/fig4_all_waveforms.pdf" target="_blank">向量 PDF</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="fig-card">
+            <img src="assets/fig5_all_roa.png" alt="Fig. 5 All 4 Controllers RoA" loading="lazy" data-caption="Fig. 5 — 四控制器 2D RoA 穩定恢復域擴張熱圖（27 → 59 → 130 → 146 / 169）" />
+            <div class="fig-body">
+              <h4>Fig. 5｜四控制器 2D RoA 穩定域</h4>
+              <p>直觀呈現四階層穩定恢復範圍逐層擴張：LQR-5D (16%) → Linear MPC (35%) → RL-DR-Hist (77%) → NMPC (86%)。</p>
+              <div class="fig-actions">
+                <button class="btn btn-sm zoom-btn" data-src="assets/fig5_all_roa.png" data-cap="Fig. 5｜四控制器 2D RoA 熱圖與失效分類">放大檢視</button>
+                <a class="btn btn-sm" href="assets/fig5_all_roa.pdf" target="_blank">向量 PDF</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="fig-card">
+            <img src="assets/fig6_robustness.png" alt="Fig. 6 Friction Robustness" loading="lazy" data-caption="Fig. 6 — Exp 6A/6B/6C 路面摩擦失配與純後軸坑洞強健性對比" />
+            <div class="fig-body">
+              <h4>Fig. 6｜未知摩擦失配與坑洞強健性</h4>
+              <p>呈現固定模型 NMPC 於 μ=0.70 出界失效、而 RL-DR-Hist 於 μ=0.85 成為唯一達標收斂（0.058 m）之關鍵權衡。</p>
+              <div class="fig-actions">
+                <button class="btn btn-sm zoom-btn" data-src="assets/fig6_robustness.png" data-cap="Fig. 6｜未知路面摩擦失配與後軸坑洞強健性對比">放大檢視</button>
+                <a class="btn btn-sm" href="assets/fig6_robustness.pdf" target="_blank">向量 PDF</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Engineering Conclusions -->
+    <section id="findings" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>5. 核心研究發現與工程選型建議</h2>
+            <p class="section-desc">從 3-DOF 非線性動力學建模到四控制器同場決戰，歸納出可直接應用於極限操駕控制的決策準則。</p>
+          </div>
+        </div>
+        <div class="findings-grid">
+          <div class="finding-card accent-teal">
+            <h3>NMPC — 已知模型下的精度與穩定域王者</h3>
+            <p>沿預測軌跡即時更新解析變分 RK4 Jacobian，將 2D RoA 推至 <strong>86.4% (146/169)</strong>、打散衝擊僅 <strong>1.74 s</strong> 救回、穩態誤差趨近零；但單步耗時最高（P95 4.41 ms），且高度依賴名義摩擦參數（μ = 0.70 時出界）。</p>
+          </div>
+          <div class="finding-card accent-rose">
+            <h3>RL-DR-Hist — 未知路面與超低延遲的破局者</h3>
+            <p>結合 Domain Randomization 與 <strong>6 步歷史觀測</strong>（缺一不可），於未知低 μ 全面領先模型式方法（μ = 0.85 唯一收斂 <strong>0.058 m</strong>），並以 <strong>0.0072 ms</strong> 推論速度達成 <strong>20/20 零樣本跨半徑通關</strong>與 <strong>0% 轉向飽和</strong>。</p>
+          </div>
+          <div class="finding-card accent-amber">
+            <h3>Linear MPC — 輕量部署與平滑控制甜蜜點</h3>
+            <p>與 LQR-5D 共用完全相同權重，僅靠顯式約束預測避免方向盤撞飽和，即讓 RoA 翻倍（16.0% → 34.9%）、偏圓回歸平滑度提升最高 82%、跨半徑 20/20 全數通關，且單步僅 <strong>0.32 ms</strong>。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>Autonomous Steady-State Drifting Control · MATLAB R2026a + Simulink + PyTorch RTX 5090</span>
+      <span>100% Real Verified Data · Static Self-Contained Showcase</span>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
+    <div class="lightbox-backdrop"></div>
+    <div class="lightbox-content">
+      <button id="lightbox-close" class="lightbox-close" aria-label="關閉">✕</button>
+      <img id="lightbox-img" src="" alt="" />
+      <p id="lightbox-cap"></p>
+    </div>
+  </div>
+
+  <script src="data/showcase_data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

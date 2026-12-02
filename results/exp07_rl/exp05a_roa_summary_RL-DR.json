@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "controller_id": "RL-DR",
+  "experiment_id": "exp05a",
+  "applicable": true,
+  "roa_success_count": 48,
+  "roa_survived_count": 79,
+  "roa_total_points": 169,
+  "roa_success_rate_pct": 28.402366863905325,
+  "roa_area_deg_rad_s": 48,
+  "T_rec_mean_s": 6.685,
+  "T_rec_median_s": 4.74,
+  "T_rec_max_s": 18.02,
+  "wall_time_s": 50.590516,
+  "failure_mode_breakdown": {
+    "none_recovered": 48,
+    "none_survived_unsettled": 31,
+    "beta_exceeded": 20,
+    "e_r_exceeded": 70,
+    "vx_too_low": 0,
+    "nonfinite": 0,
+    "solver_failure": 0
+  },
+  "grid_csv": "exp05a_roa_grid_RL-DR.csv"
+}

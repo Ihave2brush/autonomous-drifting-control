@@ -1,0 +1,56 @@
+# 本機設定與敏感資料
+/.agents/
+/.codex/
+/.aws/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+license.dat
+
+# MATLAB / Simulink cache、備份、code generation
+*.asv
+*.m~
+*.slxc
+*.mex*
+slprj/
+*_ert_rtw/
+*_grt_rtw/
+codegen/
+*.autosave
+matlab_crash_dump*
+java.log.*
+
+# 編輯器 / OS / Obsidian 本機設定
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*~
+/obsidian_workspace/.obsidian/
+
+# 最終英文論文與編譯 PDF 暫不納入 GitHub 上傳（本機原檔完整保留）
+/paper/
+/obsidian_workspace/paper/
+
+# results 只開放目錄與文字證據；大型及二進位預設忽略
+/results/**
+!/results/**/
+!/results/**/*.md
+!/results/**/*.json
+!/results/**/*.csv
+!/results/**/*.tsv
+!/results/**/*.txt
+!/results/**/*.tex
+# 大型數值陣列即使為文字格式也需逐檔審閱，必要時逐檔加入忽略。
+
+# 每 run 的可重建原始碼快照本機保留；追蹤 manifest / diff 與正式來源
+/results/**/source_snapshot/
+
+# 原始 diff 作為各 run 本機證據保留（含 Git context whitespace）
+/results/**/source_diff.txt
+
+# Python cache
+__pycache__/
+*.py[cod]

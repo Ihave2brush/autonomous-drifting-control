@@ -1,0 +1,31 @@
+ M .gitignore
+ M README.md
+ M config/parameter_registry.csv
+ M config/tire_parameters.m
+ M docs/decisions.md
+ M docs/handoff.md
+ M docs/model_specification.md
+ M docs/progress.md
+ M docs/references.md
+ M docs/research_plan.md
+ M docs/vehicle_parameter_sources.md
+ M experiments/exp01_tire/README.md
+ M experiments/exp01_tire/fit_official_lateral.m
+ M results/exp01_tire/README.md
+ M tests/test_tire_model.m
+?? config/exp01_settings.m
+?? docs/s1_intake_review.md
+?? docs/s1_validation_protocol.md
+?? docs/s1_validation_summary.md
+?? experiments/exp01_tire/compare_exp01_runs.m
+?? experiments/exp01_tire/file_sha256.m
+?? experiments/exp01_tire/official_lateral_reference.m
+?? experiments/exp01_tire/plot_exp01.m
+?? experiments/exp01_tire/run_exp01.m
+?? models/linear_tire.m
+?? results/exp01_tire/20261117T155244876Z_tp193a4929_51ae_49a7_96f1_85baf84a90fa/
+?? results/exp01_tire/20261117T155521456Z_3225b4d5/
+?? results/exp01_tire/20261117T155554517Z_ddd66c1b/
+?? results/exp01_tire/20261117T160101946Z_4645fb21/
+?? results/exp01_tire/20261117T160144330Z_a9d11f56/
+?? results/exp01_tire/20261117T160333590Z_ba34d8d1/

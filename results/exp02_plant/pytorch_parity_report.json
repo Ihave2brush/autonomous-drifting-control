@@ -1,0 +1,556 @@
+{
+  "schema_version": "1.0",
+  "generated_utc": "2026-11-28T17:41:57Z",
+  "vehicle_params_version": "1.0",
+  "test_protocol_version": "1.0",
+  "matlab_reference_version": "26.1.0.3346908 (R2026a) Update 5",
+  "torch_version": "2.7.1+cu128",
+  "cuda_available": true,
+  "cuda_version": "12.8",
+  "gpu_device": "NVIDIA GeForce RTX 5090",
+  "parity_tolerance": 1e-05,
+  "recommended_rl_physics_dtype": "float64",
+  "summary": {
+    "float64_cpu_max_err_8d": 2.3447910280083306e-13,
+    "float64_cpu_max_err_5d_standalone": 6.039613253960852e-14,
+    "float64_cpu_max_err_exp02": 5.000089231543825e-11,
+    "float64_cuda_max_err_8d": 2.3092638912203256e-13,
+    "float64_cuda_max_err_5d_standalone": 6.039613253960852e-14,
+    "float64_cuda_max_err_exp02": 5.3497774786526175e-11,
+    "float32_cuda_single_step_max_err_8d": 3.774080624907583e-06,
+    "float32_cuda_max_err_8d_5s": 0.00015708537084435648,
+    "float32_cuda_exact_rhs_storage_floor_8d_5s": 0.00017615885717248148,
+    "float32_cuda_max_err_exp02_valid_prefix": 5.4576339454825984e-05,
+    "float32_cuda_max_err_exp02_full_10s_spinout": 0.01156884459052776,
+    "all_parity_checks_passed": true
+  },
+  "self_tests": {
+    "cpu_float64": {
+      "device": "cpu",
+      "mirror_symmetry_max_err": 0.0,
+      "straight_accel_vx_err": 4.405364961712621e-13,
+      "straight_accel_X_err": 4.369837824924616e-13,
+      "polar_er_max_diff": 4.909406214892442e-11,
+      "polar_echi_max_diff": 2.587702621625887e-12,
+      "polar_5d_vs_8d_max_diff": 0.0,
+      "step_convergence_max_err": 2.4522179842279e-09,
+      "all_passed": true
+    },
+    "cuda_float64": {
+      "device": "cuda",
+      "mirror_symmetry_max_err": 0.0,
+      "straight_accel_vx_err": 4.405364961712621e-13,
+      "straight_accel_X_err": 4.369837824924616e-13,
+      "polar_er_max_diff": 4.909406214892442e-11,
+      "polar_echi_max_diff": 2.58768831015721e-12,
+      "polar_5d_vs_8d_max_diff": 0.0,
+      "step_convergence_max_err": 2.4522179842279e-09,
+      "all_passed": true
+    }
+  },
+  "parity_results": {
+    "float64_cpu": {
+      "device": "cpu",
+      "dtype": "float64",
+      "parity_reference_8d": {
+        "samples": 2501,
+        "duration_s": 5.0,
+        "dt_s": 0.002,
+        "max_state_err_8d": 2.3447910280083306e-13,
+        "max_state_err_5d_from_8d": 6.039613253960852e-14,
+        "max_state_err_5d_standalone": 6.039613253960852e-14,
+        "per_state_max_abs_err": {
+          "vx_m_s": 5.684341886080802e-14,
+          "vy_m_s": 9.103828801926284e-15,
+          "r_rad_s": 5.551115123125783e-15,
+          "X_m": 2.3447910280083306e-13,
+          "Y_m": 1.7053025658242404e-13,
+          "psi_rad": 8.43769498715119e-15,
+          "e_r_m": 6.039613253960852e-14,
+          "e_chi_rad": 5.10702591327572e-15
+        },
+        "per_state_rmse": {
+          "vx_m_s": 2.91344616796564e-14,
+          "vy_m_s": 1.5098409768657102e-15,
+          "r_rad_s": 5.346026399868493e-16,
+          "X_m": 1.0688740282422871e-13,
+          "Y_m": 6.56613679276845e-14,
+          "psi_rad": 4.270873237988881e-15,
+          "e_r_m": 1.9968189325144553e-14,
+          "e_chi_rad": 1.2157709626366665e-15
+        },
+        "diagnostic_max_abs_err": {
+          "alpha_f_rad": 8.881784197001252e-16,
+          "alpha_r_rad": 9.71445146547012e-16,
+          "Fy_f_N": 6.184563972055912e-11,
+          "Fy_r_N": 7.185008144006133e-11,
+          "Fy_r_cap_N": 7.275957614183426e-12,
+          "Fx_r_eff_N": 2.7284841053187847e-12
+        },
+        "polar_ode_vs_global_er_max_diff_m": 1.198259269585833e-10,
+        "polar_ode_vs_global_echi_max_diff_rad": 4.85932127869404e-12,
+        "alpha_f_extrap_ratio_torch": 0.01799280287884846,
+        "alpha_f_extrap_ratio_matlab": 0.01799280287884846,
+        "alpha_r_extrap_ratio_torch": 0.0,
+        "alpha_r_extrap_ratio_matlab": 0.0,
+        "plant_Fx_sat_count_torch": 300
+      },
+      "exp02_cases_6d": {
+        "overall_max_state_err_6d": 5.000089231543825e-11,
+        "overall_valid_prefix_max_state_err_6d": 5.000089231543825e-11,
+        "batch_vs_single_max_diff": 0.0,
+        "cases": {
+          "exp02_fx_10": {
+            "Fx_r_ratio": 0.1,
+            "max_state_err_6d": 5.000089231543825e-11,
+            "valid_prefix_end_t_s": 10.0,
+            "valid_prefix_max_state_err_6d": 5.000089231543825e-11,
+            "per_state_max_abs_err": {
+              "vx_m_s": 4.9903192689271236e-11,
+              "vy_m_s": 4.999595182297867e-11,
+              "r_rad_s": 4.994404889657744e-11,
+              "X_m": 4.9974246962847246e-11,
+              "Y_m": 5.000089231543825e-11,
+              "psi_rad": 4.9957232794994866e-11
+            },
+            "force_max_abs_err_N": {
+              "Fy_f_N": 4.987587089999579e-07,
+              "Fy_r_N": 4.999765224056318e-07,
+              "Fy_r_cap_N": 1.8478021956980228e-07,
+              "Fx_r_eff_N": 2.0943036815879168e-07
+            },
+            "peak_abs_beta_deg_torch": 2.2430841698003423,
+            "peak_abs_beta_deg_matlab_50hz": 2.2430139097,
+            "alpha_r_extrap_ratio_torch": 0.0
+          },
+          "exp02_fx_40": {
+            "Fx_r_ratio": 0.4,
+            "max_state_err_6d": 4.9976411897745265e-11,
+            "valid_prefix_end_t_s": 3.58,
+            "valid_prefix_max_state_err_6d": 4.9972026516797996e-11,
+            "per_state_max_abs_err": {
+              "vx_m_s": 4.992806168502284e-11,
+              "vy_m_s": 4.9976411897745265e-11,
+              "r_rad_s": 4.9972026516797996e-11,
+              "X_m": 4.992273261450464e-11,
+              "Y_m": 4.9958259751292644e-11,
+              "psi_rad": 4.9968917892329046e-11
+            },
+            "force_max_abs_err_N": {
+              "Fy_f_N": 6.552868399012368e-07,
+              "Fy_r_N": 4.997774283310719e-07,
+              "Fy_r_cap_N": 4.623034328687936e-07,
+              "Fx_r_eff_N": 1.6227841115323827e-07
+            },
+            "peak_abs_beta_deg_torch": 176.03421123300416,
+            "peak_abs_beta_deg_matlab_50hz": 176.0121335651,
+            "alpha_r_extrap_ratio_torch": 0.40511897620475906
+          },
+          "exp02_fx_70": {
+            "Fx_r_ratio": 0.7,
+            "max_state_err_6d": 4.997480207435956e-11,
+            "valid_prefix_end_t_s": 1.68,
+            "valid_prefix_max_state_err_6d": 4.9899639975592436e-11,
+            "per_state_max_abs_err": {
+              "vx_m_s": 4.992095625766524e-11,
+              "vy_m_s": 4.9822174164049216e-11,
+              "r_rad_s": 4.997480207435956e-11,
+              "X_m": 4.993694346921984e-11,
+              "Y_m": 4.9601212026573194e-11,
+              "psi_rad": 4.9890758191395435e-11
+            },
+            "force_max_abs_err_N": {
+              "Fy_f_N": 5.111378413857892e-07,
+              "Fy_r_N": 4.991791229258524e-07,
+              "Fy_r_cap_N": 2.641290848259814e-07,
+              "Fx_r_eff_N": 4.660132617573254e-07
+            },
+            "peak_abs_beta_deg_torch": 177.86292877901693,
+            "peak_abs_beta_deg_matlab_50hz": 177.861625775,
+            "alpha_r_extrap_ratio_torch": 0.5032993401319736
+          },
+          "exp02_fx_90": {
+            "Fx_r_ratio": 0.9,
+            "max_state_err_6d": 4.99862373715132e-11,
+            "valid_prefix_end_t_s": 1.16,
+            "valid_prefix_max_state_err_6d": 4.9961312864610363e-11,
+            "per_state_max_abs_err": {
+              "vx_m_s": 4.995204250235474e-11,
+              "vy_m_s": 4.969202826998753e-11,
+              "r_rad_s": 4.99862373715132e-11,
+              "X_m": 4.9887205477716634e-11,
+              "Y_m": 4.9961312864610363e-11,
+              "psi_rad": 4.9963588821810845e-11
+            },
+            "force_max_abs_err_N": {
+              "Fy_f_N": 4.99495399708394e-07,
+              "Fy_r_N": 4.998787517251913e-07,
+              "Fy_r_cap_N": 2.739702722465154e-07,
+              "Fx_r_eff_N": 1.151256583398208e-07
+            },
+            "peak_abs_beta_deg_torch": 179.95856539914138,
+            "peak_abs_beta_deg_matlab_50hz": 179.3773484014,
+            "alpha_r_extrap_ratio_torch": 0.5494901019796041
+          }
+        }
+      },
+      "max_state_err_all_trajectories": 5.000089231543825e-11,
+      "passes_tol_1e_5": true
+    },
+    "float64_cuda": {
+      "device": "cuda",
+      "dtype": "float64",
+      "parity_reference_8d": {
+        "samples": 2501,
+        "duration_s": 5.0,
+        "dt_s": 0.002,
+        "max_state_err_8d": 2.3092638912203256e-13,
+        "max_state_err_5d_from_8d": 6.039613253960852e-14,
+        "max_state_err_5d_standalone": 6.039613253960852e-14,
+        "per_state_max_abs_err": {
+          "vx_m_s": 5.684341886080802e-14,
+          "vy_m_s": 1.1324274851176597e-14,
+          "r_rad_s": 5.551115123125783e-15,
+          "X_m": 2.3092638912203256e-13,
+          "Y_m": 1.7053025658242404e-13,
+          "psi_rad": 8.43769498715119e-15,
+          "e_r_m": 6.039613253960852e-14,
+          "e_chi_rad": 5.10702591327572e-15
+        },
+        "per_state_rmse": {
+          "vx_m_s": 2.91344616796564e-14,
+          "vy_m_s": 1.8199542521606975e-15,
+          "r_rad_s": 5.947697604756053e-16,
+          "X_m": 1.0438970240019498e-13,
+          "Y_m": 6.565713332043445e-14,
+          "psi_rad": 4.270873237988881e-15,
+          "e_r_m": 2.0175359610007712e-14,
+          "e_chi_rad": 1.2273075735919407e-15
+        },
+        "diagnostic_max_abs_err": {
+          "alpha_f_rad": 9.43689570931383e-16,
+          "alpha_r_rad": 1.1934897514720433e-15,
+          "Fy_f_N": 7.457856554538012e-11,
+          "Fy_r_N": 9.640643838793039e-11,
+          "Fy_r_cap_N": 7.275957614183426e-12,
+          "Fx_r_eff_N": 2.7284841053187847e-12
+        },
+        "polar_ode_vs_global_er_max_diff_m": 1.198330323859409e-10,
+        "polar_ode_vs_global_echi_max_diff_rad": 4.859390667633079e-12,
+        "alpha_f_extrap_ratio_torch": 0.01799280287884846,
+        "alpha_f_extrap_ratio_matlab": 0.01799280287884846,
+        "alpha_r_extrap_ratio_torch": 0.0,
+        "alpha_r_extrap_ratio_matlab": 0.0,
+        "plant_Fx_sat_count_torch": 300
+      },
+      "exp02_cases_6d": {
+        "overall_max_state_err_6d": 5.3497774786526175e-11,
+        "overall_valid_prefix_max_state_err_6d": 5.000089231543825e-11,
+        "batch_vs_single_max_diff": 0.0,
+        "cases": {
+          "exp02_fx_10": {
+            "Fx_r_ratio": 0.1,
+            "max_state_err_6d": 5.000089231543825e-11,
+            "valid_prefix_end_t_s": 10.0,
+            "valid_prefix_max_state_err_6d": 5.000089231543825e-11,
+            "per_state_max_abs_err": {
+              "vx_m_s": 4.9903192689271236e-11,
+              "vy_m_s": 4.999595182297867e-11,
+              "r_rad_s": 4.994404889657744e-11,
+              "X_m": 4.9974246962847246e-11,
+              "Y_m": 5.000089231543825e-11,
+              "psi_rad": 4.9957232794994866e-11
+            },
+            "force_max_abs_err_N": {
+              "Fy_f_N": 4.987587089999579e-07,
+              "Fy_r_N": 4.999774319003336e-07,
+              "Fy_r_cap_N": 1.8478021956980228e-07,
+              "Fx_r_eff_N": 2.0943036815879168e-07
+            },
+            "peak_abs_beta_deg_torch": 2.2430841698003428,
+            "peak_abs_beta_deg_matlab_50hz": 2.2430139097,
+            "alpha_r_extrap_ratio_torch": 0.0
+          },
+          "exp02_fx_40": {
+            "Fx_r_ratio": 0.4,
+            "max_state_err_6d": 4.997618985314034e-11,
+            "valid_prefix_end_t_s": 3.58,
+            "valid_prefix_max_state_err_6d": 4.9972026516797996e-11,
+            "per_state_max_abs_err": {
+              "vx_m_s": 4.992806168502284e-11,
+              "vy_m_s": 4.997618985314034e-11,
+              "r_rad_s": 4.9972026516797996e-11,
+              "X_m": 4.9961812464971445e-11,
+              "Y_m": 4.995115432393504e-11,
+              "psi_rad": 4.994848978867594e-11
+            },
+            "force_max_abs_err_N": {
+              "Fy_f_N": 6.00877137912903e-06,
+              "Fy_r_N": 4.99777172535687e-07,
+              "Fy_r_cap_N": 4.623034328687936e-07,
+              "Fx_r_eff_N": 1.6227841115323827e-07
+            },
+            "peak_abs_beta_deg_torch": 176.0342112330028,
+            "peak_abs_beta_deg_matlab_50hz": 176.0121335651,
+            "alpha_r_extrap_ratio_torch": 0.405118976204759
+          },
+          "exp02_fx_70": {
+            "Fx_r_ratio": 0.7,
+            "max_state_err_6d": 4.997433022957409e-11,
+            "valid_prefix_end_t_s": 1.68,
+            "valid_prefix_max_state_err_6d": 4.9899639975592436e-11,
+            "per_state_max_abs_err": {
+              "vx_m_s": 4.992184443608494e-11,
+              "vy_m_s": 4.982195211944429e-11,
+              "r_rad_s": 4.997433022957409e-11,
+              "X_m": 4.992983804186224e-11,
+              "Y_m": 4.9601212026573194e-11,
+              "psi_rad": 4.9891646369815135e-11
+            },
+            "force_max_abs_err_N": {
+              "Fy_f_N": 5.212496034801006e-07,
+              "Fy_r_N": 4.991802597942296e-07,
+              "Fy_r_cap_N": 2.641290848259814e-07,
+              "Fx_r_eff_N": 4.660132617573254e-07
+            },
+            "peak_abs_beta_deg_torch": 177.8629287790169,
+            "peak_abs_beta_deg_matlab_50hz": 177.861625775,
+            "alpha_r_extrap_ratio_torch": 0.5032993401319736
+          },
+          "exp02_fx_90": {
+            "Fx_r_ratio": 0.9,
+            "max_state_err_6d": 5.3497774786526175e-11,
+            "valid_prefix_end_t_s": 1.16,
+            "valid_prefix_max_state_err_6d": 4.996125735345913e-11,
+            "per_state_max_abs_err": {
+              "vx_m_s": 4.993605529080014e-11,
+              "vy_m_s": 5.3497774786526175e-11,
+              "r_rad_s": 4.9977355587316197e-11,
+              "X_m": 5.162092975297128e-11,
+              "Y_m": 5.168621086681924e-11,
+              "psi_rad": 4.994760161025624e-11
+            },
+            "force_max_abs_err_N": {
+              "Fy_f_N": 4.994917617295869e-07,
+              "Fy_r_N": 3.930356365344778e-05,
+              "Fy_r_cap_N": 2.739702722465154e-07,
+              "Fx_r_eff_N": 1.151256583398208e-07
+            },
+            "peak_abs_beta_deg_torch": 179.95856539914243,
+            "peak_abs_beta_deg_matlab_50hz": 179.3773484014,
+            "alpha_r_extrap_ratio_torch": 0.549490101979604
+          }
+        }
+      },
+      "max_state_err_all_trajectories": 5.3497774786526175e-11,
+      "passes_tol_1e_5": true
+    },
+    "float32_cuda": {
+      "device": "cuda",
+      "dtype": "float32",
+      "parity_reference_8d": {
+        "samples": 2501,
+        "duration_s": 5.0,
+        "dt_s": 0.002,
+        "max_state_err_8d": 0.00015708537084435648,
+        "max_state_err_5d_from_8d": 0.00015708537084435648,
+        "max_state_err_5d_standalone": 0.00015708537084435648,
+        "per_state_max_abs_err": {
+          "vx_m_s": 9.604055764711461e-05,
+          "vy_m_s": 3.90071013023352e-06,
+          "r_rad_s": 1.757651546085981e-06,
+          "X_m": 3.721984701776648e-05,
+          "Y_m": 0.00013330767023234102,
+          "psi_rad": 3.380439112188327e-06,
+          "e_r_m": 0.00015708537084435648,
+          "e_chi_rad": 1.8626529854071094e-06
+        },
+        "per_state_rmse": {
+          "vx_m_s": 5.3256083018593884e-05,
+          "vy_m_s": 1.0215976529689636e-06,
+          "r_rad_s": 4.5650779410543797e-07,
+          "X_m": 1.8887001614438703e-05,
+          "Y_m": 4.3470607602018085e-05,
+          "psi_rad": 1.3926851938925495e-06,
+          "e_r_m": 5.661789684837572e-05,
+          "e_chi_rad": 7.958375982318979e-07
+        },
+        "diagnostic_max_abs_err": {
+          "alpha_f_rad": 2.1504258142235333e-07,
+          "alpha_r_rad": 5.350252788305365e-07,
+          "Fy_f_N": 0.028497282460193674,
+          "Fy_r_N": 0.05843038697003067,
+          "Fy_r_cap_N": 0.001690177469754417,
+          "Fx_r_eff_N": 8.799120996627607e-05
+        },
+        "polar_ode_vs_global_er_max_diff_m": 5.340576171875e-05,
+        "polar_ode_vs_global_echi_max_diff_rad": 2.2649765014648438e-06,
+        "alpha_f_extrap_ratio_torch": 0.01799280287884846,
+        "alpha_f_extrap_ratio_matlab": 0.01799280287884846,
+        "alpha_r_extrap_ratio_torch": 0.0,
+        "alpha_r_extrap_ratio_matlab": 0.0,
+        "plant_Fx_sat_count_torch": 300
+      },
+      "exp02_cases_6d": {
+        "overall_max_state_err_6d": 0.01156884459052776,
+        "overall_valid_prefix_max_state_err_6d": 5.4576339454825984e-05,
+        "batch_vs_single_max_diff": 0.0,
+        "cases": {
+          "exp02_fx_10": {
+            "Fx_r_ratio": 0.1,
+            "max_state_err_6d": 5.4576339454825984e-05,
+            "valid_prefix_end_t_s": 10.0,
+            "valid_prefix_max_state_err_6d": 5.4576339454825984e-05,
+            "per_state_max_abs_err": {
+              "vx_m_s": 5.891263477053599e-06,
+              "vy_m_s": 1.2116661590733102e-06,
+              "r_rad_s": 5.145823547270112e-07,
+              "X_m": 3.3416499803706756e-05,
+              "Y_m": 5.4576339454825984e-05,
+              "psi_rad": 4.200616405825031e-06
+            },
+            "force_max_abs_err_N": {
+              "Fy_f_N": 0.008140218749758787,
+              "Fy_r_N": 0.010732031249972351,
+              "Fy_r_cap_N": 0.0014121874992270023,
+              "Fx_r_eff_N": 8.750000006330083e-06
+            },
+            "peak_abs_beta_deg_torch": 2.2430851459503174,
+            "peak_abs_beta_deg_matlab_50hz": 2.2430139097,
+            "alpha_r_extrap_ratio_torch": 0.0
+          },
+          "exp02_fx_40": {
+            "Fx_r_ratio": 0.4,
+            "max_state_err_6d": 0.006359701004238057,
+            "valid_prefix_end_t_s": 3.58,
+            "valid_prefix_max_state_err_6d": 4.408198613292669e-05,
+            "per_state_max_abs_err": {
+              "vx_m_s": 0.0006809679978721644,
+              "vy_m_s": 0.005326255333260465,
+              "r_rad_s": 0.006359701004238057,
+              "X_m": 0.0002112575770514269,
+              "Y_m": 0.00014570408554703818,
+              "psi_rad": 4.2716955078070384e-05
+            },
+            "force_max_abs_err_N": {
+              "Fy_f_N": 16799.62678675,
+              "Fy_r_N": 12719.37079153125,
+              "Fy_r_cap_N": 0.0018188750000263099,
+              "Fx_r_eff_N": 3.400000014153193e-05
+            },
+            "peak_abs_beta_deg_torch": 175.97621154785156,
+            "peak_abs_beta_deg_matlab_50hz": 176.0121335651,
+            "alpha_r_extrap_ratio_torch": 0.405118976204759
+          },
+          "exp02_fx_70": {
+            "Fx_r_ratio": 0.7,
+            "max_state_err_6d": 0.005635062706961069,
+            "valid_prefix_end_t_s": 1.68,
+            "valid_prefix_max_state_err_6d": 2.9693249120832377e-05,
+            "per_state_max_abs_err": {
+              "vx_m_s": 0.0004118506742676331,
+              "vy_m_s": 0.0046396386471710405,
+              "r_rad_s": 0.005635062706961069,
+              "X_m": 0.0009495441734372889,
+              "Y_m": 0.00030846918798843603,
+              "psi_rad": 3.9138511328307146e-05
+            },
+            "force_max_abs_err_N": {
+              "Fy_f_N": 14313.58861590625,
+              "Fy_r_N": 9910.79577125,
+              "Fy_r_cap_N": 0.001569031250255648,
+              "Fx_r_eff_N": 6.025000038789585e-05
+            },
+            "peak_abs_beta_deg_torch": 177.8626251220703,
+            "peak_abs_beta_deg_matlab_50hz": 177.861625775,
+            "alpha_r_extrap_ratio_torch": 0.5032993401319736
+          },
+          "exp02_fx_90": {
+            "Fx_r_ratio": 0.9,
+            "max_state_err_6d": 0.01156884459052776,
+            "valid_prefix_end_t_s": 1.16,
+            "valid_prefix_max_state_err_6d": 1.833352221680684e-05,
+            "per_state_max_abs_err": {
+              "vx_m_s": 0.0039486158867675925,
+              "vy_m_s": 0.004010461007632065,
+              "r_rad_s": 0.0030478371435878754,
+              "X_m": 0.009109877497657237,
+              "Y_m": 0.01156884459052776,
+              "psi_rad": 0.002094787810253962
+            },
+            "force_max_abs_err_N": {
+              "Fy_f_N": 14315.95167534375,
+              "Fy_r_N": 6049.22034175,
+              "Fy_r_cap_N": 0.002620765625124477,
+              "Fx_r_eff_N": 7.675000051676761e-05
+            },
+            "peak_abs_beta_deg_torch": 179.95587158203125,
+            "peak_abs_beta_deg_matlab_50hz": 179.3773484014,
+            "alpha_r_extrap_ratio_torch": 0.5492901419716056
+          }
+        }
+      },
+      "max_state_err_all_trajectories": 0.01156884459052776,
+      "passes_tol_1e_5": false
+    }
+  },
+  "float32_precision_analysis": {
+    "single_rk4_step_max_err_8d": 3.774080624907583e-06,
+    "single_rk4_step_per_state": {
+      "vx_m_s": 1.823699914638155e-06,
+      "vy_m_s": 2.2578928238203844e-07,
+      "r_rad_s": 1.0244240544743377e-07,
+      "X_m": 1.8682540030567907e-06,
+      "Y_m": 3.774080624907583e-06,
+      "psi_rad": 2.3532670434533998e-07,
+      "e_r_m": 3.377860451792003e-06,
+      "e_chi_rad": 1.1520767340122973e-07
+    },
+    "exact_rhs_f32_storage_floor_max_8d": 0.00017615885717248148,
+    "exact_rhs_f32_storage_floor_per_state": {
+      "vx_m_s": 9.794790627992711e-05,
+      "vy_m_s": 2.3647227119782954e-06,
+      "r_rad_s": 8.074924430501174e-07,
+      "X_m": 3.434594732532048e-05,
+      "Y_m": 0.00017526934015421602,
+      "psi_rad": 4.0956948494930145e-06,
+      "e_r_m": 0.00017615885717248148,
+      "e_chi_rad": 1.8626529854071094e-06
+    },
+    "note": "Pure float32 accumulates ~1.6e-4 over 2500 dt=0.002 s steps solely due to the IEEE-754 24-bit significand rounding floor (~1.76e-4 even with an exact float64 RHS). Because float64 GPU on RTX 5090 matches float32 throughput (~330k env-steps/s at 4096 envs), DriftEnvTorch defaults to float64 physics integration with float32 policy observation casting."
+  },
+  "gpu_throughput_benchmarks": {
+    "cuda_float32_4096_5d": {
+      "device": "NVIDIA GeForce RTX 5090",
+      "dtype": "float32",
+      "mode": "5d",
+      "num_envs": 4096,
+      "ctrl_steps": 200,
+      "substeps_per_ctrl_step": 10,
+      "dt_sim_s": 0.002,
+      "Ts_ctrl_s": 0.02,
+      "wall_time_s": 2.473679976988933,
+      "ctrl_env_steps_per_sec": 331166.52421513497,
+      "rk4_substeps_per_sec": 3311665.24215135,
+      "alpha_f_extrap_ratio": 0.6435,
+      "alpha_r_extrap_ratio": 0.675,
+      "all_states_finite": true
+    },
+    "cuda_float64_4096_5d": {
+      "device": "NVIDIA GeForce RTX 5090",
+      "dtype": "float64",
+      "mode": "5d",
+      "num_envs": 4096,
+      "ctrl_steps": 200,
+      "substeps_per_ctrl_step": 10,
+      "dt_sim_s": 0.002,
+      "Ts_ctrl_s": 0.02,
+      "wall_time_s": 2.4642244069982553,
+      "ctrl_env_steps_per_sec": 332437.2559875307,
+      "rk4_substeps_per_sec": 3324372.5598753067,
+      "alpha_f_extrap_ratio": 0.6435,
+      "alpha_r_extrap_ratio": 0.675,
+      "all_states_finite": true
+    }
+  }
+}

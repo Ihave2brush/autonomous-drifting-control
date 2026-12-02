@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "controller_id": "NMPC",
+  "experiment_id": "exp05a",
+  "applicable": true,
+  "roa_success_count": 146,
+  "roa_survived_count": 146,
+  "roa_total_points": 169,
+  "roa_success_rate_pct": 86.3905325443787,
+  "roa_area_deg_rad_s": 146,
+  "T_rec_mean_s": 2.5793150684931505,
+  "T_rec_median_s": 2.86,
+  "T_rec_max_s": 6.5200000000000005,
+  "wall_time_s": 347.541632,
+  "failure_mode_breakdown": {
+    "none_recovered": 146,
+    "none_survived_unsettled": 0,
+    "beta_exceeded": 17,
+    "e_r_exceeded": 1,
+    "vx_too_low": 5,
+    "nonfinite": 0,
+    "solver_failure": 0
+  },
+  "grid_csv": "exp05a_roa_grid.csv"
+}

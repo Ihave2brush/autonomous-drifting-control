@@ -1,0 +1,10 @@
+{
+  "ablation_tag": "RL-DR-Hist",
+  "T_s": 5,
+  "scenario": "Exp 4A (+3 deg, +0.5 m) + mid-run low-mu patch [2.0, 2.6] s (mu=0.70)",
+  "max_8d_state_err": 6.6613381477509392E-16,
+  "max_u_applied_err": 0,
+  "closed_loop_action_err": 9.0949470177292824E-13,
+  "tolerance": 1E-6,
+  "passed": true
+}

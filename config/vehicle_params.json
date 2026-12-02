@@ -1,0 +1,129 @@
+{
+  "version": "1.0",
+  "freeze_date": "2026-11-29",
+  "description": "Frozen Option B physical parameters for D-segment Mid-Size RWD Sedan (D-segment 中型後驅房車) and MathWorks MF52 235/45R18 front/rear axle Pacejka surrogates with zero load extrapolation.",
+  "vehicle": {
+    "name_zh": "D-segment 中型後驅房車",
+    "name_en": "D-segment Mid-Size RWD Sedan",
+    "benchmark_sources": [
+      "BMW G20 330i RWD (~1615 kg curb + 75 kg driver + 60 kg test gear = 1750 kg; L = 2.850 m; ~51/49 weight split)",
+      "MathWorks Vehicle Dynamics Blockset default Mid-size Sedan (Iz = 2875 kg*m^2)",
+      "Cross-checked with Hindiyeh & Gerdes (2009) P1 test sedan (m = 1724 kg)"
+    ],
+    "m": 1750.0,
+    "Iz": 2875.0,
+    "g": 9.81,
+    "lf": 1.4,
+    "lr": 1.45,
+    "L": 2.85,
+    "weight_split_front": 0.5087719298245614,
+    "weight_split_rear": 0.4912280701754386,
+    "dynamic_index_Iz_over_m_lf_lr": 0.8094031531531531,
+    "Fz_f": 8734.342105263158,
+    "Fz_r": 8433.157894736842,
+    "Fz_fw": 4367.171052631579,
+    "Fz_rw": 4216.578947368421,
+    "Re_ref_m": 0.334
+  },
+  "tire": {
+    "fitting_option": "Option B (separate single-wheel MF52 fits at exact static loads Fz_fw and Fz_rw; zero load extrapolation)",
+    "source_model": "Mid-size passenger car 235/45R18",
+    "source_type": "MF52",
+    "source_version": "R2026a / Extended Tire Features 26.1.3 / MF52",
+    "source_url": "https://www.mathworks.com/help/vdynblks/ug/tiremodel.builtin.html",
+    "operating_conditions": {
+      "Vx_m_s": 27.78,
+      "gamma_rad": 0.0,
+      "pressure_pa": 262000.0,
+      "alpha_official_max_rad": 0.3239,
+      "alpha_official_max_deg": 18.558102984287366,
+      "fit_intervals": 800,
+      "derivative_step_rad": 1e-6
+    },
+    "front": {
+      "Fz_w": 4367.171052631579,
+      "Fz_axle": 8734.342105263158,
+      "B": 14.340626921238655,
+      "C": 1.4640129532573709,
+      "D_w": 4744.718877748498,
+      "D_axle": 9489.437755496996,
+      "E": -1.6607643813292667,
+      "mu_nom": 1.0864513481534952,
+      "C_alpha": 99614.72551882308,
+      "C_alpha_axle": 199229.45103764615,
+      "alpha_peak_rad": 0.08723516920410872,
+      "alpha_peak_deg": 4.998207020505042,
+      "fit_rmse_n": 131.37904254757112,
+      "fit_max_err_n": 208.8204416527741,
+      "validation_rmse_n": 131.38283200635982,
+      "slope_relative_error": -0.0024863266158460713,
+      "alpha_official_max_rad": 0.3239
+    },
+    "rear": {
+      "Fz_w": 4216.578947368421,
+      "Fz_axle": 8433.157894736842,
+      "B": 14.469342432324394,
+      "C": 1.4639997148398569,
+      "D_w": 4599.238323952848,
+      "D_axle": 9198.476647905696,
+      "E": -1.5852555409624385,
+      "mu_nom": 1.0907511471647522,
+      "C_alpha": 97426.1860263539,
+      "C_alpha_axle": 194852.3720527078,
+      "alpha_peak_rad": 0.08739924556388388,
+      "alpha_peak_deg": 5.007607903438029,
+      "fit_rmse_n": 128.9042712955056,
+      "fit_max_err_n": 200.07197719116124,
+      "validation_rmse_n": 128.90721199615555,
+      "slope_relative_error": -0.0023903788275450072,
+      "alpha_official_max_rad": 0.3239
+    },
+    "s1_baseline_4300N": {
+      "Fz_w": 4300.0,
+      "B": 14.398373969811502,
+      "C": 1.4640070848760274,
+      "D_w": 4679.9874585951775,
+      "E": -1.6270929866324009,
+      "mu_nom": 1.0883691764174832,
+      "C_alpha": 98650.96026738915,
+      "alpha_peak_rad": 0.08730165424185102,
+      "alpha_peak_deg": 5.002016332568444,
+      "fit_rmse_n": 130.28846114355744,
+      "fit_max_err_n": 204.91504944656276,
+      "alpha_official_max_rad": 0.3239,
+      "note": "Original S1 single-wheel 4300 N baseline preserved untouched in config/tire_parameters.m (14/14 tests)."
+    },
+    "axle_envelope_consistency": {
+      "D_f_eq_mu_nom_f_times_Fz_f_abs_diff_N": 0.0,
+      "D_r_eq_mu_nom_r_times_Fz_r_abs_diff_N": 0.0,
+      "static_understeer_gradient_deg_per_g": 0.03213651778948629
+    },
+    "friction_circle": {
+      "epsilon_F_ratio": 0.05,
+      "mu_scaling_rule": "mu_f = mu_scale * front.mu_nom; mu_r = mu_scale * rear.mu_nom; D_f = mu_f * Fz_f; Fy_r_cap = sqrt(max((mu_r * Fz_r)^2 - Fx_r_eff^2, (epsilon_F_ratio * mu_r * Fz_r)^2))",
+      "large_slip_policy": "Evaluate simplified 4-coefficient Pacejka smoothly beyond |alpha| > 0.3239 rad (18.5581 deg) without error; record fraction of simulation steps exceeding official domain for both axles."
+    }
+  },
+  "actuators": {
+    "delta_max_deg": 35.0,
+    "delta_max_rad": 0.6108652381980153,
+    "delta_min_deg": -35.0,
+    "delta_min_rad": -0.6108652381980153,
+    "delta_rate_max_deg_s": 90.0,
+    "delta_rate_max_rad_s": 1.5707963267948966,
+    "Fx_r_min_N": 0.0,
+    "Fx_r_max_cap_N": 8500.0,
+    "Fx_r_max_mu_ratio": 0.95,
+    "Fx_r_max_nominal_N": 8500.0,
+    "Fx_r_rate_max_N_s": 15000.0,
+    "controller_Fx_r_max_rule": "Fx_r_max_ctrl = min(Fx_r_max_cap_N, Fx_r_max_mu_ratio * mu_nom_r * Fz_r) = min(8500, 8738.5528) = 8500.0 N",
+    "plant_Fx_r_saturation_rule": "Fx_r_eff = min(max(Fx_r_cmd, 0.0), mu_r * Fz_r)",
+    "plant_Fx_r_saturation_note": "Enforced identically inside MATLAB, Simulink, and PyTorch vehicle plants whenever actual mu_scale < 1 (or any out-of-envelope longitudinal demand) so the friction circle stays physically valid and strictly identical across implementations."
+  },
+  "coordinates_and_conventions": {
+    "body_frame": "Right-handed ISO: +x forward, +y left, +z up; psi, r, delta positive CCW.",
+    "slip_angles": "vxf_t = vx*cos(delta) + (vy + lf*r)*sin(delta); vyf_t = -vx*sin(delta) + (vy + lf*r)*cos(delta); alpha_f = -atan2(vyf_t, vxf_t); alpha_r = -atan2(vy - lr*r, vx).",
+    "front_axle_force_rotation": "Passive front axle (Fx_f = 0); Fx_f_body = -Fy_f*sin(delta); Fy_f_body = Fy_f*cos(delta).",
+    "units": "SI internally (m, s, kg, N, rad); degree values explicitly tagged with _deg."
+  }
+}

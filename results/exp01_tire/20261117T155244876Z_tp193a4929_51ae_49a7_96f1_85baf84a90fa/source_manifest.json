@@ -1,0 +1,50 @@
+[
+  {
+    "path": "config/tire_parameters.m",
+    "sha256": "88510ddde99d7f737bfc19ed60e230b79632671d7a84e1cbf4581fa9aa82022c"
+  },
+  {
+    "path": "config/exp01_settings.m",
+    "sha256": "9ce44a0ba4909d056bebcceb2f83591759f53a19b9b8213465595fb0c9df4c09"
+  },
+  {
+    "path": "config/parameter_registry.csv",
+    "sha256": "bd955077fa4c475d898ab6c6308669ce2b06f38eed0ce08d5c6653ee149a56b0"
+  },
+  {
+    "path": "models/pacejka_lateral.m",
+    "sha256": "0e39994502a8489895717e9a74921a30e1bd5d2d297494508bb71b9ff213135e"
+  },
+  {
+    "path": "models/linear_tire.m",
+    "sha256": "21da0acb81d5a2d9a9dac3b2d4b4eb03a67e42f0a4b44dd149d01a0bb7b42c16"
+  },
+  {
+    "path": "models/combined_slip.m",
+    "sha256": "493ab1b4053490096aa62c94c1323004435c0907b2ec82d8bd509bf7759c7411"
+  },
+  {
+    "path": "tests/test_tire_model.m",
+    "sha256": "0bbe0ef01c558c0c8fee3599fb3942e8ddff25c5a9201753898d0d293941530b"
+  },
+  {
+    "path": "experiments/exp01_tire/run_exp01.m",
+    "sha256": "80c5dbee84538a5ba66edf7d867f67dafe77d133accd85b908dc76663cbde2d5"
+  },
+  {
+    "path": "experiments/exp01_tire/fit_official_lateral.m",
+    "sha256": "31a3c4728d189626d2d53d59603645159907b4438b438794893864100c524941"
+  },
+  {
+    "path": "experiments/exp01_tire/official_lateral_reference.m",
+    "sha256": "8ed08b8a3e077cdef47b6cc06b081bb2f737ab308aa461c0ed6701ecbc0bdae4"
+  },
+  {
+    "path": "experiments/exp01_tire/file_sha256.m",
+    "sha256": "a0af2f22e8dca6438a5670419d114a1c78a7cc13ba0411db4d1677f3a1d7dd92"
+  },
+  {
+    "path": "docs/s1_validation_protocol.md",
+    "sha256": "9d3003435d26076831d5d326e8e0a3c93e3102737c6712dfa9ebcbde17db6bd6"
+  }
+]

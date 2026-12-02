@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "record_kind": "executed_run",
+  "experiment_id": "exp01_tire",
+  "run_id": "20261117T155244876Z_tp193a4929_51ae_49a7_96f1_85baf84a90fa",
+  "timestamp": "2026-11-17T15:52:44.889Z",
+  "started_at": "2026-11-17T15:52:44.889Z",
+  "finished_at": "2026-11-17T15:52:54.639Z",
+  "git": {
+    "commit_hash": "b1de0a7fb11f3781ed82f1944dd56cf8ab5d4879",
+    "dirty": true,
+    "dirty_snapshot_location": "source_snapshot",
+    "unborn_reason": []
+  },
+  "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
+  "toolboxes_used": {
+    "Name": "Extended Tire Features for Vehicle Dynamics Blockset",
+    "Version": "26.1.3",
+    "Enabled": true
+  },
+  "execution_command": "addpath('/data/autonomous-drifting/experiments/exp01_tire'); run_exp01",
+  "execution_hardware": {
+    "platform": "GLNXA64",
+    "architecture": "glnxa64"
+  },
+  "random_seed": null,
+  "randomness_reason": "No stochastic simulation or randomized optimizer",
+  "termination_reason": "passed",
+  "test_status": "passed",
+  "result_file_locations": {
+    "config": "config.json",
+    "metrics": "metrics.json",
+    "numerical": "results.mat",
+    "figures": [
+      "figures/exp01a_pure_lateral.png",
+      "figures/exp01b_combined_slip.png",
+      "figures/exp01c_friction_circle.png"
+    ],
+    "summary": "summary.md",
+    "tests": "tests.csv"
+  },
+  "known_limitations": [
+    "Single tire at Fz=4300 N only",
+    "Odd four-coefficient fit omits official offset and asymmetry",
+    "Isotropic force circle assumes longitudinal capacity equals fitted lateral D",
+    "IP documentation uses inconsistent units; MF52 input invariance checked",
+    "No physical measurement or vehicle/controller validation"
+  ],
+  "official_api_path": "/home/kimi/Documents/MATLAB/SupportPackages/R2026a/toolbox/vdynblks/vdyntire/vdyntire/@tireModel/tireModel.p",
+  "official_api_sha256": "c268bc94ad2f5308df136c246ed59cd5ccd100c5b86797fe87d9be60a765f151",
+  "official_limits": {
+    "FZMIN": 100,
+    "FZMAX": 6537,
+    "ALPMIN": -0.3265,
+    "ALPMAX": 0.3239,
+    "CAMMIN": -0.1052,
+    "CAMMAX": 0.1052,
+    "VXLOW": 1
+  },
+  "reference_curve_kind": "Official solver output, not measured tire data",
+  "artifact_hashes": {
+    "results_mat": "31d9f1e89e087a0c215b700cb8d0e356a65125c48e3f448102e08638b6a0cf6a",
+    "official_reference_grid": "Numeric arrays reference and dense in results.mat"
+  }
+}

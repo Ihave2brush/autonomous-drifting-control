@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "generated_utc": "2026-11-29T06:02:58Z",
+  "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
+  "vehicle_params_version": "1.0",
+  "test_protocol_version": "1.3",
+  "simulink_model": "simulink/drift_eval_harness.slx",
+  "reference_csv": "results/exp02_plant/parity_reference_trajectory.csv",
+  "solver": "ode4 (fixed-step RK4)",
+  "dt_sim_s": 0.002,
+  "Ts_ctrl_s": 0.02,
+  "tolerance": 1E-6,
+  "open_loop_parity": {
+    "passed": true,
+    "num_samples": 2501,
+    "T_s": 5,
+    "max_time_diff_s": 8.8817841970012523E-16,
+    "max_8d_state_err": 2.4868995751603507E-13,
+    "per_state": {
+      "vx_m_s": {
+        "max_abs_err": 5.6843418860808015E-14,
+        "rms_err": 2.91344616796564E-14
+      },
+      "vy_m_s": {
+        "max_abs_err": 9.1038288019262836E-15,
+        "rms_err": 1.5572500363745193E-15
+      },
+      "r_rad_s": {
+        "max_abs_err": 5.5511151231257827E-15,
+        "rms_err": 5.3516342514981157E-16
+      },
+      "X_m": {
+        "max_abs_err": 2.4868995751603507E-13,
+        "rms_err": 1.1437458812938915E-13
+      },
+      "Y_m": {
+        "max_abs_err": 1.9895196601282805E-13,
+        "rms_err": 7.9373815939399E-14
+      },
+      "psi_rad": {
+        "max_abs_err": 8.43769498715119E-15,
+        "rms_err": 4.572993083660767E-15
+      },
+      "e_r_m": {
+        "max_abs_err": 6.0396132539608516E-14,
+        "rms_err": 2.0055443062967971E-14
+      },
+      "e_chi_rad": {
+        "max_abs_err": 5.10702591327572E-15,
+        "rms_err": 1.2157883808902996E-15
+      }
+    },
+    "per_diagnostic_max_err": {
+      "alpha_f_rad": 9.9920072216264089E-16,
+      "alpha_r_rad": 9.71445146547012E-16,
+      "Fy_f_N": 7.4578565545380116E-11,
+      "Fy_r_N": 7.1850081440061331E-11,
+      "Fy_r_cap_N": 7.2759576141834259E-12,
+      "Fx_r_eff_N": 2.7284841053187847E-12
+    }
+  },
+  "closed_loop_parity": {
+    "passed": true,
+    "description": "Affine 5D feedback + actuator rate/amp limits + mid-run impulse (t=1.0s) + low-mu patch ([1.2,1.8]s, mu=0.70)",
+    "T_s": 3,
+    "num_ctrl_steps": 150,
+    "max_8d_state_err": 3.5527136788005009E-15,
+    "max_u_applied_err": 9.0949470177292824E-13,
+    "sat_flag_mismatch_steps": 0
+  },
+  "overall_passed": true
+}

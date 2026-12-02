@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "record_kind": "executed_config",
+  "model": {
+    "name": "Mid-size passenger car 235/45R18",
+    "version": "R2026a / Extended Tire Features 26.1.3 / MF52",
+    "coordinate_convention": "x forward, y left, z up; alpha=-atan2(vy,vx)",
+    "wheel_or_axle": "single_tire"
+  },
+  "parameters": {
+    "model_name": "Mid-size passenger car 235/45R18",
+    "model_type": "MF52",
+    "B": 14.398373969811502,
+    "C": 1.4640070848760274,
+    "D": 4679.9874585951775,
+    "E": -1.6270929866324009,
+    "Fz": 4300,
+    "mu": 1.0883691764174832,
+    "alpha_max": 0.3239,
+    "gamma": 0,
+    "Vx": 27.78,
+    "pressure_pa": 262000,
+    "fit_intervals": 800,
+    "derivative_step": 1E-6,
+    "utilization": [
+      0,
+      0.25,
+      0.5,
+      0.75,
+      0.9,
+      1
+    ],
+    "source_url": "https://www.mathworks.com/help/vdynblks/ug/tiremodel.builtin.html",
+    "linear_alpha_max": 0.01,
+    "source_version": "R2026a / Extended Tire Features 26.1.3 / MF52"
+  },
+  "numerics": {
+    "fit_rmse_fz_fraction": 0.04,
+    "fit_max_error_fz_fraction": 0.06,
+    "fit_slope_relative": 0.01,
+    "linear_error_fraction": 0.02,
+    "official_slope_convergence_relative": 1E-6,
+    "coefficient_relative": 1E-5,
+    "force_squared_eps_multiplier": 128,
+    "grid_metric_abs_n": 0.5,
+    "repeat_relative": 1E-6,
+    "reference_dense_points": 3201,
+    "circle_alpha_points": 301,
+    "circle_utilization_points": 121,
+    "protocol": "docs/s1_validation_protocol.md",
+    "method": "Static evaluation; fminsearch for reference fitting",
+    "step_size_s": null,
+    "controller_period_s": null,
+    "time_not_applicable_reason": "No time integration or controller in S1"
+  },
+  "scenario": "Fixed-condition pure lateral and specified longitudinal force sweep",
+  "initial_conditions": "Not applicable: static algebraic force evaluation",
+  "inputs_and_limits": {
+    "alpha_rad": [
+      -0.3239,
+      0.3239
+    ],
+    "Fz_N": 4300,
+    "Fx_N": [
+      -4679.9874585951775,
+      4679.9874585951775
+    ]
+  },
+  "random_seed": null,
+  "randomness_reason": "Deterministic grids and optimization starts"
+}
