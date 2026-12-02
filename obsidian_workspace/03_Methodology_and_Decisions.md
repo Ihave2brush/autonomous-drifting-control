@@ -84,9 +84,9 @@ $$
 4. **為何 3D 本體內部變數選 $[v\sb{x}, v\sb{y}, r]$ 而非 $[V, \beta, r]$？**：兩者數學完全等價（特徵值 100% 一致），但 $[v\sb{x}, v\sb{y}, r]$ 之牛頓－歐拉方程無 $1/V$ 分母奇異點、解析 Jacobian 與 RK4 積分更穩定；對外呈現、擾動定義（Exp 4A/5A/5B）、恢復門檻與 IEEE 圖表仍全面採用直觀的側滑角 $\beta$ 與合速度 $V$ 。
 
 ### 3.2 旋轉不變 5 維極座標誤差運動學（無小角近似）
-令目標圓心位於原點 $(0,0)$ 、目標半徑為 $R^{\ast}$ ，車輛當前極座標位置為 $\rho = \sqrt{X^2 + Y^2}$ 、 $\theta = \operatorname{atan2}(Y, X)$ 。逆時針（CCW）切線方向為 $\chi_{\mathrm{tan}} = \theta + \pi/2$ ，車體合速度大小為 $V = \sqrt{v\sb{x}^2 + v\sb{y}^2}$ ，速度航跡角為 $\chi = \psi + \beta$ 。定義兩個幾何誤差：
+令目標圓心位於原點 $(0,0)$ 、目標半徑為 $R^{\ast}$ ，車輛當前極座標位置為 $\rho = \sqrt{X^2 + Y^2}$ 、 $\theta = \mathrm{atan2}(Y, X)$ 。逆時針（CCW）切線方向為 $\chi_{\mathrm{tan}} = \theta + \pi/2$ ，車體合速度大小為 $V = \sqrt{v\sb{x}^2 + v\sb{y}^2}$ ，速度航跡角為 $\chi = \psi + \beta$ 。定義兩個幾何誤差：
 - **徑向誤差（偏離目標圓之距離）**： $e_r = \rho - R^{\ast}$（ $e_r > 0$ 為偏出圓外， $e_r < 0$ 為切入圓內）
-- **航跡切向誤差（速度向量與圓周切線之夾角）**： $e\sb{\chi} = \operatorname{wrap}(\psi + \beta - \chi\sb{\mathrm{tan}})$（ $e_\chi > 0$ 表示速度向量指向圓內， $e_\chi < 0$ 指向圓外）
+- **航跡切向誤差（速度向量與圓周切線之夾角）**： $e\sb{\chi} = \mathrm{wrap}(\psi + \beta - \chi\sb{\mathrm{tan}})$（ $e_\chi > 0$ 表示速度向量指向圓內， $e_\chi < 0$ 指向圓外）
 
 透過向量投影可嚴格推導出**與圓周位置 $\theta$ 完全無關（Rotation-Invariant）**的精確誤差運動學：
 

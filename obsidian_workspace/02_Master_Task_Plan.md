@@ -76,7 +76,7 @@
   5. **P2.5（可平行）建立 PyTorch GPU 向量化 3-DOF Pacejka 環境並做數值等價驗收**：讀取同一份 `vehicle_params.json`，與 MATLAB 執行相同開迴路輸入序列，驗證全狀態軌跡誤差 `< 1e-5`（此時**尚未開始練 RL**，只先驗通數值一致性）。
 - **必檢驗收項目（Gate P2）**：
   - [ ] 平衡點殘差 $\lVert \dot{x}(x^{\ast}, u^{\ast}) \rVert_\infty < 10^{-8}$ ，且滿足反打條件（ $r^{\ast} > 0, \beta^{\ast} < 0, \delta^{\ast} < 0$ ）與 $F\sb{x,r}^{\ast} \le 0.90\thinspace \mu F\sb{z,r}$（預留控制裕度）。
-  - [ ] 3 維與 5 維系統之開迴路特徵值均確認至少有一個不穩定模態（ $\operatorname{Re}(\lambda) > 0$ ），且能控性矩陣條件數合理、滿秩。
+  - [ ] 3 維與 5 維系統之開迴路特徵值均確認至少有一個不穩定模態（ $\mathrm{Re}(\lambda) > 0$ ），且能控性矩陣條件數合理、滿秩。
   - [ ] 固定輸入開迴路下，Simulink 評測台與 MATLAB ODE 誤差 `< 1e-6`；PyTorch 複刻環境與 MATLAB 誤差 `< 1e-5`。
 
 ---

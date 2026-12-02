@@ -49,7 +49,7 @@
 
 ### 2.1 基準車型與 3-DOF 單軌動力學
 - **嚴格定義**：採用平面三自由度（3-DOF）單軌（Bicycle）模型描述一輛 **D-segment 中型後驅房車**（對標 BMW G20 330i RWD 含駕駛與測試儀器之滿載質量 $m = 1{,}750\thinspace \mathrm{kg}$ 、軸距 $L = 2.85\thinspace \mathrm{m}$ 、前後配重 50.9%/49.1%、動態指數 $I\sb{z}/(m l\sb{f} l\sb{r}) = 0.809$ ，並與 MathWorks 預設中型房車及 Stanford P1 試驗車參數交叉核對 [3], [13]）。
-  令車體座標系速度與偏航角速度為 $x\sb{3} = [v\sb{x}, v\sb{y}, r]^\top$ ，合速度 $V = \sqrt{v\sb{x}^2 + v\sb{y}^2}$ ，質心側滑角 $\beta = \operatorname{atan2}(v\sb{y}, v\sb{x})$ ；控制輸入採標準後驅雙輸入 $u = [\delta, F_{x,r}]^\top$（前輪轉向角 $\delta$ 與純正向後軸驅動力 $F_{x,r} \ge 0$ ，前輪被動 $F_{x,f}=0$ 、不含獨立煞車 [4], [5]）：
+  令車體座標系速度與偏航角速度為 $x\sb{3} = [v\sb{x}, v\sb{y}, r]^\top$ ，合速度 $V = \sqrt{v\sb{x}^2 + v\sb{y}^2}$ ，質心側滑角 $\beta = \mathrm{atan2}(v\sb{y}, v\sb{x})$ ；控制輸入採標準後驅雙輸入 $u = [\delta, F_{x,r}]^\top$（前輪轉向角 $\delta$ 與純正向後軸驅動力 $F_{x,r} \ge 0$ ，前輪被動 $F_{x,f}=0$ 、不含獨立煞車 [4], [5]）：
 
 $$
 \dot{v}_x = r v_y + \frac{1}{m}\left(F_{x,r,\mathrm{eff}} - F_{y,f}\sin\delta\right) \tag{1}
@@ -66,7 +66,7 @@ $$
 前後輪側偏角採精確四象限反正切計算（避免大側滑角時小角度近似失真）：
 
 $$
-\alpha_f = \delta - \operatorname{atan2}(v_y + l_f r, v_x), \qquad \alpha_r = -\operatorname{atan2}(v_y - l_r r, v_x) \tag{4}
+\alpha_f = \delta - \mathrm{atan2}(v_y + l_f r, v_x), \qquad \alpha_r = -\mathrm{atan2}(v_y - l_r r, v_x) \tag{4}
 $$
 
 - **白話意思與硬體限制**：
@@ -123,9 +123,9 @@ $$
 - **為什麼需要這兩維（白話動機）**：
   - 如果控制器只看車身 3D 狀態 $[v\sb{x}, v\sb{y}, r]$ ，它只知道「車有沒有保持正確側滑角度與轉速」，完全不知道「車子相對於地上圓心在哪裡」；一旦受風吹或路面干擾偏離 3 公尺，它會在偏移後的新圓心繼續漂亮地繞圈，永遠不會回到目標圓。
   - 反之，如果直接把世界座標 $(X, Y, \psi)$ 餵給控制器，因為車子沿著圓周繞行時 $(X, Y, \psi)$ 每一瞬間都在變，既沒辦法在單一平衡點線性化，更會讓強化學習策略「死背特定位置的座標」——這是我們前導縮尺車實驗踩過的大坑（導致換彎道半徑完全失敗）。
-- **嚴格定義**：對原點為圓心、半徑 $R^{\ast}$ 的逆時針目標圓，令極座標半徑 $\rho = \sqrt{X^2+Y^2}$ 、方位角 $\theta = \operatorname{atan2}(Y, X)$ 、切線方向 $\chi_{\mathrm{tan}} = \theta + \pi/2$ 。定義：
+- **嚴格定義**：對原點為圓心、半徑 $R^{\ast}$ 的逆時針目標圓，令極座標半徑 $\rho = \sqrt{X^2+Y^2}$ 、方位角 $\theta = \mathrm{atan2}(Y, X)$ 、切線方向 $\chi_{\mathrm{tan}} = \theta + \pi/2$ 。定義：
   - **徑向誤差** $e_r = \rho - R^{\ast}$（ $e_r > 0$ 表示車子偏到圓外）
-  - **速度航跡角誤差** $e\sb{\chi} = \operatorname{wrap}(\psi + \beta - \chi\sb{\mathrm{tan}})$（車子實際前進方向與圓切線的夾角）
+  - **速度航跡角誤差** $e\sb{\chi} = \mathrm{wrap}(\psi + \beta - \chi\sb{\mathrm{tan}})$（車子實際前進方向與圓切線的夾角）
 
   經精確幾何投影，可消去方位角 $\theta$ ，得到完全與「車在圓上哪個鐘點方位」無關的旋轉不變方程：
 
@@ -165,8 +165,8 @@ $$
 $$
 
   再計算狀態矩陣 $A$ 的**特徵值 $\lambda(A)$**（Lyapunov 第一方法）：
-  - 若全部 $\operatorname{Re}(\lambda) < 0$ → 所有方向誤差自動衰減，為**開迴路局部穩定點**。
-  - 若**同時存在 $\operatorname{Re}(\lambda) < 0$ 與 $\operatorname{Re}(\lambda) > 0$** → 某些方向往內收斂、另一些方向往外加速發散，即為動態系統中的**雙曲鞍點（hyperbolic saddle point）**。
+  - 若全部 $\mathrm{Re}(\lambda) < 0$ → 所有方向誤差自動衰減，為**開迴路局部穩定點**。
+  - 若**同時存在 $\mathrm{Re}(\lambda) < 0$ 與 $\mathrm{Re}(\lambda) > 0$** → 某些方向往內收斂、另一些方向往外加速發散，即為動態系統中的**雙曲鞍點（hyperbolic saddle point）**。
 
 在名義工況（ $R^{\ast}=25.0\thinspace \mathrm{m}, V^{\ast}=15.0\thinspace \mathrm{m/s}, \mu_{\mathrm{scale}}=1.0$, CCW）下，系統同時存在兩條共存分支，對照如下：
 
@@ -195,8 +195,8 @@ $$
 | **條件 2：反打型態與鞍結分岔存在視窗** | CCW 下滿足 $\beta^{\ast} < -2^\circ$（大側滑）、 $\delta^{\ast} < 0$（反打），且經 $(V, R, \mu)$ 掃描位於存在視窗 $a\sb{c}/(\mu\sb{r} g)\in[0.805, 0.900]$ 內部 | 確認找到的是「真反打甩尾」而非普通過彎，且不在快消失的懸崖邊緣（乾地 $R=25\thinspace \mathrm{m}$ 僅 $V\in[14.70, 15.55]\thinspace \mathrm{m/s}$ 有解，故排除 $12\thinspace \mathrm{m/s}$ ） | $\beta^{\ast}=-12.42^\circ, \delta^{\ast}=-6.60^\circ, a\sb{c}/(\mu\sb{r} g)=0.841$ 居中（**通過**） |
 | **條件 3：致動器控制餘裕** | $\lvert\delta^{\ast}\rvert \le 35^\circ$ 且 $0 \le F\sb{x,r}^{\ast} \le \min(8{,}500\thinspace \mathrm{N}, 0.90\thinspace \mu\sb{r} F\sb{z,r})$ | 光維持平衡不能就把方向盤打死或油門踩滿，否則一受干擾就無空間救車 | $\lvert\delta^{\ast}\rvert=6.60^\circ$ ； $F_{x,r}^{\ast}$ 僅佔抓地極限 `27.0%`（**通過**） |
 | **條件 4：輪胎側偏角落於官方有效域** | $\lvert\alpha_f^{\ast}\rvert \le 18.56^\circ$ 且 $\lvert\alpha_r^{\ast}\rvert \le 18.56^\circ$（ $0.3239\thinspace \mathrm{rad}$ ） | 確認目標狀態處於官方 MF52 輪胎驗證範圍內，不拿不可信外推當基準 | $\alpha\sb{f}^{\ast}=+2.65^\circ, \alpha\sb{r}^{\ast}=+15.62^\circ$（保有 `2.94°` 餘裕； $R=20, 30\thinspace \mathrm{m}$ 亦全合格，**通過**） |
-| **條件 5：開迴路鞍點不穩定與非線性發散實測** | $\max\operatorname{Re}(\lambda(A_3)) > 0.5\thinspace \mathrm{s^{-1}}$ 、 $\max\lvert\lambda(A_{d,3})\rvert>1$ ；非線性 Plant 沿主導不穩定特徵向量加 $10^{-4}$ 微擾跑 $0.4\thinspace \mathrm{s}$ ，實測發散與 $e^{\lambda_u T}$ 誤差 < 5% | 雙重確認（線性數學＋非線性實跑）它真的是放手即失控的鞍點，而對照組正常過彎則穩定 | $\lambda_u = +4.264\thinspace \mathrm{s^{-1}}$（離散 `1.089`）；實測發散倍率吻合 $e^{\lambda_u T} \approx 5.5\times$（**通過**） |
-| **條件 6：3D 與 5D 完全能控性** | 連續與離散時間之 3D、5D 能控性矩陣（含致動器縮放）皆滿秩： $\operatorname{rank}(\mathcal{C}\sb{3})=3, \operatorname{rank}(\mathcal{C}\sb{5})=5$ | 雖然開迴路會失控，但靠「方向盤＋後軸推力」兩個輸入，所有姿態與圓軌誤差都推得動、**理論上確定救得回來**；並由條件數（`1.46e4`）掌握縮放需求 | 連續／離散 3D (`3/3`)、5D (`5/5`) 全部滿秩（**通過**） |
+| **條件 5：開迴路鞍點不穩定與非線性發散實測** | $\max\thinspace\mathrm{Re}(\lambda(A_3)) > 0.5\thinspace \mathrm{s^{-1}}$ 、 $\max\lvert\lambda(A_{d,3})\rvert>1$ ；非線性 Plant 沿主導不穩定特徵向量加 $10^{-4}$ 微擾跑 $0.4\thinspace \mathrm{s}$ ，實測發散與 $e^{\lambda_u T}$ 誤差 < 5% | 雙重確認（線性數學＋非線性實跑）它真的是放手即失控的鞍點，而對照組正常過彎則穩定 | $\lambda_u = +4.264\thinspace \mathrm{s^{-1}}$（離散 `1.089`）；實測發散倍率吻合 $e^{\lambda_u T} \approx 5.5\times$（**通過**） |
+| **條件 6：3D 與 5D 完全能控性** | 連續與離散時間之 3D、5D 能控性矩陣（含致動器縮放）皆滿秩： $\mathrm{rank}(\mathcal{C}\sb{3})=3, \mathrm{rank}(\mathcal{C}\sb{5})=5$ | 雖然開迴路會失控，但靠「方向盤＋後軸推力」兩個輸入，所有姿態與圓軌誤差都推得動、**理論上確定救得回來**；並由條件數（`1.46e4`）掌握縮放需求 | 連續／離散 3D (`3/3`)、5D (`5/5`) 全部滿秩（**通過**） |
 | **條件 7：線性化、離散化與求解器精度** | 解析 Jacobian vs. 雙步長有限差分差 $<10^{-7}$ ；5D 幾何區塊誤差 $<10^{-12}$ ；ZOH 離散對照 100 子步 RK4 $<10^{-12}$ ；CW/CCW 鏡像對稱與官方 `fsolve` 交叉一致 | 確認交給後續 LQR / Linear MPC / NMPC 的基準點與 $(A\sb{d}, B\sb{d})$ 矩陣沒有公式錯誤或數值偏差 | Jacobian 誤差 `2.035e-8`；`fsolve` 狀態差 `1.06e-12`（**通過**） |
 
 > **一句話串聯這 7 關**：依序確認「**解存不存在（條件 1–2）→ 物理與輪胎合不合理（條件 3–4）→ 是不是真會失控需要控制（條件 5）→ 靠現有輸入救不救得回來（條件 6）→ 算給控制器的數學矩陣準不準（條件 7）**」。七關全過後，才凍結成後續實驗四～八的唯一基準！
@@ -233,7 +233,7 @@ J = \sum_{k=0}^{N_p-1} \left(\Delta x_k^\top Q_5 \Delta x_k + \Delta u_k^\top R 
 $$
 
 - **參數與白話理由**：
-  - $Q_5 = \operatorname{diag}(1, 2, 25, 1, 40)$ 、 $R = \operatorname{diag}(5, 5\times 10^{-8})$ ：因為後軸推力單位是數千牛頓、轉角是弧度（量級差 $10^4$ 倍），必須依物理尺度正規化（Bryson Scaling），否則數值優化會完全被推力項淹沒。
+  - $Q_5 = \mathrm{diag}(1, 2, 25, 1, 40)$ 、 $R = \mathrm{diag}(5, 5\times 10^{-8})$ ：因為後軸推力單位是數千牛頓、轉角是弧度（量級差 $10^4$ 倍），必須依物理尺度正規化（Bryson Scaling），否則數值優化會完全被推力項淹沒。
   - 終端權重 $P_5$ 取名義甩尾平衡點的**離散代數 Riccati 方程（DARE）解**：如此可確保 Linear MPC 在「未觸及硬約束」時與無限時域 LQR-5D 數學上完全等價，方便精準隔離出「顯式約束」的純貢獻。
   - 刻意不在模型組加入 Cost Blending（姿態／路徑切換混權）或額外變化率懲罰 $R_{\dot u}$ ，讓三組模型式架構在最純粹的條件下正面對決。
 

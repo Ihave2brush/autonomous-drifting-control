@@ -32,7 +32,7 @@ $$
 J = \sum_{k=0}^{N_p-1}\left(\Delta x_k^\top Q_5 \Delta x_k + \Delta u_k^\top R \Delta u_k\right) + \Delta x_{N_p}^\top P_5 \Delta x_{N_p}, \quad N_p=25\ (0.50\text{ s})
 $$
 
-  其中 $Q_5=\operatorname{diag}(1,2,25,1,40)$ 、 $R=\operatorname{diag}(5, 5\times 10^{-8})$ （Bryson 尺度化）、 $P_5$ 取離散 DARE 解；顯式致動器限制 $|\delta|\le 35^\circ$ 、 $|\dot\delta|\le 90^\circ/\text{s}$ 、 $F_{x,r}\in[0,8500]\text{ N}$ 、 $|\dot F_{x,r}|\le 15\text{ kN/s}$ 。
+  其中 $Q_5=\mathrm{diag}(1,2,25,1,40)$ 、 $R=\mathrm{diag}(5, 5\times 10^{-8})$ （Bryson 尺度化）、 $P_5$ 取離散 DARE 解；顯式致動器限制 $|\delta|\le 35^\circ$ 、 $|\dot\delta|\le 90^\circ/\text{s}$ 、 $F_{x,r}\in[0,8500]\text{ N}$ 、 $|\dot F_{x,r}|\le 15\text{ kN/s}$ 。
 - **強化學習組（PPO 三消融 × 3 種子）**：9D 旋轉不變正規化誤差觀測＋ $K_{\mathrm{hist}}=6$ 歷史堆疊（54D）、有界增量 `tanh` 動作、非對稱特權 Critic $[\mu\sb{f},\mu\sb{r}]$ 、嚴格正值三層門控 Laplace-Gaussian 獎勵＋二階平滑懲罰 `p_smooth`（`0.015||a||² + 0.030||a - a_prev||²`）。
 
 ---

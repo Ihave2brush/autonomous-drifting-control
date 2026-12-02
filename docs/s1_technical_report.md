@@ -68,7 +68,7 @@ model = tireModel.builtin("Mid-size passenger car 235/45R18", "MF52");
 輪胎採右手座標，x 向前、y 向左、z 向上，Fy 為路面作用於輪胎的左向力。Fz 使用非負法向載重幅值。在前進工況下，專案定義輪胎側滑角：
 
 \[
-\alpha=-\operatorname{atan2}(v_{y,t},v_{x,t}).
+\alpha=-\mathrm{atan2}(v_{y,t},v_{x,t}).
 \]
 
 正 alpha 對應簡化模型的正 Fy。官方 ISO 角度轉換使用 alpha_project=-alpha_ISO，Fy 軸保持相同方向。輪胎側滑角描述輪向與接地速度方向的差，整車質心側滑角 beta 則由車體速度定義，兩者在後續車輛模型中需要分別計算。
