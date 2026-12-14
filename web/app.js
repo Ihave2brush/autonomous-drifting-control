@@ -757,6 +757,232 @@
   });
 
   // =========================================================================
+  // Interactive Exp 10 Explorer (320 Conditions across 2,480 Runs)
+  // =========================================================================
+  const exp10Canvases = Array.from(document.querySelectorAll(".exp10-canvas"));
+  const exp10CaseTabsEl = document.getElementById("exp10-case-tabs");
+  const exp10CaseDescEl = document.getElementById("exp10-case-desc");
+  const exp10BannerEl = document.getElementById("exp10-coord-banner");
+  const exp10CardsEl = document.getElementById("exp10-detail-cards");
+  const exp10PairEl = document.getElementById("exp10-pair-box");
+
+  let exp10State = DATA.exp10
+    ? {
+        caseId: DATA.exp10.cases[0].id,
+        noiseIdx: 1, // default 1x
+        modeIdx: 4, // default 40 ms compensated
+        locked: false,
+      }
+    : null;
+
+  function findExp10Cell(ctrl, caseId, n, d, c) {
+    if (!DATA.exp10) return null;
+    return DATA.exp10.cells.find(
+      (x) => x.ctrl === ctrl && x.case === caseId && x.n === n && x.d === d && x.c === c
+    );
+  }
+
+  function buildExp10Tabs() {
+    if (!DATA.exp10 || !exp10CaseTabsEl) return;
+    exp10CaseTabsEl.innerHTML = "";
+    DATA.exp10.cases.forEach((cs) => {
+      const b = document.createElement("button");
+      b.className = "sc-tab" + (cs.id === exp10State.caseId ? " active" : "");
+      b.textContent = cs.tag;
+      b.addEventListener("click", () => {
+        exp10State.caseId = cs.id;
+        Array.from(exp10CaseTabsEl.children).forEach((el, idx) => {
+          el.classList.toggle("active", DATA.exp10.cases[idx].id === cs.id);
+        });
+        renderExp10All();
+      });
+      exp10CaseTabsEl.appendChild(b);
+    });
+  }
+
+  function renderExp10All() {
+    if (!DATA.exp10 || !exp10State) return;
+    const cs = DATA.exp10.cases.find((x) => x.id === exp10State.caseId);
+    if (exp10CaseDescEl && cs) exp10CaseDescEl.textContent = cs.desc;
+
+    const padL = 72, padR = 10, padT = 8, padB = 28;
+    const noises = DATA.exp10.noise_mults;
+    const modes = DATA.exp10.delay_modes;
+
+    exp10Canvases.forEach((cv) => {
+      const cid = cv.dataset.ctrl;
+      const ctx = cv.getContext("2d");
+      const W = cv.width, H = cv.height;
+      const pw = W - padL - padR;
+      const ph = H - padT - padB;
+      const cw = pw / noises.length;
+      const ch = ph / modes.length;
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+
+      let caseRecSum = 0;
+      let caseRunsSum = 0;
+
+      modes.forEach((md, iy) => {
+        noises.forEach((nm, ix) => {
+          const cell = findExp10Cell(cid, exp10State.caseId, nm, md.d, md.c);
+          if (!cell) return;
+          caseRecSum += cell.rec;
+          caseRunsSum += cell.runs;
+          const frac = cell.runs > 0 ? cell.rec / cell.runs : 0;
+          const x = padL + ix * cw;
+          const y = padT + iy * ch;
+
+          ctx.fillStyle = trecColor(frac * 12.0);
+          ctx.fillRect(x, y, cw + 0.4, ch + 0.4);
+
+          ctx.fillStyle = frac >= 0.6 ? "#0f172a" : "#f8fafc";
+          ctx.font = "700 13px ui-monospace, monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(`${cell.rec}/${cell.runs}`, x + cw / 2, y + ch / 2);
+        });
+      });
+
+      const sumEl = document.getElementById(`exp10-sum-${cid}`);
+      if (sumEl) sumEl.textContent = `${caseRecSum} / ${caseRunsSum} 恢復`;
+
+      // Subtle grid lines
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.14)";
+      ctx.lineWidth = 0.8;
+      for (let i = 0; i <= noises.length; i++) {
+        ctx.beginPath(); ctx.moveTo(padL + i * cw, padT); ctx.lineTo(padL + i * cw, padT + ph); ctx.stroke();
+      }
+      for (let j = 0; j <= modes.length; j++) {
+        ctx.beginPath(); ctx.moveTo(padL, padT + j * ch); ctx.lineTo(padL + pw, padT + j * ch); ctx.stroke();
+      }
+
+      // Highlight selected cell
+      ctx.strokeStyle = "#ef4444";
+      ctx.lineWidth = 2.6;
+      ctx.strokeRect(
+        padL + exp10State.noiseIdx * cw + 1.2,
+        padT + exp10State.modeIdx * ch + 1.2,
+        cw - 2.4,
+        ch - 2.4
+      );
+
+      // Axis labels
+      ctx.fillStyle = "#334155";
+      ctx.font = "600 11px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      modes.forEach((md, iy) => {
+        ctx.fillText(md.label, padL - 7, padT + (iy + 0.5) * ch);
+      });
+      ctx.textAlign = "center";
+      noises.forEach((nm, ix) => {
+        ctx.fillText(`${nm}×`, padL + (ix + 0.5) * cw, H - 12);
+      });
+    });
+
+    renderExp10Inspector();
+  }
+
+  function renderExp10Inspector() {
+    if (!DATA.exp10 || !exp10State) return;
+    const cs = DATA.exp10.cases.find((x) => x.id === exp10State.caseId);
+    const nm = DATA.exp10.noise_mults[exp10State.noiseIdx];
+    const md = DATA.exp10.delay_modes[exp10State.modeIdx];
+    const lockTag = exp10State.locked ? " 🔒" : "";
+    exp10BannerEl.textContent = `${cs.tag} · ${md.label} · ${nm}× 雜訊${lockTag}`;
+    exp10CardsEl.innerHTML = "";
+
+    ROA_CTRLS.forEach((cid) => {
+      const meta = DATA.controllers[cid];
+      const cell = findExp10Cell(cid, exp10State.caseId, nm, md.d, md.c);
+      if (!cell) return;
+      let badge;
+      if (cell.rec === cell.runs) {
+        badge = `<span class="badge-ok">${cell.rec}/${cell.runs} 恢復</span>`;
+      } else if (cell.rec > 0) {
+        badge = `<span class="badge-warn">${cell.rec}/${cell.runs} 恢復 (${cell.surv} 存活)</span>`;
+      } else if (cell.surv > 0) {
+        badge = `<span class="badge-warn">0/${cell.runs} 恢復 (${cell.surv} 存活)</span>`;
+      } else {
+        badge = `<span class="badge-fail">0/${cell.runs} 存活</span>`;
+      }
+
+      const trecStr = cell.trec_med !== null ? `${cell.trec_med.toFixed(2)} s` : "—";
+      const erStr = cell.er_mean !== null ? `${cell.er_mean.toFixed(3)} m` : "—";
+      const drStr = cell.dr_rms !== null ? `${cell.dr_rms.toFixed(1)} °/s` : "—";
+
+      const el = document.createElement("div");
+      el.className = "roa-detail-item";
+      el.style.borderLeftColor = meta.color;
+      el.innerHTML = `
+        <div class="roa-detail-head"><span>${meta.label}</span>${badge}</div>
+        <div class="roa-detail-metrics">中位 T_rec=${trecStr} · 穩態 e_r=${erStr} · δ̇=${drStr}</div>
+      `;
+      exp10CardsEl.appendChild(el);
+    });
+
+    if (md.d === 0) {
+      exp10PairEl.innerHTML = `<h4>0 ms 無延遲基準</h4><div class="muted small">切換至 20 ms 或 40 ms 格點，即可直接對照開啟名義模型補償前後的恢復數差異。</div>`;
+    } else {
+      const rowsHtml = ROA_CTRLS.map((cid) => {
+        const cOff = findExp10Cell(cid, exp10State.caseId, nm, md.d, 0);
+        const cOn = findExp10Cell(cid, exp10State.caseId, nm, md.d, 1);
+        if (!cOff || !cOn) return "";
+        const diff = cOn.rec - cOff.rec;
+        const diffStr = diff > 0 ? `+${diff}` : String(diff);
+        return `<div class="exp10-pair-row"><span>${DATA.controllers[cid].short}</span><span>關 ${cOff.rec}/${cOff.runs} → 開 ${cOn.rec}/${cOn.runs} (${diffStr})</span></div>`;
+      }).join("");
+      exp10PairEl.innerHTML = `<h4>${md.ms} ms 名義模型補償配對（${cs.tag} · ${nm}×）</h4>${rowsHtml}`;
+    }
+  }
+
+  function exp10CellFromPointer(cv, e) {
+    if (!DATA.exp10) return null;
+    const rect = cv.getBoundingClientRect();
+    const sx = cv.width / rect.width;
+    const sy = cv.height / rect.height;
+    const mx = (e.clientX - rect.left) * sx;
+    const my = (e.clientY - rect.top) * sy;
+    const padL = 72, padR = 10, padT = 8, padB = 28;
+    const pw = cv.width - padL - padR;
+    const ph = cv.height - padT - padB;
+    const ix = Math.floor(((mx - padL) / pw) * DATA.exp10.noise_mults.length);
+    const iy = Math.floor(((my - padT) / ph) * DATA.exp10.delay_modes.length);
+    if (ix < 0 || ix >= DATA.exp10.noise_mults.length || iy < 0 || iy >= DATA.exp10.delay_modes.length) {
+      return null;
+    }
+    return { noiseIdx: ix, modeIdx: iy };
+  }
+
+  exp10Canvases.forEach((cv) => {
+    cv.addEventListener("mousemove", (e) => {
+      if (!exp10State || exp10State.locked) return;
+      const pt = exp10CellFromPointer(cv, e);
+      if (pt && (pt.noiseIdx !== exp10State.noiseIdx || pt.modeIdx !== exp10State.modeIdx)) {
+        exp10State.noiseIdx = pt.noiseIdx;
+        exp10State.modeIdx = pt.modeIdx;
+        renderExp10All();
+      }
+    });
+    cv.addEventListener("click", (e) => {
+      if (!exp10State) return;
+      const pt = exp10CellFromPointer(cv, e);
+      if (!pt) return;
+      if (exp10State.locked && pt.noiseIdx === exp10State.noiseIdx && pt.modeIdx === exp10State.modeIdx) {
+        exp10State.locked = false;
+      } else {
+        exp10State.noiseIdx = pt.noiseIdx;
+        exp10State.modeIdx = pt.modeIdx;
+        exp10State.locked = true;
+      }
+      renderExp10All();
+    });
+  });
+
+  // =========================================================================
   // Playback Loop & Event Listeners
   // =========================================================================
   function tick(ts) {
@@ -849,5 +1075,7 @@
   buildScenarioTabs();
   selectScenario(DATA.scenarios[0].id);
   drawAllRoA();
+  buildExp10Tabs();
+  renderExp10All();
   requestAnimationFrame(tick);
 })();

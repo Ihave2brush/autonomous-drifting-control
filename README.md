@@ -2,7 +2,7 @@
 
 針對 **D-segment 中型後驅房車（1,750 kg）** 於固定半徑 Skidpad 圓軌上的自主穩態甩尾控制研究。專案以單一物理真值來源（3-DOF 非線性單軌模型 ＋ Option B 精確靜載荷擬合 Pacejka MF52 `235/45R18` 輪胎 ＋ 含 5% 保護底限之摩擦圓 ＋ 旋轉不變 5D 極座標路徑誤差）在統一 **Protocol v1.4 / Schema v1.1**（500 Hz RK4 子步邊界監控、嚴格終點持續整定 $\ge 1.5\thinspace \mathrm{s}$ 至 $t=20\thinspace \mathrm{s}$ 、含初始指令 $u_0$ 平滑度計算、30 欄分軸摩擦遙測）下同場評測四種代表性控制策略：**LQR-5D**、**LTI Linear MPC**（附無約束因果消融）、**Adaptive RTI-SQP NMPC** 與 **歷史堆疊域隨機化 PPO（RL-DR-Hist，完整 2×2 消融）**，並完成 MATLAB / Simulink / PyTorch GPU 精度分離驗證與官方 MathWorks Toolbox 真實後端交叉審計。
 
-> **快速閱讀入口**：完整研究脈絡、嚴格定義、白話物理解釋、Exp 3 鞍點與 7 項前置檢查、全實驗圖表與 12 篇精簡核心實查 DOI 文獻，請直接閱讀 **[完整繁體中文研究報告](obsidian_workspace/06_Chinese_Full_Report.md)**（另附 **[一頁總覽與 Q&A](obsidian_workspace/01_Executive_Summary_and_QA.md)** 與 **[互動軌跡重播網頁](web/index.html)**）。
+> **快速閱讀入口**：完整研究脈絡、嚴格定義、白話物理解釋、Exp 3 鞍點與 7 項前置檢查、全實驗圖表與 12 篇精簡核心實查 DOI 文獻，請直接閱讀 **[完整繁體中文研究報告](obsidian_workspace/06_Chinese_Full_Report.md)**；口試／匯報直接看 **[最終口頭報告指引](obsidian_workspace/07_Oral_Presentation_Guide.md)**（另附 **[一頁總覽與 Q&A](obsidian_workspace/01_Executive_Summary_and_QA.md)** 與 **[互動軌跡重播網頁](web/index.html)**）。
 >
 > **研究範疇說明**：本研究結果皆來自 3-DOF 單軌定圓模擬，部分大擾動軌跡使用了超出官方輪胎純側偏參考角域（ $|\alpha|>18.56^\circ$ ）之解析延伸模型；英文雙欄論文原稿與編譯 PDF（`paper/`、`obsidian_workspace/paper/`）暫不納入 GitHub 推送且待下輪依本版最新數據同步重編（已標注於 `docs/progress.md`）。
 
@@ -28,6 +28,7 @@
 - **RL 完整 2×2 消融與嚴格獨立驗證選模**：早停與跨種子選模全程僅用與 Exp 4A–6C 及 Exp 8 零重疊之 161 點離網格驗證集，於修復 PPO 逾時重設緩衝區覆寫缺陷後重訓四組（`RL-Base` / `RL-Hist` / `RL-DR` / `RL-DR-Hist` × 3 種子）：加入 6 步歷史窗後，本次 3 個種子的表現較穩定（`RL-Hist` 3/3 未崩潰、單盲 5A `75.3 ± 1.7%`，但 `μ=0.85/1.15` 仍 `0` 收斂）；無歷史 `RL-DR` 陷入記憶缺失對沖（`0.6 ± 0.8%` 嚴格終點恢復）；僅 `RL-DR-Hist` 同時達 `75.7 ± 1.7%` 單盲 5A、驗證選中代表種子達 **5/6 常數 $\mu$ 恢復**（3 種子為 `4, 5, 4 / 6`；含 `0.85` 與 `1.15`）與最高域內恢復點（`74` vs. `RL-Hist` `44`）。
 - **跨平台分精度分通道對齊**：Simulink 8D 開迴路差 `2.49e-13`；PyTorch `float64` 物理差 `2.31e-13`；`RL-DR-Hist` 匯出精度 `f64` 差 $\delta = 2.8\times 10^{-17}\thinspace \mathrm{rad}$ 、 $F_{x,r} = 9.1\times 10^{-13}\thinspace \mathrm{N}$ ，訓練推論 `f32` 差 $\delta = 5.4\times 10^{-9}\thinspace \mathrm{rad}$ 、 $F_{x,r} = 3.3\times 10^{-5}\thinspace \mathrm{N}$ ；Simulink 重播相同 RL 控制命令之 8D 軌跡差 **`1.44e-15`**。
 - **官方 Toolbox 真實後端審計（§4.7）**：LQR（`dlqr`）與 Linear MPC（`quadprog`）169 點恢復域零差異（`27/27`, `59/59`，`roa_recomputed: true`）；修正 `nmpc_controller.m` 內層後端傳遞並於執行期斷言實際求解器後，NMPC 內層 QP 替換官方 `quadprog` 在 Exp 4 產生 `max_er_rmse_diff = 0.00174 m`、**最大徑向軌跡差 `8.19 mm`（`0.00819 m`）**，自寫 `solve_qp_base`（`1.611 ms`）較官方 `quadprog`（`7.171 ms`）快 **`4.45×`**；官方 `nlmpc`（`fmincon`, `MaxIter=40`）於 Exp 4B 較慢整定（`8.02 s` vs. `2.70 s`，`226.15 ms`），且於 Exp 4A 反例 `4A_p3deg_p05m` 未恢復（`max |e_r| = 6.006 m`、`987.68 ms/step`）。
+- **量測雜訊與固定致動延遲敏感度（Exp 10，2,480 次完整矩陣）**：於統一 Protocol v1.4 下掃描 OXTS RT3000 v4 換算雜訊 `{0×, 1×, 10×, 40×}` × 固定延遲 `{0, 20, 40 ms}` × 名義模型補償 `{off, on}`，總存活 `1,913/2,480`、恢復 `922/2,480`。RTK 等級 `1×` 影響輕微；未補償 `40 ms` 延遲使 `Linear-MPC` 於名義三工況（`4B, B1, B2`，`0×–10×`）由 `63/63` 崩跌至 `0/63`（全期含 `40×` 為 `0/124`），開啟名義前推補償後皆救回 **`63/63`**（全配對 `20 ms` `137→255/496`、`40 ms` `38→227/496`），甚至在未知低摩擦 `6A_mu_085` 亦將 `RL-DR-Hist` 於 `40 ms`（`0×+1×`）由 `0/11` 救回 `11/11`；`40×` 無濾波白雜訊因 50 Hz 高頻修盤（中位數 `49.5–79.0 °/s`）無法連續維持終點 `1.5 s` 帶而全數 `0/200` 恢復（仍各有 `95–147/200` 存活）；NMPC `16/620` 試次警告步經官方 `quadprog` 重播後存活與恢復判定 **0 次改變**。見 [Exp 10 完整紀錄](docs/logs/2026-12-14_exp10_full_matrix.md) · [REPORT.md](results/exp10_sensing_delay/20261214T060001Z_full_matrix_a9d73443/REPORT.md) · [熱圖](obsidian_workspace/figures/exp10_recovery_matrix.png)。
 
 ---
 
@@ -65,7 +66,7 @@ autonomous-drifting/
 ├── simulink/                  # 【Simulink 驗證】drift_eval_harness.slx 建置與等價對齊腳本
 ├── python/                    # 【PyTorch GPU 訓練】RTX 5090 向量化環境、PPO 訓練（2×2 消融）與 JSON/MAT 匯出
 │
-├── experiments/               # 【實驗主入口 Exp 01–09】
+├── experiments/               # 【實驗主入口 Exp 01–10】
 │   ├── exp01_tire/            # S1 輪胎擬合與 Option B 精確靜載荷擬合
 │   ├── exp02_plant/           # 3-DOF 開迴路 Power Oversteer 與步長收斂驗證
 │   ├── exp03_equilibrium/     # 穩態平衡點、存在視窗掃描、鞍點與 5D 能控性分析
@@ -74,9 +75,10 @@ autonomous-drifting/
 │   ├── exp06_nmpc/            # Adaptive RTI-SQP NMPC 全套評測
 │   ├── exp07_rl/              # 匯出 RL 策略（2×2 四組消融，直接讀取已追蹤 JSON）評測
 │   ├── exp08_generalization/  # R = 20 m / 30 m 跨半徑泛化（含凍結權重 RL）
-│   └── exp09_toolbox_audit/   # §4.7 官方 MathWorks Toolbox 真實後端交叉審計
+│   ├── exp09_toolbox_audit/   # §4.7 官方 MathWorks Toolbox 真實後端交叉審計
+│   └── exp10_sensing_delay/   # 量測雜訊、固定致動延遲與名義模型補償
 │
-├── tests/                     # 【自動化測試套件】8 個 MATLAB 測試檔（65/65 PASS）＋ 1 個 Python PPO 測試（5/5 PASS）
+├── tests/                     # 【自動化測試套件】既有 8 個 MATLAB 測試檔、Exp 10 包裝器測試與 Python PPO 測試
 ├── plotting/                  # 【出圖與自動製表】產生 Fig. 1–6 與零手抄 LaTeX 表格
 ├── utils/                     # 共用 IEEE 出圖樣式與匯出工具
 ├── results/                   # 【實驗文字證據】各實驗 JSON 摘要、30 欄 CSV 軌跡、RL 策略 JSON 與 .tex 表格
@@ -94,7 +96,7 @@ python3 -m http.server 8899 --bind 127.0.0.1 --directory web
 # 瀏覽器開啟 http://localhost:8899/
 ```
 
-### 2. 執行全部 65 項 MATLAB 自動化測試（全新 Clone 純 JSON 即可跑通）
+### 2. 執行 MATLAB 自動化測試（含 Exp 10 包裝器）
 ```bash
 matlab -batch "addpath(genpath(pwd)); results = runtests('tests'); disp(table(results)); assert(all([results.Passed]))"
 ```
@@ -119,6 +121,10 @@ docker run --rm --gpus all --user "$(id -u):$(id -g)" \
   -e PYTHONPATH=/workspace -v "$PWD":/workspace -w /workspace \
   pytorch/pytorch:2.7.1-cuda12.8-cudnn9-runtime \
   bash -lc "python3 tests/test_ppo_truncation_bootstrap.py && python3 python/train_rl_ppo.py --ablation all && python3 python/export_rl_policy.py --ablation all"
+
+# Exp 10：量測雜訊、固定致動延遲與補償之 2,480 次完整版協調執行與後處理驗證
+python3 experiments/exp10_sensing_delay/run_full_matrix.py
+python3 experiments/exp10_sensing_delay/verify_full_matrix.py && python3 experiments/exp10_sensing_delay/report_full_matrix.py
 ```
 
 ---

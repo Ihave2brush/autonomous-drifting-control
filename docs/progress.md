@@ -1,5 +1,21 @@
 # Research Progress
 
+## 2026-12-14 Exp 10 完整版（2,480 次量測雜訊與致動延遲矩陣）
+
+已完成 28/28 區塊共 2,480 次唯一試驗與 320 個條件組（總存活 1,913、恢復 922）；`verify_full_matrix.py` 確認與 16 組基準、96 次快速版重疊鍵全數相符，NMPC 16/620 試次警告步經 `quadprog` 重播確認存活與恢復判定零翻盤，並已同步更新 `web/` 互動探索器（Exp 10 + Table V）、[完整繁體中文報告](../obsidian_workspace/06_Chinese_Full_Report.md) 5.7 節與 [最終口頭報告指引](../obsidian_workspace/07_Oral_Presentation_Guide.md)。見 [完整版紀錄](logs/2026-12-14_exp10_full_matrix.md) · [REPORT.md](../results/exp10_sensing_delay/20261214T060001Z_full_matrix_a9d73443/REPORT.md)。
+
+## 2026-12-14 Exp 10 NMPC 警告診斷
+
+24 個快速版 NMPC 案例重播一致；兩個警告步經獨立 QP 後端交叉驗證，控制輸出與恢復判定相同。見 [診斷紀錄](logs/2026-12-14_exp10_nmpc_warning_audit.md)。
+
+## 2026-12-14 Exp 10 獨立實驗
+
+包裝器測試 5/5、歷史基準對照 16/16，快速版 96 次中 84 次存活、77 次恢復。見 [實驗紀錄](logs/2026-12-14_exp10_sensing_delay.md)。
+
+## 2026-12-14 研究計畫與設定說明同步
+
+已依 Exp 1–9 的既有結果更新研究計畫，並核對五份設定 JSON 的版本。見 [核對紀錄](logs/2026-12-14_plan_config_sync.md)。
+
 ## 2026-12-02 第二輪 25 項外部審查全面修正（ADR-020，Protocol v1.4 / Schema v1.1）
 
 針對 GitHub 版本 `05a66b6` 之 25 項外部綜合審查逐一修復程式碼、升級評測協議並重跑全部實驗（Exp 4–9）、圖表與網頁，並同步更新 `README.md` 與 `obsidian_workspace/` 全套中文文件（**註：依使用者指示，本輪暫不更新／重編本機英文 IEEE 雙欄論文 `paper/main.tex` 與 `paper/main.pdf`，已於下方明確標注為待辦**）：

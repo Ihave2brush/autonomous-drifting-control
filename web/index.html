@@ -16,8 +16,9 @@
       <nav class="nav-links">
         <a href="#replay">即時甩尾回放</a>
         <a href="#roa">2D RoA 探索</a>
+        <a href="#exp10">雜訊與延遲</a>
         <a href="#tables">量化總表</a>
-        <a href="#figures">IEEE 圖集</a>
+        <a href="#figures">圖集</a>
         <a href="#findings">核心結論</a>
       </nav>
     </div>
@@ -36,6 +37,7 @@
           <span class="pill">基準工況 R* = 25 m, V* = 15.0 m/s</span>
           <span class="pill">500 Hz RK4 子步監控 / 50 Hz ZOH（Protocol v1.4）</span>
           <span class="pill pill-pass">65 / 65 MATLAB ＋ 5 / 5 PPO 測試通過</span>
+          <span class="pill pill-pass">Exp 10 雜訊／延遲 2,480 次矩陣驗證</span>
         </div>
 
         <div class="kpi-grid">
@@ -195,18 +197,93 @@
       </div>
     </section>
 
-    <!-- Benchmark Tables -->
-    <section id="tables" class="section">
+    <!-- Flagship 3: Exp 10 Noise & Actuation Delay Interactive Explorer -->
+    <section id="exp10" class="section">
       <div class="container">
         <div class="section-head">
           <div>
-            <h2>3. 四控制器量化總表、RL 消融與跨半徑泛化</h2>
-            <p class="section-desc">所有數據皆與自動產生的 IEEE LaTeX 表格（Table I–IV）完全同步，零手抄誤差。</p>
+            <h2>3. 互動式量測雜訊與致動延遲探索器（Exp 10，2,480 次／320 組）</h2>
+            <p class="section-desc">僅在控制器端加入 OXTS RT3000 v4 等比例 50 Hz 白雜訊（<code>0× / 1× / 10× / 40×</code>）與固定 FIFO 延遲（<code>0 / 20 / 40 ms</code>），並成對測試名義乾地模型前推補償（<code>nmpc_disc_step, μ=1</code>）；植物真值與 Protocol v1.4 評分維持無雜訊基準。</p>
+          </div>
+          <div class="roa-colorbar-wrap">
+            <span>0% 恢復</span>
+            <div class="roa-colorbar"></div>
+            <span>100% 恢復</span>
+          </div>
+        </div>
+
+        <div class="kpi-grid exp10-kpis">
+          <div class="kpi-card">
+            <div class="kpi-label">總存活 / 嚴格恢復（2,480 次）</div>
+            <div class="kpi-value" style="color:#0072B2;">1,913 / 922</div>
+            <div class="kpi-sub">320 條件組 · RL 266 / NMPC 236 / LMPC 219 / LQR 201</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">40 ms 名義模型補償救回（/496）</div>
+            <div class="kpi-value" style="color:#009E73;">38 → 227</div>
+            <div class="kpi-sub">+192 新增恢復（Linear-MPC 0 → 63；20 ms 137 → 255）</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">6A (μ=0.85) · 40 ms 下名義補償</div>
+            <div class="kpi-value" style="color:#CC79A7;">0/11 → 11/11</div>
+            <div class="kpi-sub">RL-DR-Hist（0×+1×）無補償僅存活未達標，μ=1 補償全救回</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">NMPC 警告步 quadprog 重播</div>
+            <div class="kpi-value" style="color:#E69F00;">0 翻盤</div>
+            <div class="kpi-sub">16/620 試次警告（540,219 步僅 2 備援）· 分類全相同</div>
+          </div>
+        </div>
+
+        <div class="exp10-toolbar">
+          <div id="exp10-case-tabs" class="scenario-tabs" role="tablist"></div>
+        </div>
+        <p id="exp10-case-desc" class="exp10-case-desc"></p>
+
+        <div class="roa-layout">
+          <div class="roa-grids-2x2">
+            <div class="roa-panel">
+              <div class="roa-panel-title"><span class="dot" style="background:#0072B2"></span>LQR-5D：<strong id="exp10-sum-LQR-5D">—</strong></div>
+              <canvas class="exp10-canvas" data-ctrl="LQR-5D" width="360" height="250"></canvas>
+            </div>
+            <div class="roa-panel">
+              <div class="roa-panel-title"><span class="dot" style="background:#E69F00"></span>Linear MPC：<strong id="exp10-sum-Linear-MPC">—</strong></div>
+              <canvas class="exp10-canvas" data-ctrl="Linear-MPC" width="360" height="250"></canvas>
+            </div>
+            <div class="roa-panel">
+              <div class="roa-panel-title"><span class="dot" style="background:#009E73"></span>NMPC：<strong id="exp10-sum-NMPC">—</strong></div>
+              <canvas class="exp10-canvas" data-ctrl="NMPC" width="360" height="250"></canvas>
+            </div>
+            <div class="roa-panel">
+              <div class="roa-panel-title"><span class="dot" style="background:#CC79A7"></span>RL-DR-Hist：<strong id="exp10-sum-RL-DR-Hist">—</strong></div>
+              <canvas class="exp10-canvas" data-ctrl="RL-DR-Hist" width="360" height="250"></canvas>
+            </div>
+          </div>
+
+          <aside class="roa-inspector">
+            <h3>雜訊 × 延遲格點即時稽核</h3>
+            <div id="exp10-coord-banner" class="roa-coord-banner">4B 外偏 +3 m · 40 ms 開 · 1× 雜訊</div>
+            <p class="muted small">移動滑鼠或點擊任一格點鎖定檢視（點擊可鎖定／解鎖；0× 為 1 種子，1×/10×/40× 為 10 種子）。</p>
+            <div id="exp10-detail-cards" class="roa-detail-cards"></div>
+            <div id="exp10-pair-box" class="exp10-pair-box"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Benchmark Tables -->
+    <section id="tables" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>4. 四控制器量化總表、RL 消融、跨半徑與 Exp 10 雜訊延遲</h2>
+            <p class="section-desc">Table I–IV 與自動產生的 IEEE LaTeX 表格完全同步；Table V 與 Exp 10 完整矩陣報告 2,480 次實測統計完全一致。</p>
           </div>
           <div class="table-tabs" role="tablist">
             <button class="tab-btn active" data-tab="tab-t2">Table II｜四控制器總表</button>
             <button class="tab-btn" data-tab="tab-t3">Table III｜RL 2×2 消融</button>
             <button class="tab-btn" data-tab="tab-t4">Table IV｜跨半徑泛化</button>
+            <button class="tab-btn" data-tab="tab-t5">Table V｜Exp 10 雜訊與延遲</button>
             <button class="tab-btn" data-tab="tab-t1">Table I｜車體與輪胎規格</button>
           </div>
         </div>
@@ -328,16 +405,43 @@
             </table>
           </div>
         </div>
+
+        <!-- Table V: Exp 10 Full Matrix -->
+        <div id="tab-t5" class="table-pane">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>控制器 (Exp 10，各 620 次)</th>
+                  <th>總存活 / 恢復</th>
+                  <th>中位數 T_rec / e_r / V</th>
+                  <th>0× (/20) · 1× · 10× · 40× (/200)</th>
+                  <th>4B / B1 / B2 / 6A (/155)</th>
+                  <th>20 ms 補償 (關→開, /124)</th>
+                  <th>40 ms 補償 (關→開, /124)</th>
+                  <th>名義三工況 40 ms (0×–10×, /63)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>LQR-5D</strong></td><td>467 / 201</td><td>6.00 s / 1.789 m / 0.9283 m/s</td><td>10 · 102 · 89 · 0</td><td>90 / 64 / 47 / 0</td><td>32 → 52 (+20/-0)</td><td>14 → 44 (+33/-3)</td><td>14 → 44</td></tr>
+                <tr><td><strong>Linear MPC</strong></td><td>460 / 219</td><td>5.14 s / 1.513 m / 0.8296 m/s</td><td>11 · 106 · 102 · 0</td><td>83 / 63 / 73 / 0</td><td>30 → 63 (+33/-0)</td><td class="best">0 → 63 (+63/-0)</td><td class="best">0 → 63 (100%)</td></tr>
+                <tr><td><strong>NMPC</strong></td><td class="best">496 / 236</td><td class="best">4.43 s / 0.9578 m / 0.6810 m/s</td><td>11 · 117 · 108 · 0</td><td>92 / <span class="best">62 / 82</span> / 0</td><td>39 → 63 (+24/-0)</td><td>11 → 60 (+49/-0)</td><td>11 → 60</td></tr>
+                <tr><td><strong>RL-DR-Hist</strong></td><td>490 / <span class="best">266</span></td><td>10.36 s / <span class="best">0.6049 m</span> / 1.134 m/s</td><td class="best">14 · 141 · 111 · 0</td><td><span class="best">97</span> / 46 / 63 / <span class="best">60</span></td><td class="best">36 → 77 (+42/-1)</td><td>13 → 60 (+47/-0)</td><td>13 → 47</td></tr>
+                <tr><td><strong>全部合計 (2,480 次)</strong></td><td>1,913 / 922</td><td>5.88 s / 1.289 m / 0.7691 m/s</td><td>46 · 466 · 410 · 0</td><td>362 / 235 / 265 / 60</td><td>137 → 255 (+119/-1)</td><td>38 → 227 (+192/-3)</td><td>38 → 214 (/252)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- IEEE Figure Gallery -->
-    <section id="figures" class="section section-alt">
+    <section id="figures" class="section">
       <div class="container">
         <div class="section-head">
           <div>
-            <h2>4. IEEE 雙欄論文出版級向量圖集（Fig. 1 – Fig. 6）</h2>
-            <p class="section-desc">所有圖表皆依 IEEE 單／雙欄尺寸與 Okabe-Ito 色盲友善配色自動繪製，點擊可高清放大檢視或下載向量 PDF。</p>
+            <h2>5. IEEE 雙欄論文圖集（Fig. 1 – Fig. 6）與 Exp 10 完整矩陣熱圖</h2>
+            <p class="section-desc">Fig. 1–6 依 IEEE 雙欄尺寸與 Okabe-Ito 色盲友善配色自動繪製（含向量 PDF），並附 Exp 10 320 條件組完整恢復率熱圖；點擊任一圖片皆可高清放大檢視。</p>
           </div>
         </div>
 
@@ -413,31 +517,46 @@
               </div>
             </div>
           </article>
+
+          <article class="fig-card fig-card-wide">
+            <img src="assets/exp10_recovery_matrix.png" alt="Exp 10 Recovery Matrix 320 Conditions" loading="lazy" data-caption="Exp 10 — 四控制器 × 四工況 × 四雜訊 × 五延遲／補償模式（320 組、2,480 次試驗）終點恢復率矩陣熱圖" />
+            <div class="fig-body">
+              <h4>Exp 10｜320 條件組終點恢復率矩陣熱圖（2,480 次完整敏感度掃描）</h4>
+              <p>完整呈現 0× / 1× / 10× / 40× 雜訊與 0 / 20 / 40 ms 補償前後之終點恢復次數：RTK 1× 幾乎無影響；40 ms 無補償使 Linear-MPC 歸零、名義補償救回 63/63（RL 於 μ=0.85 亦由 0/11 救回 11/11）；40× 無濾波雜訊下四控制器仍各自存活 95–147/200，卻因高頻修盤打斷 1.5 s 連續保持門檻而 0/200 恢復。</p>
+              <div class="fig-actions">
+                <button class="btn btn-sm zoom-btn" data-src="assets/exp10_recovery_matrix.png" data-cap="Exp 10｜320 條件組終點恢復率矩陣熱圖（2,480 次試驗）">放大檢視</button>
+              </div>
+            </div>
+          </article>
         </div>
       </div>
     </section>
 
     <!-- Engineering Conclusions -->
-    <section id="findings" class="section">
+    <section id="findings" class="section section-alt">
       <div class="container">
         <div class="section-head">
           <div>
-            <h2>5. 核心研究發現與工程選型建議</h2>
-            <p class="section-desc">從 3-DOF 非線性動力學建模到四控制器同場決戰，歸納出可直接應用於極限操駕控制的決策準則。</p>
+            <h2>6. 核心研究發現與工程選型建議</h2>
+            <p class="section-desc">從 3-DOF 非線性動力學建模到 Exp 4–10 同場決戰，歸納出可直接應用於極限操駕控制的決策準則。</p>
           </div>
         </div>
         <div class="findings-grid">
           <div class="finding-card accent-teal">
             <h3>NMPC — 已知模型下的精度與恢復域王者</h3>
-            <p>沿預測軌跡即時更新解析變分 RK4 Jacobian，將 2D 有限時間恢復域推至 <strong>86.4% (146/169，87 點域內)</strong>、B2 衝擊僅 <strong>1.74 s</strong> 救回、穩態誤差趨近零；但單步桌面耗時最高（17 案 2.30 ms，186 案 Max 21.14 ms 超過 20 ms 週期），且高度依賴名義摩擦參數（μ = 0.70 時於 3.19 s 出界）。</p>
+            <p>沿預測軌跡即時更新解析變分 RK4 Jacobian，將 2D 有限時間恢復域推至 <strong>86.4% (146/169，87 點域內)</strong>、B2 衝擊僅 <strong>1.74 s</strong> 救回、穩態誤差趨近零；在 Exp 10 亦拿下最高總存活數（<strong>496/620</strong>，含 40× 存活 147/200），且 16 次警告步經官方 <code>quadprog</code> 重播零翻盤；但高度依賴名義摩擦（μ = 0.70 出界）。</p>
           </div>
           <div class="finding-card accent-rose">
-            <h3>RL-DR-Hist — 未知路面與低算力平滑操控優勢</h3>
-            <p>2×2 消融證實 Domain Randomization 結合 <strong>6 步歷史窗</strong>缺一不可：常數 μ 失配下取得 <strong>5/6 收斂</strong>（μ = 0.85 達 <strong>0.329 m</strong>、μ = 1.15 達 <strong>0.074 m</strong>，均伴隨物理車速自適應），並具全場最柔和轉向（4B 1.73°/s、5B-B1 12.32°/s）與 <strong>0.0070 ms</strong> 桌面推論速度；跨半徑給定平衡參考下達 <strong>18/20 嚴格整定（20/20 存活）</strong>。</p>
+            <h3>RL-DR-Hist — 未知路面與平滑操控優勢</h3>
+            <p>2×2 消融證實 Domain Randomization 結合 <strong>6 步歷史窗</strong>缺一不可：常數 μ 失配取得 <strong>5/6 收斂</strong>（μ = 0.85 達 <strong>0.329 m</strong>、μ = 1.15 達 <strong>0.074 m</strong>），具全場最柔和轉向（4B 1.73°/s、5B-B1 12.32°/s）與 <strong>0.0070 ms</strong> 桌面推論速度；Exp 10 拿下最高總恢復數（<strong>266/620</strong>，唯一於 <code>6A_mu_085</code> 恢復 60/155），惟 B1 40 ms 補償僅 5/21。</p>
           </div>
           <div class="finding-card accent-amber">
-            <h3>Linear MPC — 顯式約束因果對照與務實中階基準</h3>
-            <p>無約束消融實驗實證（27 → 59 / 169）全部 +32 點增益純粹來自顯式致動器約束；跨半徑給定平衡參考達成 <strong>20/20</strong> 通關，且 17 案同組單步平均僅 <strong>0.087 ms</strong>（186 案全套 0.339 ms）。</p>
+            <h3>Linear MPC — 約束因果對照與名義延遲救回典型</h3>
+            <p>無約束消融實驗實證（27 → 59 / 169）全部 +32 點增益純粹來自顯式致動器約束；跨半徑給定平衡參考達成 <strong>20/20</strong> 通關；在 Exp 10 清楚揭示未補償 40 ms 延遲的致命影響（名義三工況由 63/63 崩潰至 <strong>0/63</strong>），但一旦開啟名義前推補償即全數救回 <strong>63/63</strong>。</p>
+          </div>
+          <div class="finding-card accent-blue">
+            <h3>Exp 10 — 延遲補償效益與 40× 感測濾波邊界</h3>
+            <p>RTK 級（1×）量測雜訊幾乎不退化；20–40 ms 未補償延遲遠比一般感測雜訊更具破壞力，而以名義乾地模型前推補償可於 40 ms 將全組恢復由 <strong>38 → 227 / 496</strong>（甚至幫 RL 在未知 μ=0.85 由 0/11 救回 <strong>11/11</strong>）。至於 40× 未濾波 50 Hz 白雜訊雖仍有 47.5%–73.5% 存活（最長連續入帶 0.32–1.10 s），實車必須先經卡爾曼濾波或狀態觀測器再送入控制器。</p>
           </div>
         </div>
       </div>

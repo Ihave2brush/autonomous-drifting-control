@@ -1,5 +1,21 @@
 # Handoff
 
+## 2026-12-14 Exp 10 完整版結案與交接
+
+Exp 10 完整版（2,480 次 / 320 組）驗證、`REPORT.md` 與 `recovery_matrix.png`（亦副本整理至 `obsidian_workspace/figures/exp10_recovery_matrix.png`）、互動網站 `web/`（Exp 10 探索器與 Table V）與 [最終口頭報告指引](../obsidian_workspace/07_Oral_Presentation_Guide.md) 皆已完成並依授權納入 Git 與同步 GitHub `origin/main`。後續待辦：(1) 階段人工正式簽核驗收（現維持未簽核狀態）；(2) `40×` 未濾波白雜訊因高頻修盤打斷終點 `1.5 s` 持續入帶致四控制器皆 `0/200` 恢復（仍各有 `95–147/200` 存活），若要評估強雜訊實車濾波表現須另行納入狀態觀測器／低通濾波實驗；(3) 英文雙欄論文 `paper/main.tex` 與 PDF 依 Exp 4–10 最新數據同步重編。見 [完整版紀錄](logs/2026-12-14_exp10_full_matrix.md)。
+
+## 2026-12-14 Exp 10 NMPC 警告診斷
+
+完整版評估為可有條件執行，建議保留逐步警告與求解狀態供複核。完整版尚未啟動。見 [診斷紀錄](logs/2026-12-14_exp10_nmpc_warning_audit.md)。
+
+## 2026-12-14 Exp 10 獨立實驗
+
+基準與快速版已完成。完整版尚未執行；解讀快速版請保留 12 次側滑角超限與 NMPC 求解器警告。見 [實驗紀錄](logs/2026-12-14_exp10_sensing_delay.md)。
+
+## 2026-12-14 研究計畫與設定說明同步
+
+查閱研究計畫首頁可確認 Exp 1–9 的交付範圍與人工驗收依據。英文論文同步重編仍待辦。見 [核對紀錄](logs/2026-12-14_plan_config_sync.md)。
+
 ## 2026-12-02 第二輪 25 項審查修正、Protocol v1.4 全重跑與乾淨 Clone 驗證完成（英文 PDF 標注待辦）
 
 更新 2026-12-02，已完成針對 GitHub `05a66b6` 之全部 **25 項外部審查修正（ADR-020，Protocol v1.4 / Schema v1.1）**，含 4 項程式／重現性缺陷修復、無約束 Linear MPC 消融、2×2 完整 RL 消融於 Docker RTX 5090 重訓、Exp 4–9 全數重跑、Fig. 4–6 與 Table II–IV 自動更新、互動網站重建、`README.md` 與 `obsidian_workspace/` 全套更新並同步 GitHub。

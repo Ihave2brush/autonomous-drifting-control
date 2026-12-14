@@ -173,6 +173,14 @@ def main() -> None:
             if src.exists():
                 shutil.copy2(src, ASSETS_DIR / f"{fn}{ext}")
 
+    # Copy Exp 10 recovery matrix heatmap PNG if available
+    exp10_dir = REPO / "results" / "exp10_sensing_delay" / "20261214T060001Z_full_matrix_a9d73443"
+    exp10_png = exp10_dir / "recovery_matrix.png"
+    if not exp10_png.exists():
+        exp10_png = REPO / "obsidian_workspace" / "figures" / "exp10_recovery_matrix.png"
+    if exp10_png.exists():
+        shutil.copy2(exp10_png, ASSETS_DIR / "exp10_recovery_matrix.png")
+
     eq_spec = json.loads((REPO / "config" / "equilibrium_spec.json").read_text())
     nom_dr = eq_spec["nominal"]["drift"]
     r20_dr = eq_spec["R_generalization"]["R_20_m"]
@@ -378,11 +386,65 @@ def main() -> None:
         "RL-DR-Hist": load_roa(R_EXP7 / "exp05a_roa_grid_RL-DR-Hist.csv"),
     }
 
+    # Load Exp 10 full matrix summary (320 groups across 2,480 runs)
+    def opt_float(v: str, nd: int = 3) -> float | None:
+        if v in ("", "NaN", "nan", "None", None):
+            return None
+        f = float(v)
+        return round(f, nd) if math.isfinite(f) else None
+
+    exp10_cells: List[Dict[str, Any]] = []
+    with (exp10_dir / "exp10_summary.csv").open("r", newline="") as f:
+        for row in csv.DictReader(f):
+            exp10_cells.append({
+                "ctrl": row["controller"],
+                "case": row["case_id"],
+                "n": int(row["noise_mult"]),
+                "d": int(row["delay_steps"]),
+                "ms": int(row["delay_ms"]),
+                "c": int(row["compensate"]),
+                "runs": int(row["n_runs"]),
+                "surv": int(row["n_survived"]),
+                "rec": int(row["n_recovered"]),
+                "ss_comp": int(row["n_ss_complete"]),
+                "ss_part": int(row["n_ss_partial"]),
+                "ss_empty": int(row["n_ss_empty"]),
+                "trec_med": opt_float(row["T_rec_median_s"], 2),
+                "er_mean": opt_float(row["ss_e_r_rmse_mean_m"], 3),
+                "er_worst": opt_float(row["ss_e_r_rmse_worst_m"], 3),
+                "max_er": opt_float(row["max_abs_e_r_worst_m"], 3),
+                "beta_rmse": opt_float(row["ss_beta_rmse_mean_deg"], 3),
+                "v_rmse": opt_float(row["ss_V_rmse_mean_m_s"], 3),
+                "dr_rms": opt_float(row["delta_rate_rms_mean_deg_s"], 2),
+                "fx_rms": opt_float(row["Fx_rate_rms_mean_N_s"], 1),
+            })
+
+    exp10_val = json.loads((exp10_dir / "validation.json").read_text())
+    exp10_payload = {
+        "cases": [
+            {"id": "4B_outer_p3m", "tag": "4B 外偏 +3 m", "desc": "初始外偏 +3.0 m 回歸名義圓軌，測試各組對雜訊與致動延遲之抗擾能力。"},
+            {"id": "B1_spin_aggravate", "tag": "B1 自旋衝擊", "desc": "t = 5 s 注入 Δβ=-12°, Δr=+0.5 rad/s 強自旋衝擊；未補償 20–40 ms 極易失控，Linear-MPC／NMPC 補償可全面救回，RL 40 ms 仍較吃力。"},
+            {"id": "B2_drift_knockout", "tag": "B2 打散衝擊", "desc": "t = 5 s 注入 Δβ=+12°, Δr=-0.4 rad/s 打散側滑衝擊；名義模型補償讓 Linear-MPC 40 ms 由 0/31 救回 21/31（0×–10× 滿分）、NMPC 與 RL 亦近乎滿分恢復。"},
+            {"id": "6A_mu_085", "tag": "6A 低摩擦 μ=0.85", "desc": "全程未知低摩擦（-15%）：三模型控制器維持 0/155；RL-DR-Hist 在 40 ms（0×+1×）無補償僅 0/11 達標，開啟 μ=1 名義模型補償竟仍可全數救回 11/11。"},
+        ],
+        "noise_mults": [0, 1, 10, 40],
+        "delay_modes": [
+            {"d": 0, "c": 0, "ms": 0, "label": "0 ms"},
+            {"d": 1, "c": 0, "ms": 20, "label": "20 ms 關"},
+            {"d": 1, "c": 1, "ms": 20, "label": "20 ms 開"},
+            {"d": 2, "c": 0, "ms": 40, "label": "40 ms 關"},
+            {"d": 2, "c": 1, "ms": 40, "label": "40 ms 開"},
+        ],
+        "validation": exp10_val,
+        "cells": exp10_cells,
+    }
+
     payload = {
-        "generated_from": "verified MATLAB R2026a + PyTorch RTX 5090 results (Protocol v1.4 / Schema v1.1, ADR-020, 65/65 MATLAB + 5/5 PPO tests PASS)",
+        "generated_from": "verified MATLAB R2026a + PyTorch RTX 5090 results (Protocol v1.4 / Schema v1.1, ADR-020 + Exp 10 2,480-run full matrix)",
         "controllers": CTRL_META,
         "scenarios": scenarios,
         "roa": roa,
+        "exp10": exp10_payload,
     }
 
     out_js = DATA_DIR / "showcase_data.js"
