@@ -1,0 +1,11 @@
+{
+  "dirty": true,
+  "base_commit": "84233ae7e2b1557fc7da43a8a128bcb8ae28da5e",
+  "algorithm": "SHA-256",
+  "experiment_sources": {
+    "eval/wrap_sensing_delay.m": "830cbe0a24d688a30e9a3431cada0704cc2ba35933e6d4eb4892134bc3c93e4b",
+    "experiments/exp10_sensing_delay/run_exp10_sensing_delay.m": "faacfb3aaf957ab264bff11e62c7b6744cd33b84b7ae21c3484947c55bcfcdad",
+    "tests/test_sensing_delay_wrapper.m": "cb7062728ec9efdf518d553efc2a8c1ea0f2db8e51dccfc489c4246e29703c7d",
+    "config/exp10_sensing_delay.json": "c9c5229806da8a2b98458c4f121daa9442cfef645190431b58beb18070fb8c87"
+  }
+}

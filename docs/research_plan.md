@@ -1,6 +1,14 @@
 # Research Plan — 唯一現行研究計畫
 
-日期：2026-11-17。S0 文件架構與提交完成；使用者已明確授權 S1，S1 技術交付及數值驗證完成，等待人工驗收。S2–S9 未啟動。結果與限制見 [S1 驗收摘要](s1_validation_summary.md)。原既有程式的接手狀態保留於 S0 歷史，S1 已重新查核。歷史內容見 [原計畫](history/s0_intake/docs/implementation_plan.md) 及 [原提案](history/s0_intake/docs/proposal.md)。
+## 研究進度（2026-12-14 核對）
+
+**已完成的實驗。** S0 已完成文件架構與初始化提交。Exp 1–3 已完成輪胎模型驗證、3-DOF 車體模型測試與定圓甩尾平衡分析。Exp 4–6 已完成 LQR、Linear MPC 與 NMPC 評測，Exp 7–9 已完成 RL 策略比較、跨工況泛化測試與 Toolbox 求解器對照。另有相同控制命令下的 Simulink 軌跡重播對照。2026-12-02 的紀錄載明已依 Protocol v1.4 重跑 Exp 4–9，英文論文仍待同步重編。見 [S1 驗證摘要](s1_validation_summary.md)、[實驗結果](../results/)、[進度](progress.md) 與 [交接](handoff.md)。
+
+**Exp 10 延伸實驗。** 量測雜訊與固定致動延遲已完成包裝器測試 `5/5`、16 組基準對照、96 次快速版（含 24 案 NMPC 警告審計），並完成 **2,480 次／320 組完整敏感度矩陣**與 `quadprog` 交叉核對。見 [完整版紀錄](logs/2026-12-14_exp10_full_matrix.md) · [REPORT.md](../results/exp10_sensing_delay/20261214T060001Z_full_matrix_a9d73443/REPORT.md)。
+
+**人工驗收。** S1 已獲執行授權，最近明列的 S1 人工驗收狀態為待確認。後續紀錄包含個別技術決策及實驗授權，例如 D033 核准終點恢復判準及追加消融實驗。逐階段驗收以明確的人工紀錄為準；現有紀錄不足以將 S1–S9 一併標為通過。下方 S0–S9 列出原計畫的關卡與驗收條件，Exp 編號對應實際執行目錄。見 [決策紀錄](decisions.md)、[實驗目錄](../experiments/)。
+
+S0 接手時的歷史文件見 [原計畫](history/s0_intake/docs/implementation_plan.md) 及 [原提案](history/s0_intake/docs/proposal.md)。
 
 ## Research Background
 
@@ -19,13 +27,13 @@
 
 ## Scope and Assumptions
 
-核心為後驅乘用車、平面 3-DOF nonlinear dynamic bicycle、simplified lateral Pacejka、簡化 combined slip、固定半徑 Skidpad。輸入固定為 `delta [rad]` 與後軸總力 `Fx_r [N]`；第一版不要求輪速或 kappa 模型。輪胎固定工況與簡化係數依 S1 來源及驗證紀錄採用，待人工驗收；車型、車體、軸載、設計半徑 / 速度及致動限制仍 Pending。水平路面、固定軸載、零外傾、理想狀態量測為候選假設，需於實作前核定。詳見 [模型規格](model_specification.md)。
+核心為後驅乘用車、平面 3-DOF nonlinear dynamic bicycle、simplified lateral Pacejka、簡化 combined slip、固定半徑 Skidpad。輸入固定為 `delta [rad]` 與後軸總力 `Fx_r [N]`；第一版不要求輪速或 kappa 模型。S1 記錄單輪固定載重的驗證工況。後續實驗採 Option B 前後軸對應靜載的輪胎參數，車體及模擬致動限制見 [車輛設定](../config/vehicle_params.json)，名義半徑 25 m、速度 15.0 m/s 的設計點見 [平衡點設定](../config/equilibrium_spec.json)。模型假設與適用限制見 [模型規格](model_specification.md)。
 
 RL、Drift-to-Grip、Drift Parking、F1TENTH / FSAE 整合只列 S9，不納入核心驗收。
 
 ## Mathematical Modeling Plan
 
-先確認單輪資料與公式版本、座標及有效工況；再建立可測試輪胎函數、單軸合成、輪胎至車體力旋轉、力與力矩平衡、全域運動學。平衡求解使用車體導數為零與質心圓周幾何約束，全域位置不視為靜止。所有方程為規格草案，不是已驗證程式。
+先確認單輪資料與公式版本、座標及有效工況；再建立可測試輪胎函數、單軸合成、輪胎至車體力旋轉、力與力矩平衡、全域運動學。平衡求解使用車體導數為零與質心圓周幾何約束，全域位置不視為靜止。模型實作及數值驗證進度見上方 Exp 1–3。
 
 ## Controller Development Plan
 
@@ -33,16 +41,18 @@ S3 平衡與 Jacobian 通過後，先建立 LQR 局部基準，再加 Linear MPC
 
 ## Experiment Design
 
-實驗序列 exp01_tire → exp02_plant → exp03_equilibrium → exp04_lqr → exp05_linear_mpc → exp06_nonlinear_mpc → exp07_comparison → exp08_simulink。後續目錄只列規劃，不建立程式。由名義工況進到初始擾動、輸入飽和、摩擦 / 參數偏差及可選雜訊。每次固定共用 Plant、初值、種子、物理限制、評估時段、積分器與控制週期；若週期不同須分組披露。遵循 [實驗紀錄規範](experiment_tracking.md)。
+實驗入口依 [Exp 1–10 目錄](../experiments/) 編排。由名義工況進到初始擾動、輸入飽和、摩擦 / 參數偏差及可選雜訊。每次固定共用 Plant、初值、種子、物理限制、評估時段、積分器與控制週期；若週期不同須分組披露。遵循 [實驗紀錄規範](experiment_tracking.md)。
 
 ## Evaluation Metrics
 
+目前模擬門檻見 [評測協議](../config/test_protocol.json)，輸出欄位見 [評估格式](../config/eval_schema.json)。
+
 | 類別 | 定義與單位 | 門檻狀態 |
 | --- | --- | --- |
-| 路徑 | 質心有號徑向誤差 `sqrt((X-Xc)^2+(Y-Yc)^2)-R` 的 RMSE / 最大絕對值 [m] | 半徑與容許誤差 Pending |
-| 動態追蹤 | 速度 [m/s]、beta [rad]、r [rad/s] 誤差 RMSE / 峰值 | 目標與門檻 Pending |
-| 恢復 | 進入並持續留在預定誤差帶的時間 [s]；觀測窗外記未恢復 | 誤差帶 / 持續時間 Pending |
-| 輸入 | delta [rad]、Fx_r [N] 及變化率 [rad/s, N/s] 峰值 / RMS | 硬體限制 Pending |
+| 路徑 | 質心有號徑向誤差 `sqrt((X-Xc)^2+(Y-Yc)^2)-R` 的 RMSE / 最大絕對值 [m] | 名義半徑 25 m，恢復帶徑向誤差上限 0.50 m |
+| 動態追蹤 | 速度 [m/s]、beta [rad]、r [rad/s] 誤差 RMSE / 峰值 | 目標見平衡點設定；車速誤差另報，不列入恢復帶 |
+| 恢復 | 進入並持續留在預定誤差帶的時間 [s]；觀測窗外記未恢復 | 全程通過子步終止檢查，至終點連續至少 1.5 s 留在四維恢復帶 |
+| 輸入 | delta [rad]、Fx_r [N] 及變化率 [rad/s, N/s] 峰值 / RMS | 模擬致動限制見車輛設定，實車硬體限制待驗證 |
 | 可行性 | 超限幅度、持續時間、失解 / 終止數；失敗率=失敗 runs / 全部 runs | 失敗規則試驗前固定 |
 | 成本 | 每控制步 wall time 的 median、p95、max [s]，超週期比例 | 記硬體 / 執行模式；不宣稱即時保證 |
 | 模型與數值 | 平衡殘差（依量綱縮放）、擬合誤差 [N]、Jacobian 差異、步長收斂 | 各階段先定並說明容差 |

@@ -1,0 +1,196 @@
+B1_spin_aggravate noise=10 delay=0 comp=0 seed=1003 t=6.080
+[Warning: Matrix is close to singular or badly scaled. Results may be
+inaccurate. RCOND =  1.455716e-16.] 
+[> In solve_mehrotra_ipm', '/data/autonomous-drifting/controllers/solve_qp_base.m', 450)" style="font-weight:bold">solve_qp_base>solve_mehrotra_ipm (line 450)
+In solve_cached_qp', '/data/autonomous-drifting/controllers/solve_qp_base.m', 335)" style="font-weight:bold">solve_qp_base>solve_cached_qp (line 335)
+In solve_qp_base (line 86)
+In safe_solve_qp', '/data/autonomous-drifting/controllers/nmpc_controller.m', 733)" style="font-weight:bold">nmpc_controller>safe_solve_qp (line 733)
+In nmpc_step', '/data/autonomous-drifting/controllers/nmpc_controller.m', 382)" style="font-weight:bold">nmpc_controller>nmpc_step (line 382)
+In @(x5,u_prev,t,cs)nmpc_step(x5,u_prev,t,cs,cfg)', '/data/autonomous-drifting/controllers/nmpc_controller.m', 243)" style="font-weight:bold">nmpc_controller>@(x5,u_prev,t,cs)nmpc_step(x5,u_prev,t,cs,cfg) (line 243)
+In audit_exp10_nmpc_warnings/monitor (line 108)
+In wrapped_step', '/data/autonomous-drifting/eval/wrap_sensing_delay.m', 141)" style="font-weight:bold">wrap_sensing_delay>wrapped_step (line 141)
+In @(x5,u_prev,t,st)wrapped_step(x5,u_prev,t,st,wcfg)', '/data/autonomous-drifting/eval/wrap_sensing_delay.m', 121)" style="font-weight:bold">wrap_sensing_delay>@(x5,u_prev,t,st)wrapped_step(x5,u_prev,t,st,wcfg) (line
+121)
+In run_closed_loop_sim (line 311)
+In audit_exp10_nmpc_warnings/replay (line 98)
+In audit_exp10_nmpc_warnings (line 50)
+] 
+[Warning: Matrix is close to singular or badly scaled. Results may be
+inaccurate. RCOND =  1.455716e-16.] 
+[> In solve_mehrotra_ipm', '/data/autonomous-drifting/controllers/solve_qp_base.m', 450)" style="font-weight:bold">solve_qp_base>solve_mehrotra_ipm (line 450)
+In solve_cached_qp', '/data/autonomous-drifting/controllers/solve_qp_base.m', 335)" style="font-weight:bold">solve_qp_base>solve_cached_qp (line 335)
+In solve_qp_base (line 86)
+In safe_solve_qp', '/data/autonomous-drifting/controllers/nmpc_controller.m', 733)" style="font-weight:bold">nmpc_controller>safe_solve_qp (line 733)
+In nmpc_step', '/data/autonomous-drifting/controllers/nmpc_controller.m', 382)" style="font-weight:bold">nmpc_controller>nmpc_step (line 382)
+In @(x5,u_prev,t,cs)nmpc_step(x5,u_prev,t,cs,cfg)', '/data/autonomous-drifting/controllers/nmpc_controller.m', 243)" style="font-weight:bold">nmpc_controller>@(x5,u_prev,t,cs)nmpc_step(x5,u_prev,t,cs,cfg) (line 243)
+In audit_exp10_nmpc_warnings/monitor (line 108)
+In wrapped_step', '/data/autonomous-drifting/eval/wrap_sensing_delay.m', 141)" style="font-weight:bold">wrap_sensing_delay>wrapped_step (line 141)
+In @(x5,u_prev,t,st)wrapped_step(x5,u_prev,t,st,wcfg)', '/data/autonomous-drifting/eval/wrap_sensing_delay.m', 121)" style="font-weight:bold">wrap_sensing_delay>@(x5,u_prev,t,st)wrapped_step(x5,u_prev,t,st,wcfg) (line
+121)
+In run_closed_loop_sim (line 311)
+In audit_exp10_nmpc_warnings/replay (line 98)
+In audit_exp10_nmpc_warnings (line 50)
+] 
+[Warning: Matrix is close to singular or badly scaled. Results may be
+inaccurate. RCOND =  1.455716e-16.] 
+[> In solve_mehrotra_ipm', '/data/autonomous-drifting/controllers/solve_qp_base.m', 463)" style="font-weight:bold">solve_qp_base>solve_mehrotra_ipm (line 463)
+In solve_cached_qp', '/data/autonomous-drifting/controllers/solve_qp_base.m', 335)" style="font-weight:bold">solve_qp_base>solve_cached_qp (line 335)
+In solve_qp_base (line 86)
+In safe_solve_qp', '/data/autonomous-drifting/controllers/nmpc_controller.m', 733)" style="font-weight:bold">nmpc_controller>safe_solve_qp (line 733)
+In nmpc_step', '/data/autonomous-drifting/controllers/nmpc_controller.m', 382)" style="font-weight:bold">nmpc_controller>nmpc_step (line 382)
+In @(x5,u_prev,t,cs)nmpc_step(x5,u_prev,t,cs,cfg)', '/data/autonomous-drifting/controllers/nmpc_controller.m', 243)" style="font-weight:bold">nmpc_controller>@(x5,u_prev,t,cs)nmpc_step(x5,u_prev,t,cs,cfg) (line 243)
+In audit_exp10_nmpc_warnings/monitor (line 108)
+In wrapped_step', '/data/autonomous-drifting/eval/wrap_sensing_delay.m', 141)" style="font-weight:bold">wrap_sensing_delay>wrapped_step (line 141)
+In @(x5,u_prev,t,st)wrapped_step(x5,u_prev,t,st,wcfg)', '/data/autonomous-drifting/eval/wrap_sensing_delay.m', 121)" style="font-weight:bold">wrap_sensing_delay>@(x5,u_prev,t,st)wrapped_step(x5,u_prev,t,st,wcfg) (line
+121)
+In run_closed_loop_sim (line 311)
+In audit_exp10_nmpc_warnings/replay (line 98)
+In audit_exp10_nmpc_warnings (line 50)
+] 
+[Warning: Matrix is close to singular or badly scaled. Results may be
+inaccurate. RCOND =  1.455716e-16.] 
+[> In solve_mehrotra_ipm', '/data/autonomous-drifting/controllers/solve_qp_base.m', 463)" style="font-weight:bold">solve_qp_base>solve_mehrotra_ipm (line 463)
+In solve_cached_qp', '/data/autonomous-drifting/controllers/solve_qp_base.m', 335)" style="font-weight:bold">solve_qp_base>solve_cached_qp (line 335)
+In solve_qp_base (line 86)
+In safe_solve_qp', '/data/autonomous-drifting/controllers/nmpc_controller.m', 733)" style="font-weight:bold">nmpc_controller>safe_solve_qp (line 733)
+In nmpc_step', '/data/autonomous-drifting/controllers/nmpc_controller.m', 382)" style="font-weight:bold">nmpc_controller>nmpc_step (line 382)
+In @(x5,u_prev,t,cs)nmpc_step(x5,u_prev,t,cs,cfg)', '/data/autonomous-drifting/controllers/nmpc_controller.m', 243)" style="font-weight:bold">nmpc_controller>@(x5,u_prev,t,cs)nmpc_step(x5,u_prev,t,cs,cfg) (line 243)
+In audit_exp10_nmpc_warnings/monitor (line 108)
+In wrapped_step', '/data/autonomous-drifting/eval/wrap_sensing_delay.m', 141)" style="font-weight:bold">wrap_sensing_delay>wrapped_step (line 141)
+In @(x5,u_prev,t,st)wrapped_step(x5,u_prev,t,st,wcfg)', '/data/autonomous-drifting/eval/wrap_sensing_delay.m', 121)" style="font-weight:bold">wrap_sensing_delay>@(x5,u_prev,t,st)wrapped_step(x5,u_prev,t,st,wcfg) (line
+121)
+In run_closed_loop_sim (line 311)
+In audit_exp10_nmpc_warnings/replay (line 98)
+In audit_exp10_nmpc_warnings (line 50)
+] 
+[Warning: Matrix is close to singular or badly scaled. Results may be
+inaccurate. RCOND =  1.952635e-17.] 
+[> In solve_mehrotra_ipm', '/data/autonomous-drifting/controllers/solve_qp_base.m', 450)" style="font-weight:bold">solve_qp_base>solve_mehrotra_ipm (line 450)
+In solve_cached_qp', '/data/autonomous-drifting/controllers/solve_qp_base.m', 335)" style="font-weight:bold">solve_qp_base>solve_cached_qp (line 335)
+In solve_qp_base (line 86)
+In safe_solve_qp', '/data/autonomous-drifting/controllers/nmpc_controller.m', 733)" style="font-weight:bold">nmpc_controller>safe_solve_qp (line 733)
+In nmpc_step', '/data/autonomous-drifting/controllers/nmpc_controller.m', 382)" style="font-weight:bold">nmpc_controller>nmpc_step (line 382)
+In @(x5,u_prev,t,cs)nmpc_step(x5,u_prev,t,cs,cfg)', '/data/autonomous-drifting/controllers/nmpc_controller.m', 243)" style="font-weight:bold">nmpc_controller>@(x5,u_prev,t,cs)nmpc_step(x5,u_prev,t,cs,cfg) (line 243)
+In audit_exp10_nmpc_warnings/monitor (line 108)
+In wrapped_step', '/data/autonomous-drifting/eval/wrap_sensing_delay.m', 141)" style="font-weight:bold">wrap_sensing_delay>wrapped_step (line 141)
+In @(x5,u_prev,t,st)wrapped_step(x5,u_prev,t,st,wcfg)', '/data/autonomous-drifting/eval/wrap_sensing_delay.m', 121)" style="font-weight:bold">wrap_sensing_delay>@(x5,u_prev,t,st)wrapped_step(x5,u_prev,t,st,wcfg) (line
+121)
+In run_closed_loop_sim (line 311)
+In audit_exp10_nmpc_warnings/replay (line 98)
+In audit_exp10_nmpc_warnings (line 50)
+] 
+[Warning: Matrix is close to singular or badly scaled. Results may be
+inaccurate. RCOND =  1.952635e-17.] 
+[> In solve_mehrotra_ipm', '/data/autonomous-drifting/controllers/solve_qp_base.m', 450)" style="font-weight:bold">solve_qp_base>solve_mehrotra_ipm (line 450)
+In solve_cached_qp', '/data/autonomous-drifting/controllers/solve_qp_base.m', 335)" style="font-weight:bold">solve_qp_base>solve_cached_qp (line 335)
+In solve_qp_base (line 86)
+In safe_solve_qp', '/data/autonomous-drifting/controllers/nmpc_controller.m', 733)" style="font-weight:bold">nmpc_controller>safe_solve_qp (line 733)
+In nmpc_step', '/data/autonomous-drifting/controllers/nmpc_controller.m', 382)" style="font-weight:bold">nmpc_controller>nmpc_step (line 382)
+In @(x5,u_prev,t,cs)nmpc_step(x5,u_prev,t,cs,cfg)', '/data/autonomous-drifting/controllers/nmpc_controller.m', 243)" style="font-weight:bold">nmpc_controller>@(x5,u_prev,t,cs)nmpc_step(x5,u_prev,t,cs,cfg) (line 243)
+In audit_exp10_nmpc_warnings/monitor (line 108)
+In wrapped_step', '/data/autonomous-drifting/eval/wrap_sensing_delay.m', 141)" style="font-weight:bold">wrap_sensing_delay>wrapped_step (line 141)
+In @(x5,u_prev,t,st)wrapped_step(x5,u_prev,t,st,wcfg)', '/data/autonomous-drifting/eval/wrap_sensing_delay.m', 121)" style="font-weight:bold">wrap_sensing_delay>@(x5,u_prev,t,st)wrapped_step(x5,u_prev,t,st,wcfg) (line
+121)
+In run_closed_loop_sim (line 311)
+In audit_exp10_nmpc_warnings/replay (line 98)
+In audit_exp10_nmpc_warnings (line 50)
+] 
+[Warning: Matrix is close to singular or badly scaled. Results may be
+inaccurate. RCOND =  1.952635e-17.] 
+[> In solve_mehrotra_ipm', '/data/autonomous-drifting/controllers/solve_qp_base.m', 463)" style="font-weight:bold">solve_qp_base>solve_mehrotra_ipm (line 463)
+In solve_cached_qp', '/data/autonomous-drifting/controllers/solve_qp_base.m', 335)" style="font-weight:bold">solve_qp_base>solve_cached_qp (line 335)
+In solve_qp_base (line 86)
+In safe_solve_qp', '/data/autonomous-drifting/controllers/nmpc_controller.m', 733)" style="font-weight:bold">nmpc_controller>safe_solve_qp (line 733)
+In nmpc_step', '/data/autonomous-drifting/controllers/nmpc_controller.m', 382)" style="font-weight:bold">nmpc_controller>nmpc_step (line 382)
+In @(x5,u_prev,t,cs)nmpc_step(x5,u_prev,t,cs,cfg)', '/data/autonomous-drifting/controllers/nmpc_controller.m', 243)" style="font-weight:bold">nmpc_controller>@(x5,u_prev,t,cs)nmpc_step(x5,u_prev,t,cs,cfg) (line 243)
+In audit_exp10_nmpc_warnings/monitor (line 108)
+In wrapped_step', '/data/autonomous-drifting/eval/wrap_sensing_delay.m', 141)" style="font-weight:bold">wrap_sensing_delay>wrapped_step (line 141)
+In @(x5,u_prev,t,st)wrapped_step(x5,u_prev,t,st,wcfg)', '/data/autonomous-drifting/eval/wrap_sensing_delay.m', 121)" style="font-weight:bold">wrap_sensing_delay>@(x5,u_prev,t,st)wrapped_step(x5,u_prev,t,st,wcfg) (line
+121)
+In run_closed_loop_sim (line 311)
+In audit_exp10_nmpc_warnings/replay (line 98)
+In audit_exp10_nmpc_warnings (line 50)
+] 
+[Warning: Matrix is close to singular or badly scaled. Results may be
+inaccurate. RCOND =  1.952635e-17.] 
+[> In solve_mehrotra_ipm', '/data/autonomous-drifting/controllers/solve_qp_base.m', 463)" style="font-weight:bold">solve_qp_base>solve_mehrotra_ipm (line 463)
+In solve_cached_qp', '/data/autonomous-drifting/controllers/solve_qp_base.m', 335)" style="font-weight:bold">solve_qp_base>solve_cached_qp (line 335)
+In solve_qp_base (line 86)
+In safe_solve_qp', '/data/autonomous-drifting/controllers/nmpc_controller.m', 733)" style="font-weight:bold">nmpc_controller>safe_solve_qp (line 733)
+In nmpc_step', '/data/autonomous-drifting/controllers/nmpc_controller.m', 382)" style="font-weight:bold">nmpc_controller>nmpc_step (line 382)
+In @(x5,u_prev,t,cs)nmpc_step(x5,u_prev,t,cs,cfg)', '/data/autonomous-drifting/controllers/nmpc_controller.m', 243)" style="font-weight:bold">nmpc_controller>@(x5,u_prev,t,cs)nmpc_step(x5,u_prev,t,cs,cfg) (line 243)
+In audit_exp10_nmpc_warnings/monitor (line 108)
+In wrapped_step', '/data/autonomous-drifting/eval/wrap_sensing_delay.m', 141)" style="font-weight:bold">wrap_sensing_delay>wrapped_step (line 141)
+In @(x5,u_prev,t,st)wrapped_step(x5,u_prev,t,st,wcfg)', '/data/autonomous-drifting/eval/wrap_sensing_delay.m', 121)" style="font-weight:bold">wrap_sensing_delay>@(x5,u_prev,t,st)wrapped_step(x5,u_prev,t,st,wcfg) (line
+121)
+In run_closed_loop_sim (line 311)
+In audit_exp10_nmpc_warnings/replay (line 98)
+In audit_exp10_nmpc_warnings (line 50)
+] 
+
+B1_spin_aggravate noise=10 delay=20 comp=1 seed=1003 t=6.020
+[Warning: Matrix is close to singular or badly scaled. Results may be
+inaccurate. RCOND =  1.371507e-16.] 
+[> In solve_mehrotra_ipm', '/data/autonomous-drifting/controllers/solve_qp_base.m', 450)" style="font-weight:bold">solve_qp_base>solve_mehrotra_ipm (line 450)
+In solve_cached_qp', '/data/autonomous-drifting/controllers/solve_qp_base.m', 335)" style="font-weight:bold">solve_qp_base>solve_cached_qp (line 335)
+In solve_qp_base (line 86)
+In safe_solve_qp', '/data/autonomous-drifting/controllers/nmpc_controller.m', 733)" style="font-weight:bold">nmpc_controller>safe_solve_qp (line 733)
+In nmpc_step', '/data/autonomous-drifting/controllers/nmpc_controller.m', 382)" style="font-weight:bold">nmpc_controller>nmpc_step (line 382)
+In @(x5,u_prev,t,cs)nmpc_step(x5,u_prev,t,cs,cfg)', '/data/autonomous-drifting/controllers/nmpc_controller.m', 243)" style="font-weight:bold">nmpc_controller>@(x5,u_prev,t,cs)nmpc_step(x5,u_prev,t,cs,cfg) (line 243)
+In audit_exp10_nmpc_warnings/monitor (line 108)
+In wrapped_step', '/data/autonomous-drifting/eval/wrap_sensing_delay.m', 151)" style="font-weight:bold">wrap_sensing_delay>wrapped_step (line 151)
+In @(x5,u_prev,t,st)wrapped_step(x5,u_prev,t,st,wcfg)', '/data/autonomous-drifting/eval/wrap_sensing_delay.m', 121)" style="font-weight:bold">wrap_sensing_delay>@(x5,u_prev,t,st)wrapped_step(x5,u_prev,t,st,wcfg) (line
+121)
+In run_closed_loop_sim (line 311)
+In audit_exp10_nmpc_warnings/replay (line 98)
+In audit_exp10_nmpc_warnings (line 50)
+] 
+[Warning: Matrix is close to singular or badly scaled. Results may be
+inaccurate. RCOND =  1.371507e-16.] 
+[> In solve_mehrotra_ipm', '/data/autonomous-drifting/controllers/solve_qp_base.m', 450)" style="font-weight:bold">solve_qp_base>solve_mehrotra_ipm (line 450)
+In solve_cached_qp', '/data/autonomous-drifting/controllers/solve_qp_base.m', 335)" style="font-weight:bold">solve_qp_base>solve_cached_qp (line 335)
+In solve_qp_base (line 86)
+In safe_solve_qp', '/data/autonomous-drifting/controllers/nmpc_controller.m', 733)" style="font-weight:bold">nmpc_controller>safe_solve_qp (line 733)
+In nmpc_step', '/data/autonomous-drifting/controllers/nmpc_controller.m', 382)" style="font-weight:bold">nmpc_controller>nmpc_step (line 382)
+In @(x5,u_prev,t,cs)nmpc_step(x5,u_prev,t,cs,cfg)', '/data/autonomous-drifting/controllers/nmpc_controller.m', 243)" style="font-weight:bold">nmpc_controller>@(x5,u_prev,t,cs)nmpc_step(x5,u_prev,t,cs,cfg) (line 243)
+In audit_exp10_nmpc_warnings/monitor (line 108)
+In wrapped_step', '/data/autonomous-drifting/eval/wrap_sensing_delay.m', 151)" style="font-weight:bold">wrap_sensing_delay>wrapped_step (line 151)
+In @(x5,u_prev,t,st)wrapped_step(x5,u_prev,t,st,wcfg)', '/data/autonomous-drifting/eval/wrap_sensing_delay.m', 121)" style="font-weight:bold">wrap_sensing_delay>@(x5,u_prev,t,st)wrapped_step(x5,u_prev,t,st,wcfg) (line
+121)
+In run_closed_loop_sim (line 311)
+In audit_exp10_nmpc_warnings/replay (line 98)
+In audit_exp10_nmpc_warnings (line 50)
+] 
+[Warning: Matrix is close to singular or badly scaled. Results may be
+inaccurate. RCOND =  1.371507e-16.] 
+[> In solve_mehrotra_ipm', '/data/autonomous-drifting/controllers/solve_qp_base.m', 463)" style="font-weight:bold">solve_qp_base>solve_mehrotra_ipm (line 463)
+In solve_cached_qp', '/data/autonomous-drifting/controllers/solve_qp_base.m', 335)" style="font-weight:bold">solve_qp_base>solve_cached_qp (line 335)
+In solve_qp_base (line 86)
+In safe_solve_qp', '/data/autonomous-drifting/controllers/nmpc_controller.m', 733)" style="font-weight:bold">nmpc_controller>safe_solve_qp (line 733)
+In nmpc_step', '/data/autonomous-drifting/controllers/nmpc_controller.m', 382)" style="font-weight:bold">nmpc_controller>nmpc_step (line 382)
+In @(x5,u_prev,t,cs)nmpc_step(x5,u_prev,t,cs,cfg)', '/data/autonomous-drifting/controllers/nmpc_controller.m', 243)" style="font-weight:bold">nmpc_controller>@(x5,u_prev,t,cs)nmpc_step(x5,u_prev,t,cs,cfg) (line 243)
+In audit_exp10_nmpc_warnings/monitor (line 108)
+In wrapped_step', '/data/autonomous-drifting/eval/wrap_sensing_delay.m', 151)" style="font-weight:bold">wrap_sensing_delay>wrapped_step (line 151)
+In @(x5,u_prev,t,st)wrapped_step(x5,u_prev,t,st,wcfg)', '/data/autonomous-drifting/eval/wrap_sensing_delay.m', 121)" style="font-weight:bold">wrap_sensing_delay>@(x5,u_prev,t,st)wrapped_step(x5,u_prev,t,st,wcfg) (line
+121)
+In run_closed_loop_sim (line 311)
+In audit_exp10_nmpc_warnings/replay (line 98)
+In audit_exp10_nmpc_warnings (line 50)
+] 
+[Warning: Matrix is close to singular or badly scaled. Results may be
+inaccurate. RCOND =  1.371507e-16.] 
+[> In solve_mehrotra_ipm', '/data/autonomous-drifting/controllers/solve_qp_base.m', 463)" style="font-weight:bold">solve_qp_base>solve_mehrotra_ipm (line 463)
+In solve_cached_qp', '/data/autonomous-drifting/controllers/solve_qp_base.m', 335)" style="font-weight:bold">solve_qp_base>solve_cached_qp (line 335)
+In solve_qp_base (line 86)
+In safe_solve_qp', '/data/autonomous-drifting/controllers/nmpc_controller.m', 733)" style="font-weight:bold">nmpc_controller>safe_solve_qp (line 733)
+In nmpc_step', '/data/autonomous-drifting/controllers/nmpc_controller.m', 382)" style="font-weight:bold">nmpc_controller>nmpc_step (line 382)
+In @(x5,u_prev,t,cs)nmpc_step(x5,u_prev,t,cs,cfg)', '/data/autonomous-drifting/controllers/nmpc_controller.m', 243)" style="font-weight:bold">nmpc_controller>@(x5,u_prev,t,cs)nmpc_step(x5,u_prev,t,cs,cfg) (line 243)
+In audit_exp10_nmpc_warnings/monitor (line 108)
+In wrapped_step', '/data/autonomous-drifting/eval/wrap_sensing_delay.m', 151)" style="font-weight:bold">wrap_sensing_delay>wrapped_step (line 151)
+In @(x5,u_prev,t,st)wrapped_step(x5,u_prev,t,st,wcfg)', '/data/autonomous-drifting/eval/wrap_sensing_delay.m', 121)" style="font-weight:bold">wrap_sensing_delay>@(x5,u_prev,t,st)wrapped_step(x5,u_prev,t,st,wcfg) (line
+121)
+In run_closed_loop_sim (line 311)
+In audit_exp10_nmpc_warnings/replay (line 98)
+In audit_exp10_nmpc_warnings (line 50)
+] 
+

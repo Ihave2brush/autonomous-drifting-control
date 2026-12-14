@@ -1,0 +1,90 @@
+{
+  "config": {
+    "version": "1.0",
+    "description": "Exp 10: measurement-noise and actuation-delay robustness. Noise is added only to the state the controller sees (x5 = [vx, vy, r, e_r, e_chi]); the plant, termination checks and metrics use the true state. Controllers, plant, actuator limits and Protocol v1.4 are unchanged.",
+    "noise_model": "Zero-mean white Gaussian, independent per channel, sampled once per 50 Hz control step from a seeded table (same table for every controller at a given seed). Real GNSS/INS outputs are filtered and time-correlated; white noise at the spec level is a simplification to be stated in the report.",
+    "noise_reference_1x": {
+      "source": "OXTS RT3000 v4 GNSS/INS datasheet (RTK, dual antenna): velocity 0.025 km/h RMS, X/Y position 0.01 m CEP (RTK), true heading 0.04 deg (1 sigma), slip angle 0.05 deg (1 sigma), gyro angle random walk 0.12 deg/sqrt(hr); DGPS position 0.4 m CEP.",
+      "source_url": "https://www.oxts.com/wp-content/uploads/2025/07/RT3000-v4-Datasheet_WEB.pdf#page=2",
+      "source_locator": "RT3000 v4, July 2025 web PDF, p. 2: Performance specification with GNSS and OXTS IMU10 Sensors. Differential corrections and DMI input; heading at 2 m antenna separation; slip at 50 km/h.",
+      "assumptions": "Sensitivity proxy only. Component-wise equal RMS, CEP used as radial sigma, independent heading/slip errors and unfiltered gyro white noise at 50 Hz are modeling assumptions. No bias, dropout, covariance or sensor timestamp latency.",
+      "std_vx_m_s": 0.006944444444444444,
+      "std_vy_m_s": 0.006944444444444444,
+      "std_r_rad_s": 0.00024682682989768704,
+      "std_e_r_m": 0.01,
+      "std_e_chi_rad": 0.0011175560035745435,
+      "derivations": {
+        "vx_vy": "0.025 km/h / 3.6 = 0.006944 m/s, applied to each body velocity component",
+        "r": "ARW 0.12 deg/sqrt(hr) = 0.002 deg/sqrt(s); white-noise std at Ts = 0.02 s: 0.002 / sqrt(0.02) = 0.01414 deg/s = 2.468e-4 rad/s (unfiltered, conservative)",
+        "e_r": "RTK position 0.01 m CEP used directly as the radial std (CEP ~ 1.18 sigma for a circular distribution; conservative rounding)",
+        "e_chi": "course = heading + slip angle, independent: sqrt(0.04^2 + 0.05^2) = 0.0640 deg = 1.117e-3 rad"
+      }
+    },
+    "noise_multipliers": [
+      0,
+      1,
+      10,
+      40
+    ],
+    "noise_multiplier_notes": {
+      "0": "ideal (current Protocol v1.4 baseline)",
+      "1": "survey-grade RTK GNSS/INS (RT3000 v4 level)",
+      "10": "uniform sensitivity multiplier; no hardware class assigned",
+      "40": "position std 0.4 m = RT3000 v4 DGPS CEP; other channels scaled uniformly (assumption)"
+    },
+    "delay_steps": [
+      0,
+      1,
+      2
+    ],
+    "delay_notes": "1 step = 20 ms (one control period; also the budget NMPC must meet, max observed 21.14 ms). 2 steps = 40 ms.",
+    "compensation_modes": [
+      false,
+      true
+    ],
+    "compensation_notes": "true: measured state propagated through the nominal 5D model (controllers/generated/nmpc_disc_step, mu_scale = 1) over the queued commands before calling the controller.",
+    "num_seeds": 10,
+    "seed_base": 1000,
+    "controllers": [
+      "LQR-5D",
+      "Linear-MPC",
+      "NMPC",
+      "RL-DR-Hist"
+    ],
+    "cases": [
+      "4B_outer_p3m",
+      "B1_spin_aggravate",
+      "B2_drift_knockout",
+      "6A_mu_085"
+    ],
+    "quick_preset": {
+      "noise_multipliers": [
+        0,
+        10
+      ],
+      "delay_steps": [
+        0,
+        1
+      ],
+      "compensation_modes": [
+        false,
+        true
+      ],
+      "num_seeds": 3,
+      "cases": [
+        "4B_outer_p3m",
+        "B1_spin_aggravate"
+      ]
+    }
+  },
+  "workers": 8,
+  "head": "84233ae7e2b1557fc7da43a8a128bcb8ae28da5e",
+  "source_sha256": {
+    "experiments/exp10_sensing_delay/run_exp10_sensing_delay.m": "6af31e14de791329ac87a2cba2cd0a2e1c5f34d5dda6d4e8df1d3f6a9861e563",
+    "experiments/exp10_sensing_delay/exp10_audited_nmpc.m": "94d13430637cd354e7cf36eb3113327c05133a80ea292848a54cd272d512195e",
+    "experiments/exp10_sensing_delay/audit_exp10_nmpc_warnings.m": "350a4bc7367b992ac88fe27a80ba75c6f655fc51eb634275dfdd10ecfeb21674",
+    "experiments/exp10_sensing_delay/run_full_matrix.py": "5eab8533c9b2447bf8814be04835e9678fd02177282276cc5a1ee921e6fa938f",
+    "eval/wrap_sensing_delay.m": "830cbe0a24d688a30e9a3431cada0704cc2ba35933e6d4eb4892134bc3c93e4b",
+    "config/exp10_sensing_delay.json": "c9c5229806da8a2b98458c4f121daa9442cfef645190431b58beb18070fb8c87"
+  }
+}

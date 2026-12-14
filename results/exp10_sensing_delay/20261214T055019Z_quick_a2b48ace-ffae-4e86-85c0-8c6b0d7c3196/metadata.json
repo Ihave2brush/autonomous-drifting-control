@@ -1,0 +1,504 @@
+{
+  "run_id": "20261214T055019Z_quick_a2b48ace-ffae-4e86-85c0-8c6b0d7c3196",
+  "preset": "quick",
+  "source_head": "84233ae7e2b1557fc7da43a8a128bcb8ae28da5e",
+  "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
+  "protocol_version": "1.4",
+  "design": {
+    "controllers": [
+      "LQR-5D",
+      "Linear-MPC",
+      "NMPC",
+      "RL-DR-Hist"
+    ],
+    "cases": [
+      "4B_outer_p3m",
+      "B1_spin_aggravate"
+    ],
+    "noise_multipliers": [
+      0,
+      10
+    ],
+    "delay_steps": [
+      0,
+      1
+    ],
+    "compensation_modes": [
+      false,
+      true
+    ],
+    "num_seeds": 3
+  },
+  "experiment_config": {
+    "version": "1.0",
+    "description": "Exp 10: measurement-noise and actuation-delay robustness. Noise is added only to the state the controller sees (x5 = [vx, vy, r, e_r, e_chi]); the plant, termination checks and metrics use the true state. Controllers, plant, actuator limits and Protocol v1.4 are unchanged.",
+    "noise_model": "Zero-mean white Gaussian, independent per channel, sampled once per 50 Hz control step from a seeded table (same table for every controller at a given seed). Real GNSS/INS outputs are filtered and time-correlated; white noise at the spec level is a simplification to be stated in the report.",
+    "noise_reference_1x": {
+      "source": "OXTS RT3000 v4 GNSS/INS datasheet (RTK, dual antenna): velocity 0.025 km/h RMS, X/Y position 0.01 m CEP (RTK), true heading 0.04 deg (1 sigma), slip angle 0.05 deg (1 sigma), gyro angle random walk 0.12 deg/sqrt(hr); DGPS position 0.4 m CEP.",
+      "source_url": "https://www.oxts.com/wp-content/uploads/2025/07/RT3000-v4-Datasheet_WEB.pdf#page=2",
+      "source_locator": "RT3000 v4, July 2025 web PDF, p. 2: Performance specification with GNSS and OXTS IMU10 Sensors. Differential corrections and DMI input; heading at 2 m antenna separation; slip at 50 km/h.",
+      "assumptions": "Sensitivity proxy only. Component-wise equal RMS, CEP used as radial sigma, independent heading/slip errors and unfiltered gyro white noise at 50 Hz are modeling assumptions. No bias, dropout, covariance or sensor timestamp latency.",
+      "std_vx_m_s": 0.0069444444444444441,
+      "std_vy_m_s": 0.0069444444444444441,
+      "std_r_rad_s": 0.00024682682989768704,
+      "std_e_r_m": 0.01,
+      "std_e_chi_rad": 0.0011175560035745435,
+      "derivations": {
+        "vx_vy": "0.025 km/h / 3.6 = 0.006944 m/s, applied to each body velocity component",
+        "r": "ARW 0.12 deg/sqrt(hr) = 0.002 deg/sqrt(s); white-noise std at Ts = 0.02 s: 0.002 / sqrt(0.02) = 0.01414 deg/s = 2.468e-4 rad/s (unfiltered, conservative)",
+        "e_r": "RTK position 0.01 m CEP used directly as the radial std (CEP ~ 1.18 sigma for a circular distribution; conservative rounding)",
+        "e_chi": "course = heading + slip angle, independent: sqrt(0.04^2 + 0.05^2) = 0.0640 deg = 1.117e-3 rad"
+      }
+    },
+    "noise_multipliers": [
+      0,
+      1,
+      10,
+      40
+    ],
+    "noise_multiplier_notes": {
+      "x0": "ideal (current Protocol v1.4 baseline)",
+      "x1": "survey-grade RTK GNSS/INS (RT3000 v4 level)",
+      "x10": "uniform sensitivity multiplier; no hardware class assigned",
+      "x40": "position std 0.4 m = RT3000 v4 DGPS CEP; other channels scaled uniformly (assumption)"
+    },
+    "delay_steps": [
+      0,
+      1,
+      2
+    ],
+    "delay_notes": "1 step = 20 ms (one control period; also the budget NMPC must meet, max observed 21.14 ms). 2 steps = 40 ms.",
+    "compensation_modes": [
+      false,
+      true
+    ],
+    "compensation_notes": "true: measured state propagated through the nominal 5D model (controllers/generated/nmpc_disc_step, mu_scale = 1) over the queued commands before calling the controller.",
+    "num_seeds": 10,
+    "seed_base": 1000,
+    "controllers": [
+      "LQR-5D",
+      "Linear-MPC",
+      "NMPC",
+      "RL-DR-Hist"
+    ],
+    "cases": [
+      "4B_outer_p3m",
+      "B1_spin_aggravate",
+      "B2_drift_knockout",
+      "6A_mu_085"
+    ],
+    "quick_preset": {
+      "noise_multipliers": [
+        0,
+        10
+      ],
+      "delay_steps": [
+        0,
+        1
+      ],
+      "compensation_modes": [
+        false,
+        true
+      ],
+      "num_seeds": 3,
+      "cases": [
+        "4B_outer_p3m",
+        "B1_spin_aggravate"
+      ]
+    }
+  },
+  "simulation": {
+    "integrator": "RK4",
+    "dt_sim": 0.002,
+    "dt_sim_hz": 500,
+    "Ts_ctrl": 0.02,
+    "Ts_ctrl_hz": 50,
+    "substeps": 10,
+    "T_sim": 20,
+    "ctrl_steps": 1000,
+    "ss_window": [
+      5,
+      20
+    ],
+    "control_hold": "ZOH"
+  },
+  "equilibrium": {
+    "branch_type": "drift_countersteer",
+    "V_m_s": 15,
+    "R_m": 25,
+    "mu_scale": 1,
+    "direction_sign": 1,
+    "vx_star": 14.649182751338623,
+    "vy_star": -3.2251270855398824,
+    "r_star": 0.6,
+    "beta_rad": -0.21670050509845448,
+    "beta_deg": -12.416024360494619,
+    "delta_rad": -0.11522029012738563,
+    "delta_deg": -6.6016363385720629,
+    "Fx_r_N": 2480.68705355306,
+    "Fx_r_ratio": 0.269684551965228,
+    "alpha_f_rad": 0.046179851456016351,
+    "alpha_f_deg": 2.6459105869708064,
+    "alpha_r_rad": 0.2725880800900371,
+    "alpha_r_deg": 15.61814653473319,
+    "Fy_f_N": 7877.9827288696288,
+    "Fy_r_N": 7555.8942612167621,
+    "Fy_r_cap_N": 8857.6613383217955,
+    "alpha_f_in_official_domain": true,
+    "alpha_r_in_official_domain": true,
+    "residual_inf": 3.1634598322536636E-15,
+    "iterations": 5,
+    "x3_star": [
+      14.649182751338623,
+      -3.2251270855398824,
+      0.6
+    ],
+    "x5_star": [
+      14.649182751338623,
+      -3.2251270855398824,
+      0.6,
+      0,
+      0
+    ],
+    "u_star": [
+      -0.11522029012738563,
+      2480.68705355306
+    ],
+    "Ts_s": 0.02,
+    "A3": [
+      [
+        -0.073227056646247415,
+        0.15024764019620773,
+        -3.8547803892651915
+      ],
+      [
+        -1.1957133264967497,
+        -3.7537261005701117,
+        -20.281733303651848
+      ],
+      [
+        -0.57185802545456466,
+        -3.4285090318428324,
+        -4.4668743648514484
+      ]
+    ],
+    "B3": [
+      [
+        2.2913045605621418,
+        0.00057142857142857147
+      ],
+      [
+        58.9552102477058,
+        -0.00013651540442064474
+      ],
+      [
+        50.24009221108841,
+        0.00012048968303213425
+      ]
+    ],
+    "Ad3": [
+      [
+        0.99891204378798015,
+        0.0054137103306714585,
+        -0.074620944704352876
+      ],
+      [
+        -0.020928631067995231,
+        0.940493298141908,
+        -0.37453571577768124
+      ],
+      [
+        -0.010206500491721046,
+        -0.063477210412650725,
+        0.927745397834592
+      ]
+    ],
+    "Bd3": [
+      [
+        0.010657601309184457,
+        1.1324520347087237E-5
+      ],
+      [
+        0.947447858562943,
+        -3.2304371577829515E-6
+      ],
+      [
+        0.92712439370770683,
+        2.3444062511745225E-6
+      ]
+    ],
+    "A5": [
+      [
+        -0.073227056646247415,
+        0.15024764019620773,
+        -3.8547803892651915,
+        0,
+        0
+      ],
+      [
+        -1.1957133264967497,
+        -3.7537261005701117,
+        -20.281733303651848,
+        0,
+        0
+      ],
+      [
+        -0.57185802545456466,
+        -3.4285090318428324,
+        -4.4668743648514484,
+        0,
+        0
+      ],
+      [
+        -0,
+        0,
+        0,
+        0,
+        -15
+      ],
+      [
+        -0.11796399667844118,
+        -0.23364166960205376,
+        -0.37574655253926159,
+        0.024,
+        0
+      ]
+    ],
+    "B5": [
+      [
+        2.2913045605621418,
+        0.00057142857142857147
+      ],
+      [
+        58.9552102477058,
+        -0.00013651540442064474
+      ],
+      [
+        50.24009221108841,
+        0.00012048968303213425
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        3.871268433163217,
+        -6.9737486473456885E-7
+      ]
+    ],
+    "Ad5": [
+      [
+        0.99891204378798015,
+        0.0054137103306714585,
+        -0.074620944704352876,
+        0,
+        0
+      ],
+      [
+        -0.020928631067995231,
+        0.940493298141908,
+        -0.37453571577768124,
+        0,
+        0
+      ],
+      [
+        -0.010206500491721046,
+        -0.063477210412650725,
+        0.927745397834592,
+        0,
+        0
+      ],
+      [
+        0.0003444522671353429,
+        0.00066097519084289309,
+        0.00099702410426159,
+        0.9999280008639958,
+        -0.29999280005183976
+      ],
+      [
+        -0.0022668422242283891,
+        -0.0042828763893921406,
+        -0.0062356112405477686,
+        0.00047998848008294365,
+        0.9999280008639958
+      ]
+    ],
+    "Bd5": [
+      [
+        0.010657601309184457,
+        1.1324520347087237E-5
+      ],
+      [
+        0.947447858562943,
+        -3.2304371577829515E-6
+      ],
+      [
+        0.92712439370770683,
+        2.3444062511745225E-6
+      ],
+      [
+        -0.011000339014499051,
+        3.6288828900101543E-9
+      ],
+      [
+        0.071433659845793918,
+        -2.906234187332828E-8
+      ]
+    ],
+    "eig_A3_real": [
+      -12.608850083910987,
+      0.050658443541035977,
+      4.2643641183021437
+    ],
+    "eig_A3_imag": [
+      0,
+      0,
+      0
+    ],
+    "eig_Ad3_real": [
+      0.7771071766205836,
+      1.0010136822997842,
+      1.0890298808441137
+    ],
+    "eig_Ad3_imag": [
+      0,
+      0,
+      0
+    ],
+    "eig_A5_real": [
+      -12.60885008391099,
+      4.264364118302149,
+      -1.7347234759768071E-17,
+      -1.7347234759768071E-17,
+      0.050658443541035741
+    ],
+    "eig_A5_imag": [
+      0,
+      0,
+      0.60000000000000031,
+      -0.60000000000000031,
+      0
+    ],
+    "eig_Ad5_real": [
+      0.77710717662058348,
+      1.0010136822997833,
+      0.99992800086399569,
+      0.99992800086399569,
+      1.0890298808441132
+    ],
+    "eig_Ad5_imag": [
+      0,
+      0,
+      0.011999712002073469,
+      -0.011999712002073469,
+      0
+    ],
+    "max_real_eig_A3": 4.2643641183021437,
+    "max_abs_eig_Ad3": 1.0890298808441137,
+    "is_unstable_3d": true,
+    "is_unstable_5d": true,
+    "ctrb_3d_cont": {
+      "n": 3,
+      "rank_raw": 3,
+      "rank_scaled": 3,
+      "is_controllable": true,
+      "singular_values_raw": [
+        15078.036881572771,
+        145.91297842801626,
+        3.2851600640255674
+      ],
+      "cond_raw": 4589.7419266373445,
+      "singular_values_scaled": [
+        9212.4758411592775,
+        91.783161293197821,
+        5.4540720031313317
+      ],
+      "cond_scaled": 1689.1005171677498
+    },
+    "ctrb_5d_cont": {
+      "n": 5,
+      "rank_raw": 5,
+      "rank_scaled": 5,
+      "is_controllable": true,
+      "singular_values_raw": [
+        2.4568817421565573E+6,
+        2613.0972044134796,
+        4.8669275105267245,
+        3.2895428683125529,
+        0.29732182690432818
+      ],
+      "cond_raw": 8.2633749689259427E+6,
+      "singular_values_scaled": [
+        1.5011746702093852E+6,
+        1643.7692574410503,
+        7.3200138853509138,
+        5.4657716991914418,
+        0.48283993256276847
+      ],
+      "cond_scaled": 3.1090524394732714E+6
+    },
+    "ctrb_3d_disc": {
+      "n": 3,
+      "rank_raw": 3,
+      "rank_scaled": 3,
+      "is_controllable": true,
+      "singular_values_raw": [
+        1.7710123381159779,
+        0.34331549338345724,
+        0.000599915095429214
+      ],
+      "cond_raw": 2952.1049755364015,
+      "singular_values_scaled": [
+        1.0819992150427218,
+        0.21177127468376439,
+        0.17479104451601091
+      ],
+      "cond_scaled": 6.1902440027103927
+    },
+    "ctrb_5d_disc": {
+      "n": 5,
+      "rank_raw": 5,
+      "rank_scaled": 5,
+      "is_controllable": true,
+      "singular_values_raw": [
+        1.8815606890800363,
+        0.828397312544646,
+        0.0027386277752046604,
+        1.5968851306295813E-5,
+        2.4352679229815817E-6
+      ],
+      "cond_raw": 772629.84960454667,
+      "singular_values_scaled": [
+        1.1497087250166012,
+        0.50801413536355966,
+        0.22687045911637591,
+        0.0024000809017900265,
+        7.8625468678244326E-5
+      ],
+      "cond_scaled": 14622.599322383761
+    },
+    "fd_check": {
+      "h_values": [
+        1E-6,
+        1E-7
+      ],
+      "max_diff_A3": [
+        9.7750341154778653E-10,
+        2.0350987117723207E-8
+      ],
+      "max_diff_B3": [
+        1.4122081282152976E-9,
+        5.0420183583810285E-9
+      ],
+      "max_diff_A5": [
+        9.7750341154778653E-10,
+        2.0350987117723207E-8
+      ],
+      "max_diff_B5": [
+        1.4122081282152976E-9,
+        5.0420183583810285E-9
+      ],
+      "max_diff_overall": 2.0350987117723207E-8
+    }
+  }
+}

@@ -51,6 +51,11 @@ Thumbs.db
 # 原始 diff 作為各 run 本機證據保留（含 Git context whitespace）
 /results/**/source_diff.txt
 
+# Exp 10 單試次分塊暫存、重複基準波形與中止審計暫存（彙總指標已於上層完整追蹤）
+/results/exp10_sensing_delay/**/blocks/
+/results/exp10_sensing_delay/**/baseline_evidence/
+/results/exp10_sensing_delay/nmpc_warning_audit_8d237f89-24db-4ca4-a725-725f846f3195/
+
 # Python cache
 __pycache__/
 *.py[cod]

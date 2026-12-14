@@ -13,4 +13,5 @@
 | `exp07_rl/` | 三組 PPO 消融訓練統計、匯出策略 JSON、MATLAB/Simulink 對齊與評測 CSV |
 | `exp08_generalization/` | `R* = 20 m, 30 m` 跨半徑泛化（含零樣本 RL）摘要與 CSV |
 | `exp09_toolbox_audit/` | §4.7 自寫求解器 vs 官方 MathWorks Toolbox 交叉審計 JSON |
+| [exp10_sensing_delay/](exp10_sensing_delay/) | 量測雜訊與致動延遲敏感度輸出：含 16 組基準、96 次快速版、24 案警告審計，以及已完成驗證之 **2,480 次／320 組完整版矩陣**（`REPORT.md`、`validation.json`、`nmpc_warning_steps.csv`） |
 | `ieee_tables/` | 由凍結 JSON 自動生成之 LaTeX 比較表格（`table2`、`table3`、`table4`） |

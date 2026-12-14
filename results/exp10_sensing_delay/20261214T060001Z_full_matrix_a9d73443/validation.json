@@ -1,0 +1,18 @@
+{
+  "unique_trials": 2480,
+  "groups": 320,
+  "metrics_files": 2480,
+  "initiated_attempts": 36,
+  "historical_matches": {
+    "20261214T055019Z_quick_a2b48ace-ffae-4e86-85c0-8c6b0d7c3196": 96,
+    "20261214T054931Z_baseline_d7e5f28e-9f9f-4d61-a48f-4b26bfc60d08": 16
+  },
+  "warning_steps": 16,
+  "warning_messages": 228,
+  "termination_reasons": {
+    "none": 1913,
+    "beta_exceeded": 332,
+    "e_r_exceeded": 231,
+    "vx_too_low": 4
+  }
+}
