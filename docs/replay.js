@@ -7,6 +7,46 @@
     return;
   }
 
+  // Keep the original Chinese scenario notes and the numeric traces together.
+  const english = {
+    exp4b_p3m: ["4B · Offset", "Starting 3 m outside the target circle",
+      "All four controllers recover. Compare when each radial error enters the green band and stays there."],
+    exp5b_b1: ["5B · Spin", "A sudden increase in yaw rate",
+      "At 5 s the car rotates faster. Compare how the controllers countersteer as the yaw rate rises."],
+    exp5b_b2: ["5B · Straightening", "A disturbance interrupts the drift",
+      "At 5 s the sideslip angle moves toward zero. NMPC stays close to the circle while LQR-5D approaches the outer boundary."],
+    exp6a_mu070: ["6A · −30% grip", "Severe grip loss",
+      "NMPC crosses the boundary and its trace ends early. The other three finish the run but do not recover."],
+    exp6a_mu085: ["6A · −15% grip", "Less grip than the controllers expect",
+      "Compare speed and radial error. RL-DR-Hist slows down and returns to the target circle. The other three stay outside it."],
+    exp6b_patch: ["6B · Wet patch", "Crossing a low-grip patch",
+      "Grip drops at 6 s and returns 1.5 s later. Blue shading marks the low-grip interval."],
+    exp6c2_rear: ["6C · Rear grip", "Brief loss of rear tire grip",
+      "Only the rear axle loses grip at 6 s. Compare how steering angle and sideslip change together."],
+    exp8_r20_5b: ["8 · 20 m radius", "A spin disturbance on a tighter circle",
+      "The target radius is 20 m. After the impulse at 5 s, compare how quickly the path and attitude settle."],
+    exp8_r30_5b: ["8 · 30 m radius", "A larger circle at higher speed",
+      "LQR-5D exits early. RL-DR-Hist completes the run but does not meet the recovery criteria."],
+  };
+  let zh = new URLSearchParams(location.search).get("lang") === "zh-TW";
+  const language = document.getElementById("language");
+  const labels = [...document.querySelectorAll("[data-zh], [data-zh-aria], [data-zh-title]")].map(el => {
+    const key = el.hasAttribute("data-zh-aria") ? "aria-label" : el.hasAttribute("data-zh-title") ? "title" : null;
+    const en = key ? el.getAttribute(key) : el.textContent;
+    const translated = el.dataset.zh ?? el.dataset.zhAria ?? el.dataset.zhTitle;
+    return () => {
+      if (key) el.setAttribute(key, zh ? translated : en);
+      else el.textContent = zh ? translated : en;
+    };
+  });
+
+  function eventLabel(ev) {
+    if (zh) return ev.label;
+    if (ev.type === "impulse") return "Impulse at 5 s";
+    if (ev.type === "mu_const") return "Reduced grip throughout";
+    return `Reduced grip · ${ev.t0}–${ev.t1} s`;
+  }
+
   const CTRL_ORDER = ["LQR-5D", "Linear-MPC", "NMPC", "RL-DR-Hist"];
   // Playback state
   let currentScenario = DATA.scenarios[0];
@@ -103,7 +143,7 @@
     DATA.scenarios.forEach((sc) => {
       const b = document.createElement("button");
       b.className = "sc-tab" + (sc.id === currentScenario.id ? " active" : "");
-      b.textContent = sc.tag;
+      b.textContent = zh ? sc.tag : english[sc.id][0];
       b.addEventListener("click", () => selectScenario(sc.id));
       scTabsEl.appendChild(b);
     });
@@ -116,6 +156,7 @@
       const meta = DATA.controllers[cid];
       const chip = document.createElement("button");
       chip.className = "ctrl-chip" + (visibleCtrls.has(cid) ? "" : " off");
+      chip.setAttribute("aria-pressed", String(visibleCtrls.has(cid)));
       chip.style.borderColor = visibleCtrls.has(cid) ? meta.color : "#e2e8f0";
       chip.innerHTML = `<span class="swatch" style="background:${meta.color}"></span>${meta.label}`;
       chip.addEventListener("click", () => {
@@ -135,22 +176,36 @@
     const found = DATA.scenarios.find((s) => s.id === scId);
     if (!found) return;
     currentScenario = found;
-    if (location.protocol.startsWith("http")) history.replaceState(null, "", "#" + scId);
+
     simTime = 0.0;
     timeSlider.value = "0";
-    scTitleEl.textContent = found.title;
-    scSubEl.textContent = found.subtitle;
+    updateScenarioLabels();
+    buildControllerToggles();
+    renderAll();
+  }
+
+  function updateScenarioLabels() {
+    const found = currentScenario;
+    if (location.protocol.startsWith("http")) {
+      const url = new URL(location.href);
+      if (zh) url.searchParams.set("lang", "zh-TW");
+      else url.searchParams.delete("lang");
+      url.hash = found.id;
+      history.replaceState(null, "", url);
+    }
+    scTitleEl.textContent = zh ? found.title : english[found.id][1];
+    scSubEl.textContent = zh ? found.subtitle : english[found.id][2];
     if (found.event) {
-      eventBadgeEl.textContent = found.event.label;
+      eventBadgeEl.textContent = eventLabel(found.event);
       eventBadgeEl.classList.remove("hidden");
     } else {
       eventBadgeEl.classList.add("hidden");
     }
     Array.from(scTabsEl.children).forEach((el, idx) => {
-      el.classList.toggle("active", DATA.scenarios[idx].id === scId);
+      const active = DATA.scenarios[idx].id === found.id;
+      el.classList.toggle("active", active);
+      el.setAttribute("aria-pressed", String(active));
     });
-    buildControllerToggles();
-    renderAll();
   }
 
   // =========================================================================
@@ -308,7 +363,7 @@
 
     // Active event flash banner inside canvas
     if (evActive) {
-      const text = ev.label;
+      const text = eventLabel(ev);
       ctx.font = "700 12px -apple-system, sans-serif";
       const tw = ctx.measureText(text).width + 24;
       ctx.fillStyle = ev.type === "impulse" ? "rgba(234, 88, 12, 0.92)" : "rgba(2, 132, 199, 0.92)";
@@ -402,7 +457,7 @@
   }
 
   // =========================================================================
-  // Live Readout Cards & Synchronized 4-Channel Telemetry Charts
+  // Live Readout Cards & Synchronized 6-Channel Telemetry Charts
   // =========================================================================
   function renderReadouts() {
     const activeCids = CTRL_ORDER.filter((c) => visibleCtrls.has(c) && currentScenario.tracks[c]);
@@ -413,16 +468,17 @@
       const s = sampleTrack(tr, simTime);
       if (!s) return;
 
-      const statusHtml = !tr.meta.survived ? '<span class="badge-fail">終局 · 提前終止</span>'
-        : tr.meta.recovered ? '<span class="badge-ok">終局 · 恢復</span>'
-        : '<span class="badge-warn">終局 · 未恢復</span>';
+      const [badge, outcome] = !tr.meta.survived ? ["fail", zh ? "提前終止" : "Early exit"]
+        : tr.meta.recovered ? ["ok", zh ? "恢復" : "Recovered"]
+        : ["warn", zh ? "未恢復" : "Unsettled"];
+      const statusHtml = `<span class="badge-${badge}">${zh ? "終局" : "Final"} · ${outcome}</span>`;
 
       const card = document.createElement("div");
       card.className = "readout-card";
       card.style.borderLeftColor = meta.color;
       card.innerHTML = `
         <div class="readout-top">
-          <span>${meta.short}${s.ended ? " · 已終止" : ""}</span>
+          <span>${meta.short}${s.ended ? (zh ? " · 已終止" : " · Ended") : ""}</span>
           ${statusHtml}
         </div>
         <div class="readout-vals">
@@ -597,7 +653,7 @@
 
   btnPlay.addEventListener("click", () => {
     playing = !playing;
-    btnPlay.textContent = playing ? "⏸ 暫停" : "▶ 播放";
+    updatePlayLabel();
   });
 
   btnReset.addEventListener("click", () => {
@@ -640,7 +696,27 @@
     }
   });
 
-  buildScenarioTabs();
+  function updatePlayLabel() {
+    btnPlay.textContent = playing ? (zh ? "⏸ 暫停" : "⏸ Pause") : (zh ? "▶ 播放" : "▶ Play");
+  }
+
+  function applyLanguage() {
+    document.documentElement.lang = zh ? "zh-Hant" : "en";
+    document.title = zh ? "定圓甩尾控制比較｜互動回放" : "Drift Control Benchmark | Interactive Replay";
+    language.lang = zh ? "en" : "zh-Hant";
+    language.textContent = zh ? "English" : "繁體中文";
+    labels.forEach(update => update());
+    updatePlayLabel();
+    buildScenarioTabs();
+  }
+
+  language.addEventListener("click", () => {
+    zh = !zh;
+    applyLanguage();
+    updateScenarioLabels();
+    renderAll();
+  });
+  applyLanguage();
   selectScenario(DATA.scenarios.find(s => s.id === location.hash.slice(1))?.id || "exp5b_b2");
   requestAnimationFrame(tick);
 })();

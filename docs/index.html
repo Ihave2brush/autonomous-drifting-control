@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Autonomous Steady-State Drifting Control | Interactive Research Showcase</title>
+  <title>Drift Control Benchmark | Interactive Replay</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -13,93 +13,97 @@
         <span class="brand-dot"></span>
         <span>Autonomous Drifting Control</span>
       </div>
-      <nav class="nav-links"><a href="https://github.com/Ihave2brush/autonomous-drifting-control">GitHub ↗</a></nav>
+      <nav class="nav-links">
+        <button id="language" type="button" lang="zh-Hant">繁體中文</button>
+        <a href="Autonomous_Drifting_Final_Report.pdf" data-zh="期末報告 PDF">Report PDF</a>
+        <a href="https://github.com/Ihave2brush/autonomous-drifting-control">GitHub ↗</a>
+      </nav>
     </div>
   </header>
   <main class="container">
-    <h1>定圓甩尾控制比較</h1>
-    <p class="intro">切換實驗或控制器，比較車輛軌跡與六項車況。點選曲線可暫停並跳到對應時刻。</p>
-    <div id="scenario-tabs" class="scenario-tabs" role="group" aria-label="實驗情境"></div>
-        <div class="replay-card">
-          <div class="replay-header">
-            <div>
-              <h3 id="sc-title">Loading...</h3>
-              <p id="sc-subtitle" class="muted"></p>
-            </div>
-            <div id="event-badge" class="event-badge hidden"></div>
+    <h1><span data-zh="定圓甩尾控制比較">Steady-state drift control</span></h1>
+    <p class="intro"><span data-zh="切換實驗或控制器，比較車輛軌跡與六項車況。點選曲線可暫停並跳到對應時刻。">Select a scenario and toggle controllers. Click any chart to pause the replay at that instant.</span></p>
+    <div id="scenario-tabs" class="scenario-tabs" role="group" aria-label="Scenarios" data-zh-aria="實驗情境"></div>
+    <div class="replay-card">
+      <div class="replay-header">
+        <div>
+          <h2 id="sc-title"></h2>
+          <p id="sc-subtitle" class="muted"></p>
+        </div>
+        <div id="event-badge" class="event-badge hidden"></div>
+      </div>
+
+      <!-- Controls Bar -->
+      <div class="controls-bar">
+        <div class="controls-left">
+          <button id="btn-play" class="btn btn-primary" title="Play or pause (Space)" data-zh-title="空白鍵播放或暫停">⏸ Pause</button>
+          <button id="btn-reset" class="btn" title="Restart" data-zh-title="重播"><span data-zh="↺ 重置">↺ Reset</span></button>
+          <div class="speed-group" aria-label="Playback speed" data-zh-aria="播放速度">
+            <button class="btn btn-sm speed-btn" data-speed="0.25">0.25×</button>
+            <button class="btn btn-sm speed-btn" data-speed="0.5">0.5×</button>
+            <button class="btn btn-sm speed-btn active" data-speed="1">1×</button>
+            <button class="btn btn-sm speed-btn" data-speed="2">2×</button>
           </div>
-
-          <!-- Controls Bar -->
-          <div class="controls-bar">
-            <div class="controls-left">
-              <button id="btn-play" class="btn btn-primary" title="空白鍵 Play/Pause">⏸ 暫停</button>
-              <button id="btn-reset" class="btn" title="重播">↺ 重置</button>
-              <div class="speed-group" aria-label="播放速度">
-                <button class="btn btn-sm speed-btn" data-speed="0.25">0.25×</button>
-                <button class="btn btn-sm speed-btn" data-speed="0.5">0.5×</button>
-                <button class="btn btn-sm speed-btn active" data-speed="1">1×</button>
-                <button class="btn btn-sm speed-btn" data-speed="2">2×</button>
-              </div>
-              <div class="camera-group" aria-label="鏡頭視角">
-                <button id="btn-cam-overview" class="btn btn-sm active">全景</button>
-                <button id="btn-cam-zoom" class="btn btn-sm">跟車特寫</button>
-              </div>
-            </div>
-            <div class="time-scrubber">
-              <span id="time-display" class="mono">t = 0.00 s</span>
-              <input aria-label="播放時間" id="time-slider" type="range" min="0" max="20" step="0.02" value="0" />
-              <span class="mono muted">/ 20.0 s</span>
-            </div>
+          <div class="camera-group" aria-label="Camera view" data-zh-aria="鏡頭視角">
+            <button id="btn-cam-overview" class="btn btn-sm active"><span data-zh="全景">Overview</span></button>
+            <button id="btn-cam-zoom" class="btn btn-sm"><span data-zh="跟車特寫">Follow</span></button>
           </div>
+        </div>
+        <div class="time-scrubber">
+          <span id="time-display" class="mono">t = 0.00 s</span>
+          <input aria-label="Playback time" data-zh-aria="播放時間" id="time-slider" type="range" min="0" max="20" step="0.02" value="0" />
+          <span class="mono muted">/ 20.0 s</span>
+        </div>
+      </div>
 
-          <!-- Controller Visibility Toggles -->
-          <div id="ctrl-toggles" class="ctrl-toggles"></div>
+      <!-- Controller Visibility Toggles -->
+      <div id="ctrl-toggles" class="ctrl-toggles"></div>
 
-          <!-- Main Split View: Skidpad Canvas + Telemetry Charts -->
-          <div class="replay-grid">
-            <div class="skidpad-panel">
-              <canvas id="skidpad-canvas" width="760" height="700"></canvas>
-              <div class="canvas-legend">
-                <span><i class="swatch-dashed"></i> 目標圓 R*</span>
-                <span><i class="swatch-band"></i> ±0.50 m 徑向容許帶</span>
-                <span><i class="swatch-limit"></i> ±6.0 m 出界線</span>
-                <span><i class="swatch-vec"></i> 速度方向 V (顯示 β)</span>
-              </div>
-            </div>
-
-            <div class="telemetry-panel">
-              <div id="live-readouts" class="live-readouts"></div>
-              <div class="charts-stack">
-                <div class="chart-box">
-                  <div class="chart-label">側滑角 β [deg] <span class="chart-hint"></span></div>
-                  <canvas id="chart-beta" width="360" height="125"></canvas>
-                </div>
-                <div class="chart-box">
-                  <div class="chart-label">徑向誤差 e_r [m] <span class="chart-hint">（綠帶 ±0.50 m）</span></div>
-                  <canvas id="chart-er" width="360" height="125"></canvas>
-                </div>
-                <div class="chart-box">
-                  <div class="chart-label">前輪轉向角 δ [deg] <span class="chart-hint"></span></div>
-                  <canvas id="chart-delta" width="360" height="125"></canvas>
-                </div>
-                <div class="chart-box">
-                  <div class="chart-label">後軸驅動力 F_x,r [kN] <span class="chart-hint"></span></div>
-                  <canvas id="chart-fx" width="360" height="125"></canvas>
-                </div>
-                <div class="chart-box">
-                  <div class="chart-label">車速 V [m/s]</div>
-                  <canvas id="chart-V" width="360" height="125"></canvas>
-                </div>
-                <div class="chart-box">
-                  <div class="chart-label">偏航角速度 r [rad/s]</div>
-                  <canvas id="chart-r" width="360" height="125"></canvas>
-                </div>
-              </div>
-            </div>
+      <!-- Main Split View: Skidpad Canvas + Telemetry Charts -->
+      <div class="replay-grid">
+        <div class="skidpad-panel">
+          <canvas id="skidpad-canvas" width="760" height="700"></canvas>
+          <div class="canvas-legend">
+            <span><i class="swatch-dashed"></i> <span data-zh="目標圓 R*">Target circle R*</span></span>
+            <span><i class="swatch-band"></i> <span data-zh="±0.50 m 徑向容許帶">±0.50 m radial band</span></span>
+            <span><i class="swatch-limit"></i> <span data-zh="±6.0 m 出界線">±6.0 m boundary</span></span>
+            <span><i class="swatch-vec"></i> <span data-zh="速度方向 V (顯示 β)">Velocity direction</span></span>
           </div>
         </div>
 
-    <p class="foot">模擬回放取自代表性試次，約每 0.2 秒取樣，保留擾動附近與終止點，畫面以插值播放。曲線顯示趨勢，終局判定沿用原試次。灰色虛線為標稱參考值，紅線為播放時間。綠帶只代表半徑容許範圍，恢復還需在最後 1.5 秒持續滿足行進方向、側滑角與偏航角速度條件。未經實車驗證。</p>
+        <div class="telemetry-panel">
+          <div id="live-readouts" class="live-readouts"></div>
+          <div class="charts-stack">
+            <div class="chart-box">
+              <div class="chart-label"><span data-zh="側滑角 β [deg]">Sideslip β [deg]</span></div>
+              <canvas id="chart-beta" width="360" height="125"></canvas>
+            </div>
+            <div class="chart-box">
+              <div class="chart-label"><span data-zh="徑向誤差 e_r [m]">Radial error eᵣ [m]</span> <span class="chart-hint"><span data-zh="（綠帶 ±0.50 m）">±0.50 m band</span></span></div>
+              <canvas id="chart-er" width="360" height="125"></canvas>
+            </div>
+            <div class="chart-box">
+              <div class="chart-label"><span data-zh="前輪轉向角 δ [deg]">Steering angle δ [deg]</span></div>
+              <canvas id="chart-delta" width="360" height="125"></canvas>
+            </div>
+            <div class="chart-box">
+              <div class="chart-label"><span data-zh="後軸驅動力 F_x,r [kN]">Rear drive force [kN]</span></div>
+              <canvas id="chart-fx" width="360" height="125"></canvas>
+            </div>
+            <div class="chart-box">
+              <div class="chart-label"><span data-zh="車速 V [m/s]">Speed V [m/s]</span></div>
+              <canvas id="chart-V" width="360" height="125"></canvas>
+            </div>
+            <div class="chart-box">
+              <div class="chart-label"><span data-zh="偏航角速度 r [rad/s]">Yaw rate r [rad/s]</span></div>
+              <canvas id="chart-r" width="360" height="125"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="foot" data-zh="模擬回放取自代表性試次，約每 0.2 秒取樣，保留擾動附近與終止點，畫面以插值播放。曲線顯示趨勢，終局判定沿用原試次。灰色虛線為標稱參考值，紅線為播放時間。綠帶只代表半徑容許範圍，恢復還需在最後 1.5 秒持續滿足行進方向、側滑角與偏航角速度條件。未經實車驗證。">Each replay interpolates samples spaced about 0.2 s apart, with extra samples near disturbances and at termination. Outcome labels come from the original simulation. The red cursor marks playback time and gray dashes mark nominal references. Recovery requires staying within the radial, course, sideslip and yaw-rate tolerances throughout the final 1.5 s. No on-road tests were performed.</p>
   </main>
   <script src="replay-data.js"></script>
   <script src="replay.js"></script>

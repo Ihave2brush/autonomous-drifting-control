@@ -44,6 +44,7 @@ Thumbs.db
 /plotting/
 /utils/*ieee*.m
 *.pdf
+!/docs/Autonomous_Drifting_Final_Report.pdf
 *.tex
 *.bib
 /paper/

@@ -114,7 +114,7 @@ body {
   flex-wrap: wrap;
   margin-bottom: 14px;
 }
-.replay-header h3 { margin: 0 0 4px; font-size: 1.12rem; }
+.replay-header h2 { margin: 0 0 4px; font-size: 1.12rem; }
 .muted { color: var(--muted); margin: 0; font-size: 0.88rem; }
 .small { font-size: 0.8rem; }
 .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.85rem; }
@@ -354,4 +354,19 @@ h1 {font-size:1.65rem; margin:22px 0 4px;}
  .sc-tab {padding:6px 8px;font-size:.76rem}
  .canvas-legend {gap:6px}
  .mono {font-size:.74rem}
+}
+
+.nav-links {align-items:center; gap:16px}
+#language {background:#edf5fa;color:#075985;border:1px solid #bad9eb;border-radius:7px;font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;padding:4px 10px}
+#language:hover {background:#dbeef9}
+.readout-top {flex-wrap:wrap;gap:4px}
+.replay-header > div:first-child {flex:1 1 480px}
+@media(max-width:680px) {
+  .topbar-inner {flex-wrap:wrap;gap:4px 10px;padding-block:7px}
+  .brand {font-size:.8rem}
+  .nav-links {gap:12px}
+  #language {font-size:.78rem}
+  .topbar {position:static}
+  .controls-bar {top:0}
+  h1 {font-size:1.4rem;margin-top:14px}
 }
