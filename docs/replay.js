@@ -717,6 +717,7 @@
     renderAll();
   });
   applyLanguage();
+  window.addEventListener("hashchange", () => selectScenario(location.hash.slice(1)));
   selectScenario(DATA.scenarios.find(s => s.id === location.hash.slice(1))?.id || "exp5b_b2");
   requestAnimationFrame(tick);
 })();
