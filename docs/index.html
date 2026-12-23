@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Autonomous Steady-State Drifting Control | Interactive Research Showcase</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>Autonomous Drifting Control</span>
+      </div>
+      <nav class="nav-links"><a href="https://github.com/Ihave2brush/autonomous-drifting-control">GitHub ↗</a></nav>
+    </div>
+  </header>
+  <main class="container">
+    <h1>定圓甩尾控制比較</h1>
+    <p class="intro">切換實驗或控制器，比較車輛軌跡與六項車況。點選曲線可暫停並跳到對應時刻。</p>
+    <div id="scenario-tabs" class="scenario-tabs" role="group" aria-label="實驗情境"></div>
+        <div class="replay-card">
+          <div class="replay-header">
+            <div>
+              <h3 id="sc-title">Loading...</h3>
+              <p id="sc-subtitle" class="muted"></p>
+            </div>
+            <div id="event-badge" class="event-badge hidden"></div>
+          </div>
+
+          <!-- Controls Bar -->
+          <div class="controls-bar">
+            <div class="controls-left">
+              <button id="btn-play" class="btn btn-primary" title="空白鍵 Play/Pause">⏸ 暫停</button>
+              <button id="btn-reset" class="btn" title="重播">↺ 重置</button>
+              <div class="speed-group" aria-label="播放速度">
+                <button class="btn btn-sm speed-btn" data-speed="0.25">0.25×</button>
+                <button class="btn btn-sm speed-btn" data-speed="0.5">0.5×</button>
+                <button class="btn btn-sm speed-btn active" data-speed="1">1×</button>
+                <button class="btn btn-sm speed-btn" data-speed="2">2×</button>
+              </div>
+              <div class="camera-group" aria-label="鏡頭視角">
+                <button id="btn-cam-overview" class="btn btn-sm active">全景</button>
+                <button id="btn-cam-zoom" class="btn btn-sm">跟車特寫</button>
+              </div>
+            </div>
+            <div class="time-scrubber">
+              <span id="time-display" class="mono">t = 0.00 s</span>
+              <input aria-label="播放時間" id="time-slider" type="range" min="0" max="20" step="0.02" value="0" />
+              <span class="mono muted">/ 20.0 s</span>
+            </div>
+          </div>
+
+          <!-- Controller Visibility Toggles -->
+          <div id="ctrl-toggles" class="ctrl-toggles"></div>
+
+          <!-- Main Split View: Skidpad Canvas + Telemetry Charts -->
+          <div class="replay-grid">
+            <div class="skidpad-panel">
+              <canvas id="skidpad-canvas" width="760" height="700"></canvas>
+              <div class="canvas-legend">
+                <span><i class="swatch-dashed"></i> 目標圓 R*</span>
+                <span><i class="swatch-band"></i> ±0.50 m 徑向容許帶</span>
+                <span><i class="swatch-limit"></i> ±6.0 m 出界線</span>
+                <span><i class="swatch-vec"></i> 速度方向 V (顯示 β)</span>
+              </div>
+            </div>
+
+            <div class="telemetry-panel">
+              <div id="live-readouts" class="live-readouts"></div>
+              <div class="charts-stack">
+                <div class="chart-box">
+                  <div class="chart-label">側滑角 β [deg] <span class="chart-hint"></span></div>
+                  <canvas id="chart-beta" width="360" height="125"></canvas>
+                </div>
+                <div class="chart-box">
+                  <div class="chart-label">徑向誤差 e_r [m] <span class="chart-hint">（綠帶 ±0.50 m）</span></div>
+                  <canvas id="chart-er" width="360" height="125"></canvas>
+                </div>
+                <div class="chart-box">
+                  <div class="chart-label">前輪轉向角 δ [deg] <span class="chart-hint"></span></div>
+                  <canvas id="chart-delta" width="360" height="125"></canvas>
+                </div>
+                <div class="chart-box">
+                  <div class="chart-label">後軸驅動力 F_x,r [kN] <span class="chart-hint"></span></div>
+                  <canvas id="chart-fx" width="360" height="125"></canvas>
+                </div>
+                <div class="chart-box">
+                  <div class="chart-label">車速 V [m/s]</div>
+                  <canvas id="chart-V" width="360" height="125"></canvas>
+                </div>
+                <div class="chart-box">
+                  <div class="chart-label">偏航角速度 r [rad/s]</div>
+                  <canvas id="chart-r" width="360" height="125"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+    <p class="foot">模擬回放取自代表性試次，約每 0.2 秒取樣，保留擾動附近與終止點，畫面以插值播放。曲線顯示趨勢，終局判定沿用原試次。灰色虛線為標稱參考值，紅線為播放時間。綠帶只代表半徑容許範圍，恢復還需在最後 1.5 秒持續滿足行進方向、側滑角與偏航角速度條件。未經實車驗證。</p>
+  </main>
+  <script src="replay-data.js"></script>
+  <script src="replay.js"></script>
+</body>
+</html>

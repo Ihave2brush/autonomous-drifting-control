@@ -1,0 +1,147 @@
+{
+  "version": "1.1",
+  "freeze_date": "2026-12-02",
+  "description": "Unified data output and 9-metric evaluation schema shared across all controllers (LQR, Linear MPC, NMPC, RL) and experiments (Protocol v1.4: 30-col CSV with per-axle mu_scale_f/r, Option A strict terminal settling, 500 Hz substep checks, step-1 rate RMS, steady-state completeness, and solver convergence breakdown).",
+  "timeseries_csv": {
+    "encoding": "utf-8",
+    "delimiter": ",",
+    "sample_rate_hz": 50,
+    "columns": [
+      {"name": "t_s", "unit": "s", "type": "float", "description": "Simulation timestamp"},
+      {"name": "vx_m_s", "unit": "m/s", "type": "float", "description": "Body longitudinal velocity"},
+      {"name": "vy_m_s", "unit": "m/s", "type": "float", "description": "Body lateral velocity"},
+      {"name": "r_rad_s", "unit": "rad/s", "type": "float", "description": "Yaw rate"},
+      {"name": "V_m_s", "unit": "m/s", "type": "float", "description": "Speed magnitude sqrt(vx^2 + vy^2)"},
+      {"name": "beta_rad", "unit": "rad", "type": "float", "description": "Body sideslip angle atan2(vy, vx)"},
+      {"name": "beta_deg", "unit": "deg", "type": "float", "description": "Body sideslip angle in degrees"},
+      {"name": "X_m", "unit": "m", "type": "float", "description": "Global X position"},
+      {"name": "Y_m", "unit": "m", "type": "float", "description": "Global Y position"},
+      {"name": "psi_rad", "unit": "rad", "type": "float", "description": "Global yaw heading angle"},
+      {"name": "e_r_m", "unit": "m", "type": "float", "description": "Signed radial tracking error rho - R_star"},
+      {"name": "e_chi_rad", "unit": "rad", "type": "float", "description": "Wrapped course heading error relative to CCW tangent"},
+      {"name": "e_chi_deg", "unit": "deg", "type": "float", "description": "Course heading error in degrees"},
+      {"name": "delta_cmd_rad", "unit": "rad", "type": "float", "description": "Raw controller steering command"},
+      {"name": "delta_applied_rad", "unit": "rad", "type": "float", "description": "Actuator-limited steering angle applied to plant"},
+      {"name": "Fx_r_cmd_N", "unit": "N", "type": "float", "description": "Raw controller rear longitudinal force command"},
+      {"name": "Fx_r_applied_N", "unit": "N", "type": "float", "description": "Actuator-limited rear longitudinal force sent to plant"},
+      {"name": "Fx_r_eff_N", "unit": "N", "type": "float", "description": "Effective rear longitudinal force after plant tire-capacity saturation min(max(Fx_r_applied, 0), mu_r*Fz_r)"},
+      {"name": "alpha_f_rad", "unit": "rad", "type": "float", "description": "Front tire slip angle"},
+      {"name": "alpha_r_rad", "unit": "rad", "type": "float", "description": "Rear tire slip angle"},
+      {"name": "Fy_f_N", "unit": "N", "type": "float", "description": "Front axle lateral force in tire frame"},
+      {"name": "Fy_r_N", "unit": "N", "type": "float", "description": "Rear axle lateral force in tire frame"},
+      {"name": "Fy_r_cap_N", "unit": "N", "type": "float", "description": "Floor-regularized rear friction circle lateral capacity"},
+      {"name": "mu_scale", "unit": "1", "type": "float", "description": "Effective minimum road friction multiplier min(mu_scale_f, mu_scale_r)"},
+      {"name": "mu_scale_f", "unit": "1", "type": "float", "description": "Instantaneous front-axle road friction multiplier relative to nominal"},
+      {"name": "mu_scale_r", "unit": "1", "type": "float", "description": "Instantaneous rear-axle road friction multiplier relative to nominal"},
+      {"name": "alpha_f_out_of_domain", "unit": "bool", "type": "int", "description": "1 if |alpha_f| > 0.3239 rad (18.56 deg), else 0"},
+      {"name": "alpha_r_out_of_domain", "unit": "bool", "type": "int", "description": "1 if |alpha_r| > 0.3239 rad (18.56 deg), else 0"},
+      {"name": "solver_status", "unit": "code", "type": "int", "description": "0=strict_converged, 1=usable_maxiter_or_prior_iter, -1=infeasible_fallback"},
+      {"name": "step_compute_ms", "unit": "ms", "type": "float", "description": "Controller wall-clock compute time for this step"}
+    ]
+  },
+  "metrics_json": {
+    "required_metadata_fields": {
+      "schema_version": "string (1.0)",
+      "controller_id": "string (e.g. LQR-3D, LQR-5D, Linear-MPC, NMPC, RL-Base, RL-DR, RL-DR-Hist)",
+      "experiment_id": "string (e.g. exp04a, exp04b, exp05a, exp05b, exp06a, exp06b)",
+      "case_id": "string",
+      "vehicle_params_version": "string (1.0)",
+      "test_protocol_version": "string (1.0)",
+      "solver_backend": "string (base_matlab | mathworks_toolbox | pytorch_exported)",
+      "matlab_version": "string",
+      "hardware_cpu": "string",
+      "generated_utc": "ISO-8601 UTC string",
+      "seed": "int or null"
+    },
+    "nine_metric_groups": {
+      "1_path_tracking": {
+        "e_r_rmse_m": "float (steady-state window RMSE of radial error [m])",
+        "e_r_max_abs_m": "float (peak |e_r| over full run [m])",
+        "e_r_ss_max_abs_m": "float (peak |e_r| over steady-state window [m])",
+        "e_chi_rmse_deg": "float (steady-state window RMSE of course angle error [deg])",
+        "e_chi_max_abs_deg": "float (peak |e_chi| over full run [deg])",
+        "ss_window_complete": "bool (true iff survived AND full [5.0, 20.0] s steady-state window completed)",
+        "ss_window_actual_s": "float[2] (actual [t_start, t_end] of steady-state RMSE samples)",
+        "ss_sample_count": "int (number of 50 Hz samples in actual steady-state window)"
+      },
+      "2_attitude_and_speed_tracking": {
+        "beta_rmse_deg": "float (steady-state window RMSE of beta - beta* [deg])",
+        "beta_max_abs_err_deg": "float (peak |beta - beta*| over full run [deg])",
+        "r_rmse_rad_s": "float (steady-state window RMSE of r - r* [rad/s])",
+        "r_max_abs_err_rad_s": "float (peak |r - r*| over full run [rad/s])",
+        "V_rmse_m_s": "float (steady-state window RMSE of V - V* [m/s])",
+        "V_max_abs_err_m_s": "float (peak |V - V*| over full run [m/s])"
+      },
+      "3_recovery_and_survival": {
+        "survived": "bool (true iff no termination limit violated at any 500 Hz substep or 50 Hz sample)",
+        "recovered": "bool (Option A strict terminal settling: true iff survived AND continuous terminal in-band hold through t=T_sim >= 1.5 s)",
+        "T_rec_s": "float or null (entry time of terminal >=1.5 s settled window relative to t_ref [s]; null if not recovered)",
+        "first_hold_1_5s_s": "float or null (earliest >=1.5 s continuous in-band window entry time relative to t_ref [s], regardless of later exit)",
+        "in_band_at_end": "bool (true iff all 4 path-attitude tolerances hold at terminal t=T_sim)",
+        "last_exit_time_s": "float or null (last timestamp of inside->outside transition after t_ref [s]; null if never exited after entering)",
+        "final_in_band_duration_s": "float (duration of final contiguous in-band stretch ending at t=T_sim [s]; 0 if out of band at end)",
+        "terminated_early": "bool",
+        "substep_terminated": "bool (true if termination triggered on an inter-sample 500 Hz substep)",
+        "termination_reason": "string (none | beta_exceeded | e_r_exceeded | vx_too_low | nonfinite | solver_failure)",
+        "termination_status": "string (completed | spinout_beta | off_track_er | stall_vx | nonfinite | solver_failure)",
+        "termination_time_s": "float or null"
+      },
+      "4_roa_summary": {
+        "applicable": "bool (true for exp05a grid aggregates)",
+        "roa_success_count": "int or null",
+        "roa_total_points": "int or null (169 for exp05a)",
+        "roa_success_rate_pct": "float or null",
+        "roa_area_deg_rad_s": "float or null (2D trapezoidal area bounded strictly to [-30, 30] deg x [-1.2, 1.2] rad/s; max 144.0)",
+        "roa_domain_area_deg_rad_s": "float or null (bounding rectangle area 60.0 * 2.4 = 144.0 deg*rad/s)"
+      },
+      "5_control_effort_and_smoothness": {
+        "delta_rms_deg": "float",
+        "delta_peak_abs_deg": "float",
+        "delta_rate_rms_deg_s": "float",
+        "delta_rate_peak_abs_deg_s": "float",
+        "Fx_r_rms_N": "float",
+        "Fx_r_peak_N": "float",
+        "Fx_r_rate_rms_N_s": "float",
+        "Fx_r_rate_peak_abs_N_s": "float"
+      },
+      "6_saturation_and_feasibility": {
+        "delta_sat_ratio": "float (fraction of steps at steering magnitude limit [0,1])",
+        "Fx_r_sat_ratio": "float (fraction of steps at rear drive magnitude limit [0,1])",
+        "delta_rate_sat_ratio": "float (fraction of steps at steering rate limit [0,1])",
+        "Fx_r_rate_sat_ratio": "float (fraction of steps at rear force rate limit [0,1])",
+        "solver_usable_steps": "int (control steps producing a usable solver output, status >= 0)",
+        "solver_strict_converged_steps": "int (control steps where inner QP reached strict convergence tolerances, status == 0)",
+        "solver_feasible_maxiter_steps": "int (control steps where inner QP stopped at max_iter with feasible iterate, status == 1)",
+        "solver_sqp_retry_steps": "int (NMPC control steps triggering LM-regularized SQP retry)",
+        "solver_sqp_kept_prior_steps": "int (NMPC control steps keeping an earlier feasible SQP iterate after a later QP failed)",
+        "solver_infeasible_steps": "int",
+        "solver_fallback_steps": "int",
+        "solver_success_rate_pct": "float"
+      },
+      "7_tire_domain_telemetry": {
+        "alpha_official_max_rad": "float (0.3239)",
+        "alpha_official_max_deg": "float (18.5581)",
+        "alpha_f_extrap_ratio": "float (fraction of simulation samples with |alpha_f| > 0.3239 rad)",
+        "alpha_r_extrap_ratio": "float (fraction of simulation samples with |alpha_r| > 0.3239 rad)",
+        "alpha_f_max_abs_deg": "float",
+        "alpha_r_max_abs_deg": "float"
+      },
+      "8_compute_time": {
+        "step_time_mean_ms": "float",
+        "step_time_median_ms": "float",
+        "step_time_p95_ms": "float",
+        "step_time_max_ms": "float",
+        "overrun_ratio_gt_Ts": "float (fraction of steps with step_compute_ms > 20.0 ms)"
+      },
+      "9_rl_training_cost": {
+        "applicable": "bool (false for model-based controllers; true for RL)",
+        "num_envs": "int or null",
+        "total_env_steps": "int or null",
+        "wall_time_s": "float or null",
+        "gpu_device": "string or null",
+        "num_seeds": "int or null",
+        "ablation_tag": "string or null"
+      }
+    }
+  }
+}
